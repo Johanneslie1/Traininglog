@@ -25,6 +25,12 @@ import {
   isCurrentShoulderSlingRehabRevision,
   isShoulderSlingRehabProgram,
 } from '@/data/programs/shoulderSlingRehab';
+import {
+  CASE_STUDY_8_WEEK_NAME,
+  buildCaseStudy8WeekProgram,
+  isCaseStudy8WeekProgram,
+  isCurrentCaseStudy8WeekRevision,
+} from '@/data/programs/caseStudy8Week';
 import { logger } from '@/utils/logger';
 
 type StarterSeedResult = { created: boolean; updated: boolean; programId?: string };
@@ -85,6 +91,9 @@ export const findShoulderRehabProgram = (programs: Program[]): Program | undefin
 export const findShoulderSlingRehabProgram = (programs: Program[]): Program | undefined =>
   findNamedProgram(programs, SHOULDER_SLING_PROGRAM_NAME, isShoulderSlingRehabProgram);
 
+export const findCaseStudy8WeekProgram = (programs: Program[]): Program | undefined =>
+  findNamedProgram(programs, CASE_STUDY_8_WEEK_NAME, isCaseStudy8WeekProgram);
+
 export const createSpeedStrengthBlock1Program = async (userId: string): Promise<string> =>
   createProgram(buildSpeedStrengthBlock1Program(userId));
 
@@ -124,6 +133,18 @@ export const ensureShoulderRehabProgram = async (
     find: findShoulderRehabProgram,
     isCurrent: isCurrentShoulderRehabRevision,
     build: buildShoulderRehab3WeekProgram,
+  });
+};
+
+export const ensureCaseStudy8WeekProgram = async (
+  existingPrograms?: Program[]
+): Promise<StarterSeedResult> => {
+  const programs = existingPrograms ?? await getPrograms();
+  return seedProgram(programs, {
+    label: CASE_STUDY_8_WEEK_NAME,
+    find: findCaseStudy8WeekProgram,
+    isCurrent: isCurrentCaseStudy8WeekRevision,
+    build: buildCaseStudy8WeekProgram,
   });
 };
 
@@ -172,9 +193,10 @@ const seedStarterPrograms = async (): Promise<StarterSeedResult> => {
     programs = await getPrograms();
   }
 
+  const caseStudy = await ensureCaseStudy8WeekProgram(programs);
   return {
-    created: speedStrength.created || heles.created || shoulderRehab.created || shoulderSling.created,
-    updated: speedStrength.updated || heles.updated || shoulderRehab.updated || shoulderSling.updated,
-    programId: shoulderSling.programId ?? shoulderRehab.programId ?? heles.programId ?? speedStrength.programId,
+    created: speedStrength.created || heles.created || shoulderRehab.created || shoulderSling.created || caseStudy.created,
+    updated: speedStrength.updated || heles.updated || shoulderRehab.updated || shoulderSling.updated || caseStudy.updated,
+    programId: caseStudy.programId ?? shoulderSling.programId ?? shoulderRehab.programId ?? heles.programId ?? speedStrength.programId,
   };
 };
