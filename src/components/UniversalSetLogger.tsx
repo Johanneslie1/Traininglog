@@ -21,6 +21,12 @@ import {
   hasEssentialFields,
   toMinutesSeconds,
 } from '@/utils/activityFieldContract';
+import {
+  enduranceLogFields,
+  formatEndurancePace,
+  formatLoggedDistance,
+  stampLoggedUnits,
+} from '@/utils/enduranceLogging';
 import PrescriptionGuideCard from '@/components/exercises/PrescriptionGuideCard';
 import { ExercisePrescriptionAssistantData } from '@/types/exercise';
 import { generateExercisePrescriptionAssistant } from '@/services/exercisePrescriptionAssistantService';
@@ -149,6 +155,58 @@ const getDefaultSet = (exerciseType: string): ExerciseSet => {
   }
 };
 
+const EnduranceRestCard: React.FC<{
+  index: number;
+  seconds?: number;
+  onChange: (seconds: number) => void;
+}> = ({ index, seconds, onChange }) => {
+  const duration = toMinutesSeconds(seconds);
+  const update = (minutes: number, nextSeconds: number) => {
+    onChange(fromMinutesSeconds(minutes, nextSeconds));
+  };
+
+  return (
+    <div
+      className="rounded-lg border border-dashed border-border bg-bg-secondary px-3 py-3"
+      role="group"
+      aria-label={`Rest after interval ${index + 1}`}
+    >
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-tertiary">Rest</p>
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-1">
+          <label htmlFor={`rest-minutes-${index}`} className="block text-sm font-medium text-text-secondary">
+            Minutes
+          </label>
+          <input
+            id={`rest-minutes-${index}`}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            value={duration.minutes}
+            onChange={(event) => update(Math.max(0, Number(event.target.value) || 0), duration.seconds)}
+            className="w-full rounded-lg border border-border bg-bg-tertiary px-3 py-2 text-center text-text-primary focus:border-accent-primary focus:outline-none focus:ring-1 focus:ring-accent-primary"
+          />
+        </div>
+        <div className="space-y-1">
+          <label htmlFor={`rest-seconds-${index}`} className="block text-sm font-medium text-text-secondary">
+            Seconds
+          </label>
+          <input
+            id={`rest-seconds-${index}`}
+            type="number"
+            inputMode="numeric"
+            min={0}
+            max={59}
+            value={duration.seconds}
+            onChange={(event) => update(duration.minutes, Math.max(0, Math.min(59, Number(event.target.value) || 0)))}
+            className="w-full rounded-lg border border-border bg-bg-tertiary px-3 py-2 text-center text-text-primary focus:border-accent-primary focus:outline-none focus:ring-1 focus:ring-accent-primary"
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const estimateOneRepMax = (sets: ExerciseSet[]): number | undefined => {
   const candidates = sets
     .filter((set) => set.weight > 0 && set.reps > 0)
@@ -174,12 +232,16 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
   const { settings } = useSettings();
   const exerciseType = getExerciseType(exercise);
   const exerciseActivityType = resolveActivityTypeFromExerciseLike(exercise, { fallback: ActivityType.RESISTANCE });
+  const enduranceFields = useMemo(() => enduranceLogFields(exercise), [exercise]);
   const [sets, setSets] = useState<ExerciseSet[]>([]);
   const { user } = useSelector((state: RootState) => state.auth);
   
   // Prescription state
   const [followPrescription, setFollowPrescription] = useState<boolean>(true);
-  const [showPrescriptionGuide, setShowPrescriptionGuide] = useState(false);
+  const [showPrescriptionGuide, setShowPrescriptionGuide] = useState(() => {
+    if (getExerciseType(exercise) !== 'endurance') return false;
+    return Array.isArray(exercise.instructions) && exercise.instructions.some((step) => step.trim().length > 0);
+  });
   const prescriptionApplied = false;
   
   // Fetch exercise history for progressive overload context
@@ -211,8 +273,10 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
 
   // Check if exercise has instructions from program prescription
   const hasInstructions = exercise.instructions && exercise.instructions.length > 0;
-  const instructionsText = hasInstructions 
-    ? (Array.isArray(exercise.instructions) ? exercise.instructions[0] : exercise.instructions)
+  const instructionsText = hasInstructions
+    ? (Array.isArray(exercise.instructions)
+        ? exercise.instructions.filter((step) => step.trim().length > 0).join('\n')
+        : exercise.instructions)
     : null;
 
   // Check if exercise has prescription from program
@@ -476,7 +540,12 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
       });
     }
 
-    onSave(validSets.map(sanitizeLoggedMeanVelocity), { prescriptionAssistant: assistantSuggestion });
+    onSave(
+      validSets
+        .map(sanitizeLoggedMeanVelocity)
+        .map((set) => stampLoggedUnits(set, exerciseActivityType, exercise.category)),
+      { prescriptionAssistant: assistantSuggestion }
+    );
   };
 
   const clearMeanVelocity = useCallback((index: number) => {
@@ -751,28 +820,94 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
         }
         break;
 
-      case 'endurance':
-        fields.push(
-          renderCompactNonResistanceLayout(
-            [
-              renderDurationField(),
-              renderField('distance', 'Distance (m)', 'number', 0, 1, '0-100000'),
-              <RPESlider
-                key="rpe"
-                value={sets[setIndex]?.rpe}
-                onChange={(v) => updateSet(setIndex, 'rpe', v)}
-              />,
-            ],
-            [
-              renderPair(
-                'endurance-extra',
-                renderField('calories', 'Calories', 'number', 0, 1, '0-9999'),
-                renderField('averageHeartRate', 'Average HR (bpm)', 'number', 40, 1, '40-250')
-              ),
-            ]
-          )
-        );
+      case 'endurance': {
+        const primary: React.ReactNode[] = [];
+        const secondary: React.ReactNode[] = [];
+        const currentSet = sets[setIndex];
+        const pace = enduranceFields.pace
+          ? formatEndurancePace(currentSet?.duration, currentSet?.distance, exercise.category)
+          : undefined;
+        const distanceReadout = enduranceFields.distance ? formatLoggedDistance(currentSet?.distance) : '';
+
+        if (enduranceFields.duration) primary.push(renderDurationField());
+        if (enduranceFields.distance) {
+          primary.push(renderField('distance', 'Distance (m)', 'number', 0, 1, '0-100000'));
+        }
+        if (pace || distanceReadout) {
+          primary.push(
+            <p key="pace-readout" className="text-xs text-text-tertiary">
+              {[distanceReadout, pace].filter(Boolean).join(' · ')}
+            </p>
+          );
+        }
+        if (enduranceFields.rpe) {
+          primary.push(
+            <RPESlider
+              key="rpe"
+              value={currentSet?.rpe}
+              onChange={(value) => updateSet(setIndex, 'rpe', value)}
+            />
+          );
+        }
+        if (enduranceFields.intensity) {
+          const levels = exercise.intensityLevels || [];
+          primary.push(
+            levels.length > 0 ? (
+              <div key="intensity" className="space-y-1">
+                <label htmlFor={`intensity-${setId}`} className="block text-sm font-medium text-text-secondary">
+                  Intensity
+                </label>
+                <select
+                  id={`intensity-${setId}`}
+                  value={currentSet?.intensity !== undefined ? currentSet.intensity : ''}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    updateSet(setIndex, 'intensity', value === '' ? undefined : Number(value));
+                  }}
+                  className="w-full rounded-lg border border-border bg-bg-tertiary px-3 py-2 text-text-primary focus:border-accent-primary focus:outline-none"
+                >
+                  <option value="">Select intensity</option>
+                  {levels.map((level, levelIndex) => (
+                    <option key={level} value={levelIndex + 1}>{level.replace(/_/g, ' ')}</option>
+                  ))}
+                </select>
+              </div>
+            ) : renderField('intensity', 'Intensity (1-10)', 'number', 1, 1, '1-10')
+          );
+        }
+
+        if (enduranceFields.calories) {
+          secondary.push(renderField('calories', 'Calories', 'number', 0, 1, '0-9999'));
+        }
+        if (enduranceFields.heartRate) {
+          secondary.push(renderPair(
+            'heart-rate',
+            renderField('averageHeartRate', 'Average HR (bpm)', 'number', 40, 1, '40-220'),
+            renderField('maxHeartRate', 'Max HR (bpm)', 'number', 40, 1, '40-220')
+          ));
+        }
+        if (enduranceFields.zones) {
+          secondary.push(
+            <div key="hr-zones" className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {renderField('hrZone1', 'Zone 1 (min)', 'number', 0, 1, '0-600')}
+              {renderField('hrZone2', 'Zone 2 (min)', 'number', 0, 1, '0-600')}
+              {renderField('hrZone3', 'Zone 3 (min)', 'number', 0, 1, '0-600')}
+              {renderField('hrZone4', 'Zone 4 (min)', 'number', 0, 1, '0-600')}
+              {renderField('hrZone5', 'Zone 5 (min)', 'number', 0, 1, '0-600')}
+            </div>
+          );
+        }
+        if (enduranceFields.power) secondary.push(renderField('power', 'Power (W)', 'number', 0, 1, '0-2000'));
+        if (enduranceFields.cadence) {
+          secondary.push(renderField('cadence', enduranceFields.cadenceLabel, 'number', 0, 1, '0-220'));
+        }
+        if (enduranceFields.elevation) secondary.push(renderField('elevation', 'Elevation (m)', 'number', 0, 1, '0-10000'));
+        if (enduranceFields.incline) secondary.push(renderField('incline', 'Incline (%)', 'number', 0, 0.5, '0-30'));
+        if (enduranceFields.floors) secondary.push(renderField('floors', 'Floors', 'number', 0, 1, '0-500'));
+
+        fields.push(renderCompactNonResistanceLayout(primary, secondary));
         break;
+      }
 
       case 'flexibility':
         fields.push(
@@ -911,17 +1046,11 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
     );
 
     return fields;
-  }, [sets, updateSet, setIds, showAdvancedMetricsBySetId, velocityDrafts, clearMeanVelocity, setMeanVelocity]);
+  }, [sets, updateSet, setIds, showAdvancedMetricsBySetId, velocityDrafts, clearMeanVelocity, setMeanVelocity, enduranceFields, exercise.category, exercise.intensityLevels]);
 
-  const getSetLabel = () => {
-    switch (exerciseType) {
-      case 'sport':
-      case 'flexibility':
-        return 'Set';
-      default:
-        return 'Set';
-    }
-  };
+  const getSetLabel = () => (
+    exerciseType === 'endurance' && enduranceFields.rest ? 'Interval' : 'Set'
+  );
 
   const getInlineTargetText = (index: number) => {
     if (!followPrescription) {
@@ -1058,8 +1187,8 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
           const isNewlyAdded = lastAddedIndex === index;
           
           return (
+            <React.Fragment key={setIds[index] || `set-${index}`}>
             <SwipeableSetRow
-              key={setIds[index] || `set-${index}`}
               onDelete={() => removeSet(index)}
               disabled={sets.length <= 1}
             >
@@ -1095,8 +1224,9 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
                           <span>{set.weight || 0}kg × {set.reps || 0}</span>
                         ) : exerciseType === 'endurance' ? (
                           <span>
-                              {formatDurationSeconds(set.duration)}
-                              {set.distance ? ` • ${set.distance} m` : ''}
+                            {enduranceFields.duration ? formatDurationSeconds(set.duration) : ''}
+                            {enduranceFields.distance && set.distance ? ` · ${formatLoggedDistance(set.distance)}` : ''}
+                            {enduranceFields.rest && set.restTime ? ` · rest ${formatDurationSeconds(set.restTime)}` : ''}
                           </span>
                         ) : exerciseType === 'flexibility' ? (
                           <span>
@@ -1163,6 +1293,14 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
                 )}
               </div>
             </SwipeableSetRow>
+            {exerciseType === 'endurance' && enduranceFields.rest && (
+              <EnduranceRestCard
+                index={index}
+                seconds={set.restTime}
+                onChange={(value) => updateSet(index, 'restTime', value)}
+              />
+            )}
+            </React.Fragment>
           );
         })}
 

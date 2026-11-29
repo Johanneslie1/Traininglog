@@ -81,7 +81,15 @@ export interface Exercise {
     trackIncline?: boolean;
     trackElevation?: boolean;
     trackFloors?: boolean;
+    trackHeartRate?: boolean;
+    trackCalories?: boolean;
+    trackPace?: boolean;
+    trackCadence?: boolean;
+    trackHrZones?: boolean;
+    trackRest?: boolean;
   };
+  /** Interval sessions log a rest card after each work bout. */
+  interval?: boolean;
   
   // Intensity levels for exercises that support variable intensity
   intensityLevels?: string[];

@@ -26,10 +26,19 @@ const isPositiveFiniteNumber = (value: number | undefined): value is number =>
 
 export const normalizeDurationSeconds = (
   duration: number | undefined,
-  activityType: ActivityType
+  activityType: ActivityType,
+  durationUnit?: ExerciseSet['durationUnit']
 ): number => {
   if (!isPositiveFiniteNumber(duration)) {
     return 0;
+  }
+
+  if (durationUnit === 's') {
+    return Math.round(duration);
+  }
+
+  if (durationUnit === 'min') {
+    return Math.round(duration * 60);
   }
 
   if (activityType === ActivityType.ENDURANCE || activityType === ActivityType.SPORT || activityType === ActivityType.OTHER) {
@@ -46,10 +55,19 @@ export const normalizeDurationSeconds = (
 
 export const normalizeDistanceMeters = (
   distance: number | undefined,
-  activityType: ActivityType
+  activityType: ActivityType,
+  distanceUnit?: ExerciseSet['distanceUnit']
 ): number => {
   if (!isPositiveFiniteNumber(distance)) {
     return 0;
+  }
+
+  if (distanceUnit === 'm') {
+    return Math.round(distance);
+  }
+
+  if (distanceUnit === 'km') {
+    return Math.round(distance * 1000);
   }
 
   if (activityType === ActivityType.ENDURANCE || activityType === ActivityType.SPORT) {
@@ -61,6 +79,30 @@ export const normalizeDistanceMeters = (
 
   return Math.round(distance);
 };
+
+export const resolveLoggedDurationSeconds = (
+  set: Pick<ExerciseSet, 'duration' | 'durationUnit' | 'holdTime'> | undefined,
+  activityType: ActivityType
+): number => {
+  if (!set) return 0;
+
+  const fromDuration = normalizeDurationSeconds(set.duration, activityType, set.durationUnit);
+  if (fromDuration > 0) return fromDuration;
+
+  if (
+    (activityType === ActivityType.ENDURANCE || activityType === ActivityType.SPORT || activityType === ActivityType.OTHER) &&
+    isPositiveFiniteNumber(set.holdTime)
+  ) {
+    return Math.round(set.holdTime);
+  }
+
+  return 0;
+};
+
+export const resolveLoggedDistanceMeters = (
+  set: Pick<ExerciseSet, 'distance' | 'distanceUnit'> | undefined,
+  activityType: ActivityType
+): number => normalizeDistanceMeters(set?.distance, activityType, set?.distanceUnit);
 
 export const toMinutesSeconds = (totalSeconds: number | undefined): { minutes: number; seconds: number } => {
   const normalized = Math.max(0, Math.floor(totalSeconds || 0));

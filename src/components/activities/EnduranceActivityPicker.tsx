@@ -1,6 +1,7 @@
 ﻿import React, { useState } from 'react';
 import enduranceData from '@/data/exercises/endurance.json';
-import { enrich, collectFacets, applyFilters } from '@/utils/enduranceFilters';
+import { enrich, collectFacets, applyFilters, enduranceSportLabel } from '@/utils/enduranceFilters';
+import { isEnduranceIntervalSession } from '@/utils/enduranceLogging';
 import UniversalExercisePicker from './UniversalExercisePicker';
 import { UniversalSetLogger } from '@/components/UniversalSetLogger';
 import { EnduranceExercise } from '@/types/activityTypes';
@@ -12,6 +13,16 @@ import { Exercise } from '@/types/exercise';
 import { ActivityType } from '@/types/activityTypes';
 import toast from 'react-hot-toast';
 import { SessionType } from '@/types/sessionType';
+
+const textList = (value: unknown): string[] => {
+  if (Array.isArray(value)) {
+    return value.filter((item): item is string => typeof item === 'string' && item.trim().length > 0);
+  }
+  return typeof value === 'string' && value.trim() ? [value.trim()] : [];
+};
+
+const difficultyOf = (value: unknown): Exercise['difficulty'] =>
+  value === 'beginner' || value === 'intermediate' || value === 'advanced' ? value : 'intermediate';
 
 interface EnduranceActivityPickerProps {
   onClose: () => void;
@@ -35,7 +46,23 @@ const EnduranceActivityPicker: React.FC<EnduranceActivityPickerProps> = ({ onClo
   }
 
   if (view === 'logging' && selected) {
-    // Convert EnduranceExercise to Exercise format for UniversalSetLogger
+    const catalog = selected as EnduranceExercise & {
+      instructions?: unknown;
+      tips?: unknown;
+      difficulty?: unknown;
+      metrics?: Exercise['metrics'];
+      defaultUnit?: Exercise['defaultUnit'];
+      intensityLevels?: string[];
+    };
+    const catalogInstructions = textList(catalog.instructions);
+    const catalogTips = textList(catalog.tips).map((tip) => `Tip: ${tip}`);
+    const coachNote = textList(editingExercise?.instructions);
+    const instructionSteps = coachNote.length > 0
+      ? [...coachNote, ...catalogInstructions, ...catalogTips]
+      : [...catalogInstructions, ...catalogTips];
+    const metrics = catalog.metrics || {};
+    const difficulty = difficultyOf(catalog.difficulty);
+
     const exercise: Exercise = {
       id: selected.id,
       name: selected.name,
@@ -44,19 +71,33 @@ const EnduranceActivityPicker: React.FC<EnduranceActivityPickerProps> = ({ onClo
       type: 'endurance',
       category: selected.category || 'cardio',
       equipment: Array.isArray(selected.equipment) ? selected.equipment : [selected.equipment || 'bodyweight'],
-      difficulty: 'beginner',
-      defaultUnit: 'time',
+      difficulty,
+      environment: selected.environment,
+      defaultUnit: catalog.defaultUnit || 'time',
+      interval: isEnduranceIntervalSession(selected),
+      intensityLevels: catalog.intensityLevels,
       metrics: {
-        trackTime: true,
-        trackDistance: true,
-        trackRPE: true,
-        trackDuration: true
+        trackTime: metrics.trackTime !== false,
+        trackDuration: metrics.trackDuration !== false,
+        trackDistance: metrics.trackDistance !== false,
+        trackRPE: metrics.trackRPE !== false,
+        trackHeartRate: metrics.trackHeartRate !== false,
+        trackCalories: metrics.trackCalories !== false,
+        trackPace: metrics.trackPace !== false && metrics.trackDistance !== false,
+        trackElevation: metrics.trackElevation === true,
+        trackPower: metrics.trackPower === true,
+        trackCadence: metrics.trackCadence === true,
+        trackIncline: metrics.trackIncline === true,
+        trackFloors: metrics.trackFloors === true,
+        trackIntensity: metrics.trackIntensity === true,
+        trackHrZones: metrics.trackHrZones !== false,
+        trackRest: metrics.trackRest === true,
       },
       prescription: editingExercise?.prescription,
       instructionMode: editingExercise?.instructionMode,
-      instructions: editingExercise?.instructions
-        ? [editingExercise.instructions]
-        : [selected.description || '']
+      instructions: instructionSteps.length > 0
+        ? instructionSteps
+        : (selected.description ? [selected.description] : [])
     };
 
     return (
@@ -84,8 +125,8 @@ const EnduranceActivityPicker: React.FC<EnduranceActivityPickerProps> = ({ onClo
               sessionType: editingExercise?.sessionType || selectedSessionType,
               prescription: exercise.prescription,
               instructionMode: exercise.instructionMode,
-              instructions: Array.isArray(exercise.instructions)
-                ? exercise.instructions[0]
+              instructions: typeof editingExercise?.instructions === 'string'
+                ? editingExercise.instructions
                 : undefined
             };
 
@@ -130,8 +171,21 @@ const EnduranceActivityPicker: React.FC<EnduranceActivityPickerProps> = ({ onClo
           applyFilters={applyFilters as any}
           onSelect={handleSelect}
           title="Endurance Training"
-          subtitle="Browse and filter endurance exercises"
+          subtitle="Browse by sport, then log the fields that exercise uses"
           activityType={ActivityType.ENDURANCE}
+          renderCard={(exercise) => (
+            <>
+              <span className="h-5 w-0.5 shrink-0 rounded-full bg-accent-primary/70" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <h3 className="truncate text-sm font-medium text-text-primary">{exercise.name}</h3>
+                <p className="mt-0.5 truncate text-xs text-text-tertiary">
+                  {enduranceSportLabel(exercise.category)}
+                  {exercise.difficulty ? ` · ${exercise.difficulty}` : ''}
+                  {isEnduranceIntervalSession(exercise) ? ' · intervals' : ''}
+                </p>
+              </div>
+            </>
+          )}
         />
       </div>
     </div>

@@ -2,8 +2,8 @@ import { ExerciseSet } from '@/types/sets';
 import { ActivityType } from '@/types/activityTypes';
 import {
   formatDurationSeconds,
-  normalizeDistanceMeters,
-  normalizeDurationSeconds,
+  resolveLoggedDistanceMeters,
+  resolveLoggedDurationSeconds,
 } from '@/utils/activityFieldContract';
 
 const hasNumeric = (value: unknown): value is number =>
@@ -71,7 +71,7 @@ export function buildActivitySummary(
   }
 
   const distances = sets
-    .map((set) => normalizeDistanceMeters(set.distance, resolvedType))
+    .map((set) => resolveLoggedDistanceMeters(set, resolvedType))
     .filter((value) => value > 0);
   if (distances.length > 0) {
     const totalDistance = distances.reduce((sum, value) => sum + value, 0);
@@ -79,7 +79,7 @@ export function buildActivitySummary(
   }
 
   const durations = sets
-    .map((set) => normalizeDurationSeconds(set.duration, resolvedType))
+    .map((set) => resolveLoggedDurationSeconds(set, resolvedType))
     .filter((value): value is number => hasNumeric(value) && value > 0);
   if (durations.length > 0) {
     const best = Math.min(...durations);

@@ -189,7 +189,7 @@ const normalizeExerciseType = (value: unknown, activityType: ActivityType): Exer
   }
 };
 
-const getDefaultMetrics = (activityType: ActivityType): Required<NonNullable<Exercise['metrics']>> => {
+const getDefaultMetrics = (activityType: ActivityType): NonNullable<Exercise['metrics']> => {
   switch (activityType) {
     case ActivityType.RESISTANCE:
       return {
@@ -220,8 +220,11 @@ const getDefaultMetrics = (activityType: ActivityType): Required<NonNullable<Exe
         trackPower: false,
         trackIntensity: false,
         trackIncline: false,
-        trackElevation: true,
-        trackFloors: false
+        trackElevation: false,
+        trackFloors: false,
+        trackHeartRate: true,
+        trackCalories: true,
+        trackPace: true
       };
     case ActivityType.SPORT:
     case ActivityType.STRETCHING:
@@ -296,6 +299,7 @@ const normalizeExerciseRecord = (
     instructions: toArray(input?.instructions),
     tips: toArray(input?.tips),
     tags: toArray(input?.tags),
+    ...(typeof input?.interval === 'boolean' ? { interval: input.interval } : {}),
     isDefault: input?.isDefault !== undefined ? Boolean(input?.isDefault) : true,
     createdBy: String(input?.createdBy || 'system'),
     primaryMuscles: normalizeMuscles(input?.primaryMuscles?.length ? input.primaryMuscles : input?.muscleGroups),

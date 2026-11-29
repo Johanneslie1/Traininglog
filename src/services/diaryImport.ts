@@ -10,6 +10,8 @@ export interface DiaryImportSet {
   reps?: number;
   duration?: number;
   distance?: number;
+  durationUnit?: 's' | 'min';
+  distanceUnit?: 'm' | 'km';
   holdTime?: number;
   notes?: string;
   difficulty?: DifficultyCategory;
@@ -107,22 +109,22 @@ const usesMinuteHeuristic = (activityType: ActivityType): boolean =>
   activityType === ActivityType.SPORT ||
   activityType === ActivityType.OTHER;
 
-/** Store time so the log screen does not treat short efforts as legacy minutes. */
+/** Store time in seconds and mark the unit so short efforts stay short. */
 export const timedSetFields = (
   seconds: number,
   activityType: ActivityType
-): Pick<DiaryImportSet, 'duration' | 'holdTime'> => {
+): Pick<DiaryImportSet, 'duration' | 'holdTime' | 'durationUnit'> => {
   if (!(seconds > 0)) {
     return {};
   }
 
   const rounded = Math.round(seconds);
-  if (usesMinuteHeuristic(activityType) && rounded <= 90) {
+  if (activityType === ActivityType.STRETCHING && rounded <= 180) {
     return { holdTime: rounded };
   }
 
-  if (activityType === ActivityType.STRETCHING && rounded <= 180) {
-    return { holdTime: rounded };
+  if (usesMinuteHeuristic(activityType)) {
+    return { duration: rounded, durationUnit: 's' };
   }
 
   return { duration: rounded };
@@ -268,11 +270,6 @@ const inferTimedActivity = (name: string): ActivityType => {
   return ActivityType.OTHER;
 };
 
-const appendNote = (notes: string | undefined, extra: string | undefined): string | undefined => {
-  const parts = [notes, extra].map((part) => part?.trim()).filter((part): part is string => Boolean(part));
-  return parts.length > 0 ? parts.join(' · ') : undefined;
-};
-
 const mapSet = (
   name: string,
   set: WorkingSet
@@ -334,19 +331,18 @@ const mapSet = (
   const seconds = unit1 === 'sec' ? value1 ?? 0 : 0;
   const activityType = inferTimedActivity(name);
   let distance: number | undefined;
-  let distanceNote: string | undefined;
+  let distanceUnit: DiaryImportSet['distanceUnit'];
   if ((unit2 === 'km' || unit2 === 'm') && (value2 ?? 0) > 0) {
     const meters = unit2 === 'km' ? Math.round((value2 ?? 0) * 1000) : Math.round(value2 ?? 0);
-    if (meters > 100) {
+    if (meters > 0) {
       distance = meters;
-    } else {
-      distanceNote = `${meters} m`;
+      distanceUnit = 'm';
     }
   }
 
   const timed = timedSetFields(seconds, activityType);
   const reps = unit2 === 'rep' && (value2 ?? 0) > 0 ? value2 : undefined;
-  const notes = appendNote(note, distanceNote);
+  const notes = note;
   if (!timed.duration && !timed.holdTime && reps === undefined && distance === undefined && !notes) {
     return null;
   }
@@ -356,7 +352,7 @@ const mapSet = (
     activityType,
     set: {
       ...(reps !== undefined ? { reps } : {}),
-      ...(distance !== undefined ? { distance } : {}),
+      ...(distance !== undefined ? { distance, distanceUnit } : {}),
       ...timed,
       ...(notes ? { notes } : {}),
     },

@@ -6,7 +6,7 @@ import { mapExerciseTypeToActivityType, normalizeActivityType } from '@/types/ac
 import { getAggregatedExportLogs } from '@/services/logAggregationService';
 import { SupersetGroup } from '@/types/session';
 import { buildSupersetLabels, SupersetLabelMetadata } from '@/utils/supersetUtils';
-import { normalizeDistanceMeters, normalizeDurationSeconds } from '@/utils/activityFieldContract';
+import { resolveLoggedDistanceMeters, resolveLoggedDurationSeconds } from '@/utils/activityFieldContract';
 import { toLocalDateString, toLocalTimestamp } from '@/utils/dateUtils';
 import { isCompletedTrainingSet } from '@/utils/completedTrainingSet';
 import { normalizeSessionType } from '@/types/sessionType';
@@ -252,8 +252,8 @@ export const serializeSetForExport = (
   set: Record<string, any>,
   index: number
 ) => {
-  const normalizedDurationSec = normalizeDurationSeconds(set.duration, log.activityType);
-  const normalizedDistanceMeters = normalizeDistanceMeters(set.distance, log.activityType);
+  const normalizedDurationSec = resolveLoggedDurationSeconds(set, log.activityType);
+  const normalizedDistanceMeters = resolveLoggedDistanceMeters(set, log.activityType);
   const sessionType = normalizeSessionType((log as any).sessionType);
 
   return removeUndefinedFields({

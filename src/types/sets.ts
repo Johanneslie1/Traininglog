@@ -7,9 +7,13 @@ export interface ExerciseSet {
   
   // Duration & distance
   // Canonical units for non-resistance logging are seconds and meters.
-  // Legacy data may still contain minutes/km for some activity types.
+  // Legacy data may still contain minutes/km when these unit flags are absent.
   duration?: number;
   distance?: number;
+  /** `s` means duration is already seconds. `min` means a stored minute value. */
+  durationUnit?: 's' | 'min';
+  /** `m` means distance is already meters. `km` means a stored kilometer value. */
+  distanceUnit?: 'm' | 'km';
   
   // Intensity & effort
   rpe?: number; // 1-10 Rating of Perceived Exertion
@@ -25,8 +29,12 @@ export interface ExerciseSet {
   maxHeartRate?: number;
   heartRate?: number;
   calories?: number;
-  pace?: string; // e.g., "5:30/km"
+  pace?: string; // e.g., "5:30/km" or "1:45/100m"
   elevation?: number;
+  power?: number; // watts
+  cadence?: number; // rpm, or strokes per minute for rowing and swimming
+  incline?: number; // percent
+  floors?: number;
   hrZone1?: number;
   hrZone2?: number;
   hrZone3?: number;

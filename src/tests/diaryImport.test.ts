@@ -88,7 +88,7 @@ describe('buildDiaryImportPlan', () => {
     expect(byName.get('Intervaller sykkel 15x60')).toMatchObject({
       collection: 'activities',
       activityType: ActivityType.ENDURANCE,
-      sets: [{ holdTime: 15 }],
+      sets: [{ duration: 15, durationUnit: 's' }],
     });
     expect(byName.get('stretching')?.sets[0].duration).toBe(2700);
     expect(byName.get('rowing machine')).toMatchObject({

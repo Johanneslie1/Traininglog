@@ -45,7 +45,7 @@ describe('Case Study 8 Weeks', () => {
     expect(warmup.notes).toMatch(/Sprint 20 min/);
     expect(warmup.notes).toMatch(/check readiness/);
     expect(warmup.exercises.map((exercise) => exercise.name)).toEqual([
-      'Jogging',
+      'Easy Run',
       'Walking Lunges',
       'Leg Swings (Forward)',
       'Leg Swings (Sideways)',
@@ -70,7 +70,7 @@ describe('Case Study 8 Weeks', () => {
       'sap059',
       'sap106',
     ]);
-    expect(warmup.exercises.find((exercise) => exercise.name === 'Jogging')?.prescription?.duration).toBe(5);
+    expect(warmup.exercises.find((exercise) => exercise.name === 'Easy Run')?.prescription?.duration).toBe(5);
     expect(warmup.exercises.find((exercise) => exercise.name === 'Standing Long Jump')?.prescription).toMatchObject({
       sets: 3,
       rest: 45,
@@ -94,7 +94,7 @@ describe('Case Study 8 Weeks', () => {
       expect(session.notes).toMatch(/Start with Warm-up, then Sprint 20 min/);
       expect(session.notes).toMatch(/session RPE 10 minutes/);
       const names = session.exercises.map((exercise) => exercise.name);
-      expect(names).not.toContain('Jogging');
+      expect(names).not.toContain('Easy Run');
       expect(names).not.toContain('Standing Long Jump');
       expect(new Set(session.exercises.map((exercise) => exercise.id)).size).toBe(session.exercises.length);
     }
@@ -159,7 +159,7 @@ describe('Case Study 8 Weeks', () => {
     expect(namesA.filter((name) => name === 'Bench Press')).toHaveLength(1);
     expect(namesA).toContain('Shoulder Rolls');
     expect(namesA).toContain('Thoracic Rotation');
-    expect(namesA).not.toContain('Jogging');
+    expect(namesA).not.toContain('Easy Run');
     expect(upperA.notes).toMatch(/48 hours apart/);
     expect(upperA.notes).toMatch(/session RPE 10 minutes/);
 

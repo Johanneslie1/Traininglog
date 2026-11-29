@@ -261,6 +261,8 @@ function buildGarminTrainingLogs(activities: GarminActivityRecord[]): GarminTrai
           sets: [omitEmpty({
             duration: activity.durationSeconds,
             distance: activity.distanceMeters,
+            durationUnit: activity.durationSeconds ? 's' : undefined,
+            distanceUnit: activity.distanceMeters ? 'm' : undefined,
             calories: activity.calories,
             averageHeartRate: activity.averageHeartRate,
             maxHeartRate: activity.maxHeartRate,

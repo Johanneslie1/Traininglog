@@ -206,7 +206,7 @@ const stretch = (
   });
 
 const warmupExercises = (): Draft[] => [
-  endurance('endurance-14', 'Jogging', 5, 'Easy, then faster.'),
+  endurance('endurance-14', 'Easy Run', 5, 'Easy, then faster.'),
   strength('lunges-1', 'Walking Lunges', 1, { min: 8, max: 10 }, 0, '8–10 per leg.', {
     category: 'compound',
     defaultUnit: 'kg',

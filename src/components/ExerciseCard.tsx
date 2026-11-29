@@ -6,8 +6,8 @@ import { useSupersets } from '../context/SupersetContext';
 import { getActivityTypeInfo } from './ActivityExerciseCard';
 import {
   formatDurationSeconds,
-  normalizeDistanceMeters,
-  normalizeDurationSeconds,
+  resolveLoggedDistanceMeters,
+  resolveLoggedDurationSeconds,
 } from '@/utils/activityFieldContract';
 import { buildExerciseLogSummary } from '@/utils/exerciseLogSummary';
 import { formatMeanVelocity } from '@/utils/meanVelocity';
@@ -179,7 +179,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
 
     if (hasNumericField('distance')) {
       const normalizedDistanceTotal = exercise.sets.reduce(
-        (sum, set) => sum + normalizeDistanceMeters(set.distance, exercise.activityType || ActivityType.OTHER),
+        (sum, set) => sum + resolveLoggedDistanceMeters(set, exercise.activityType || ActivityType.OTHER),
         0
       );
       summary.push({ label: 'Distance', value: `${normalizedDistanceTotal} m` });
@@ -211,13 +211,13 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
                 {hasDisplayValue(set.reps) && <span>{set.reps} reps</span>}
                 {hasDisplayValue(set.distance) && (
                   <span>
-                    {normalizeDistanceMeters(set.distance, exercise.activityType || ActivityType.OTHER)} m
+                    {resolveLoggedDistanceMeters(set, exercise.activityType || ActivityType.OTHER)} m
                   </span>
                 )}
                 {hasDisplayValue(set.duration) && (
                   <span>
                     {formatDurationSeconds(
-                      normalizeDurationSeconds(set.duration, exercise.activityType || ActivityType.OTHER)
+                      resolveLoggedDurationSeconds(set, exercise.activityType || ActivityType.OTHER)
                     )}
                   </span>
                 )}
@@ -368,7 +368,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
                         <div className="bg-data-field-bg rounded p-2">
                           <div className="text-xs text-data-field-label mb-1">Duration</div>
                           <div className="text-data-field-text font-medium">
-                            {formatDurationSeconds(normalizeDurationSeconds(set.duration, exercise.activityType || ActivityType.OTHER))}
+                            {formatDurationSeconds(resolveLoggedDurationSeconds(set, exercise.activityType || ActivityType.OTHER))}
                           </div>
                         </div>
                       )}
@@ -376,7 +376,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
                         <div className="bg-data-field-bg rounded p-2">
                           <div className="text-xs text-data-field-label mb-1">Distance</div>
                           <div className="text-data-field-text font-medium">
-                            {`${normalizeDistanceMeters(set.distance, exercise.activityType || ActivityType.OTHER)} m`}
+                            {`${resolveLoggedDistanceMeters(set, exercise.activityType || ActivityType.OTHER)} m`}
                           </div>
                         </div>
                       )}
@@ -392,10 +392,46 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
                           <div className="text-data-field-text font-medium">{set.holdTime}s</div>
                         </div>
                       )}
-                      {hasDisplayValue(set.restTime) && (exercise.activityType === ActivityType.SPEED_AGILITY) && (
+                      {hasDisplayValue(set.pace) && (
                         <div className="bg-data-field-bg rounded p-2">
-                          <div className="text-xs text-data-field-label mb-1">Rest Time</div>
-                          <div className="text-data-field-text font-medium">{set.restTime}s</div>
+                          <div className="text-xs text-data-field-label mb-1">Pace</div>
+                          <div className="text-data-field-text font-medium">{set.pace}</div>
+                        </div>
+                      )}
+                      {hasDisplayValue(set.power) && (
+                        <div className="bg-data-field-bg rounded p-2">
+                          <div className="text-xs text-data-field-label mb-1">Power</div>
+                          <div className="text-data-field-text font-medium">{set.power} W</div>
+                        </div>
+                      )}
+                      {hasDisplayValue(set.cadence) && (
+                        <div className="bg-data-field-bg rounded p-2">
+                          <div className="text-xs text-data-field-label mb-1">Cadence</div>
+                          <div className="text-data-field-text font-medium">{set.cadence}</div>
+                        </div>
+                      )}
+                      {hasDisplayValue(set.elevation) && (
+                        <div className="bg-data-field-bg rounded p-2">
+                          <div className="text-xs text-data-field-label mb-1">Elevation</div>
+                          <div className="text-data-field-text font-medium">{set.elevation} m</div>
+                        </div>
+                      )}
+                      {hasDisplayValue(set.incline) && (
+                        <div className="bg-data-field-bg rounded p-2">
+                          <div className="text-xs text-data-field-label mb-1">Incline</div>
+                          <div className="text-data-field-text font-medium">{set.incline}%</div>
+                        </div>
+                      )}
+                      {hasDisplayValue(set.floors) && (
+                        <div className="bg-data-field-bg rounded p-2">
+                          <div className="text-xs text-data-field-label mb-1">Floors</div>
+                          <div className="text-data-field-text font-medium">{set.floors}</div>
+                        </div>
+                      )}
+                      {hasDisplayValue(set.restTime) && (exercise.activityType === ActivityType.SPEED_AGILITY || exercise.activityType === ActivityType.ENDURANCE) && (
+                        <div className="bg-data-field-bg rounded p-2">
+                          <div className="text-xs text-data-field-label mb-1">Rest</div>
+                          <div className="text-data-field-text font-medium">{formatDurationSeconds(set.restTime)}</div>
                         </div>
                       )}
                       {hasDisplayValue(set.rpe) && (exercise.activityType === ActivityType.SPEED_AGILITY) && (
@@ -407,7 +443,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
                     </div>
 
                     {/* Strain Metrics - Heart Rate */}
-                    {hasDisplayValue(set.averageHeartRate) && (
+                    {(hasDisplayValue(set.averageHeartRate) || hasDisplayValue(set.maxHeartRate)) && (
                       <div className="bg-status-heart-bg rounded p-2 mb-2 border border-status-heart-border">
                         <div className="text-xs text-status-heart-text mb-1 font-medium">Heart Rate</div>
                         <div className="grid grid-cols-2 gap-2 text-sm">
@@ -415,6 +451,12 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
                             <div>
                               <span className="text-text-tertiary">Avg:</span>
                               <span className="text-text-primary ml-1">{set.averageHeartRate} bpm</span>
+                            </div>
+                          )}
+                          {hasDisplayValue(set.maxHeartRate) && (
+                            <div>
+                              <span className="text-text-tertiary">Max:</span>
+                              <span className="text-text-primary ml-1">{set.maxHeartRate} bpm</span>
                             </div>
                           )}
                         </div>

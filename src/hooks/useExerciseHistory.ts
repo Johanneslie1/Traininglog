@@ -9,8 +9,8 @@ import { ActivityType } from '@/types/activityTypes';
 import { normalizeActivityType } from '@/types/activityLog';
 import { DifficultyCategory } from '@/types/difficulty';
 import {
-  normalizeDistanceMeters,
-  normalizeDurationSeconds,
+  resolveLoggedDistanceMeters,
+  resolveLoggedDurationSeconds,
   formatDurationSeconds,
 } from '@/utils/activityFieldContract';
 
@@ -392,11 +392,11 @@ export const calculateSummary = (sets: ExerciseSet[], activityType: ActivityType
   }
 
   const normalizedDuration = sets.reduce(
-    (sum, set) => sum + normalizeDurationSeconds(set.duration, activityType),
+    (sum, set) => sum + resolveLoggedDurationSeconds(set, activityType),
     0
   );
   const normalizedDistance = sets.reduce(
-    (sum, set) => sum + normalizeDistanceMeters(set.distance, activityType),
+    (sum, set) => sum + resolveLoggedDistanceMeters(set, activityType),
     0
   );
 
@@ -445,7 +445,7 @@ export const calculateVolume = (sets: ExerciseSet[], activityType: ActivityType)
 
 const calculateDurationSeconds = (sets: ExerciseSet[], activityType: ActivityType): number | undefined => {
   const totalDuration = sets.reduce(
-    (sum, set) => sum + normalizeDurationSeconds(set.duration, activityType),
+    (sum, set) => sum + resolveLoggedDurationSeconds(set, activityType),
     0
   );
 
@@ -454,7 +454,7 @@ const calculateDurationSeconds = (sets: ExerciseSet[], activityType: ActivityTyp
 
 const calculateDistanceMeters = (sets: ExerciseSet[], activityType: ActivityType): number | undefined => {
   const totalDistance = sets.reduce(
-    (sum, set) => sum + normalizeDistanceMeters(set.distance, activityType),
+    (sum, set) => sum + resolveLoggedDistanceMeters(set, activityType),
     0
   );
 

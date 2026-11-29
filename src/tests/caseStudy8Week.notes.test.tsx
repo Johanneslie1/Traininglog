@@ -93,7 +93,7 @@ describe('Kasusstudie session notes', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show details' }));
     expect(screen.getByText(/If the adjustment rep is within/)).toBeInTheDocument();
     expect(screen.getAllByText('Barbell front squat').length).toBeGreaterThan(0);
-    expect(screen.queryByText('Jogging')).not.toBeInTheDocument();
+    expect(screen.queryByText('Easy Run')).not.toBeInTheDocument();
   });
 
   it('marks the warm-up session and keeps its drills behind the session header', () => {
@@ -105,7 +105,7 @@ describe('Kasusstudie session notes', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Warm-up \d+ exercises/ }));
     expect(screen.getByText(/If jump 3 is done, start Sprint 20 min/)).toBeInTheDocument();
-    expect(screen.getByText('Jogging')).toBeInTheDocument();
+    expect(screen.getByText('Easy Run')).toBeInTheDocument();
     expect(screen.getByText('Standing Long Jump')).toBeInTheDocument();
   });
 });

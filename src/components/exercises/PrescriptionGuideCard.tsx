@@ -172,7 +172,7 @@ const PrescriptionGuideCard: React.FC<PrescriptionGuideCardProps> = ({
               </button>
             )}
             {hasInstructions && (
-              <span className="text-blue-300">Coach notes included</span>
+              <span className="text-blue-300">Instructions included</span>
             )}
           </div>
         )}
@@ -193,7 +193,7 @@ const PrescriptionGuideCard: React.FC<PrescriptionGuideCardProps> = ({
 
           {hasInstructions && (
             <div className="rounded-lg border border-blue-500/25 bg-blue-500/10 p-3">
-              <p className="text-xs font-semibold text-blue-300 mb-1">Coach Instructions</p>
+              <p className="text-xs font-semibold text-blue-300 mb-1">Instructions</p>
               <p className={`text-sm text-blue-100 whitespace-pre-wrap ${longInstructions && !showFullInstructions ? 'line-clamp-3' : ''}`}>
                 {instructionsText}
               </p>
