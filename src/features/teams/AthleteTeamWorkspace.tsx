@@ -118,7 +118,6 @@ const AthleteTeamWorkspace: React.FC<AthleteTeamWorkspaceProps> = ({ embedded = 
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-bold text-text-primary">My Teams</h2>
-            <p className="text-text-tertiary text-sm">Join teams, view details, and manage membership</p>
           </div>
           <button
             onClick={() => navigate('/join')}
@@ -134,7 +133,6 @@ const AthleteTeamWorkspace: React.FC<AthleteTeamWorkspaceProps> = ({ embedded = 
             <EmptyState
               icon={<UsersIcon className="h-10 w-10" />}
               title="You are not on a team yet"
-              description="Use an invite code from your coach to join a team."
             />
             <button
               onClick={() => navigate('/join')}
@@ -147,7 +145,6 @@ const AthleteTeamWorkspace: React.FC<AthleteTeamWorkspaceProps> = ({ embedded = 
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             <div className="bg-bg-secondary border border-border rounded-xl p-4">
-              <h3 className="text-sm font-semibold text-text-secondary mb-3">Your Teams</h3>
               <div className="space-y-2">
                 {teams.map((team) => {
                   const active = team.id === selectedTeamId;

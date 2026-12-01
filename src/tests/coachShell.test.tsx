@@ -44,7 +44,6 @@ jest.mock('@/features/coach-shell/CoachPrograms', () => ({
   default: () => (
     <div>
       <h2>Programs</h2>
-      <p>Create programs and one-off sessions here, then place them on the calendar.</p>
       <button type="button">New session</button>
     </div>
   ),
@@ -153,13 +152,13 @@ describe('coach shell gate', () => {
 
     await user.click(screen.getByRole('button', { name: 'Session overview' }));
     expect(screen.getByRole('heading', { name: 'Session overview' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'How session overview works' }));
     expect(screen.getByText(/today only/i)).toBeInTheDocument();
     expect(screen.getByText(/choose the team in the left menu/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Programs' }));
     expect(screen.getByRole('button', { name: 'New session' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Programs' })).toBeInTheDocument();
-    expect(screen.getByText(/place them on the calendar/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Export' }));
     expect(screen.getByRole('heading', { name: 'Export' })).toBeInTheDocument();

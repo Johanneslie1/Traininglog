@@ -9,6 +9,8 @@ interface SegmentedPickerProps {
   tooltips?: Record<number, string>;
   /** Highlight colour for the active button */
   colorScheme?: 'blue' | 'orange';
+  /** Optional help control rendered next to the label */
+  info?: React.ReactNode;
 }
 
 /**
@@ -22,6 +24,7 @@ const SegmentedPicker: React.FC<SegmentedPickerProps> = ({
   onChange,
   tooltips,
   colorScheme = 'blue',
+  info,
 }) => {
   const activeBase =
     colorScheme === 'orange'
@@ -31,9 +34,12 @@ const SegmentedPicker: React.FC<SegmentedPickerProps> = ({
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between min-h-[20px]">
-        <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide">
-          {label}
-        </label>
+        <div className="flex items-center gap-1.5">
+          <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide">
+            {label}
+          </label>
+          {info}
+        </div>
         {value !== undefined && (
           <button
             type="button"

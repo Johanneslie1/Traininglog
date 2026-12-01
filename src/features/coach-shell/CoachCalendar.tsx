@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
+import { InfoTip } from '@/components/ui';
 import type { Program } from '@/types/program';
 import type { TeamMember } from '@/services/teamService';
 import {
@@ -267,7 +268,12 @@ const CoachCalendar: React.FC<CoachCalendarProps> = ({
       <header className="border-b border-border px-4 py-4 md:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-bold">Calendar</h2>
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-xl font-bold">Calendar</h2>
+              <InfoTip label="How calendar selection works">
+                Click cells to toggle. Athlete names select that row; day headers select that column. Place program needs one start day.
+              </InfoTip>
+            </div>
             <p className="mt-1 text-sm text-text-secondary">{title}</p>
             {teamName && (
               <p className="mt-1 text-sm font-medium text-text-secondary">{teamName}</p>
@@ -304,20 +310,17 @@ const CoachCalendar: React.FC<CoachCalendarProps> = ({
 
       <div className="border-b border-border px-4 py-4 md:px-6">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm text-text-secondary" aria-live="polite">
-            {summary.cellCount > 0
-              ? `${summary.athleteCount} athlete${summary.athleteCount === 1 ? '' : 's'} · ${summary.dayCount} day${summary.dayCount === 1 ? '' : 's'} · ${summary.cellCount} cell${summary.cellCount === 1 ? '' : 's'}`
-              : 'Select athlete/day cells to assign a program or a session.'}
-          </p>
           {summary.cellCount > 0 && (
-            <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedCells(new Set())}>
-              Clear selection
-            </Button>
+            <>
+              <p className="text-sm text-text-secondary" aria-live="polite">
+                {`${summary.athleteCount} athlete${summary.athleteCount === 1 ? '' : 's'} · ${summary.dayCount} day${summary.dayCount === 1 ? '' : 's'} · ${summary.cellCount} cell${summary.cellCount === 1 ? '' : 's'}`}
+              </p>
+              <Button type="button" variant="ghost" size="sm" onClick={() => setSelectedCells(new Set())}>
+                Clear selection
+              </Button>
+            </>
           )}
         </div>
-        <p className="mt-1 text-xs text-text-tertiary">
-          Click cells to toggle. Athlete names select that row; day headers select that column. Place program needs one start day.
-        </p>
         <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-text-secondary">
           <span className="inline-flex items-center gap-1.5">
             <span className="rounded bg-bg-secondary px-1.5 py-0.5 text-[10px] text-text-primary">Session</span>
@@ -336,9 +339,7 @@ const CoachCalendar: React.FC<CoachCalendarProps> = ({
         {loadError && (
           <p className="mt-3 text-sm text-text-primary" role="alert">{loadError}</p>
         )}
-        {programs.length === 0 ? (
-          <p className="mt-3 text-sm text-text-secondary">Build a program in the phone app, then assign it here.</p>
-        ) : (
+        {programs.length > 0 && (
           <div className="mt-3 space-y-3">
             <div className="flex flex-wrap items-end gap-3">
               <label className="text-sm text-text-secondary">

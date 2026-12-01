@@ -4,6 +4,7 @@ import { ActivityType } from '@/types/activityTypes';
 import { useAuth } from '@/hooks/useAuth';
 import { getMergedExercisesByActivityType } from '@/services/exerciseDatabaseService';
 import { isMovementPattern, shortMovementPatternLabel } from '@/data/movementPatterns';
+import { rankExercisesForPicker } from '@/utils/exerciseSearchRanking';
 
 // Move FilterBlock definition up so it's declared before use
 interface FilterBlockProps { title: string; values: string[]; selected: Set<string>; onToggle: (value: string) => void; }
@@ -179,27 +180,30 @@ export const UniversalExercisePicker: React.FC<UniversalExercisePickerProps> = (
   const advancedFiltered = useMemo(() => {
     const f = { search, type: typeFilter, lateralization: lateralFilter, equipment: equipmentFilter, includeTags: tagFilter, movementPattern: movementPatternFilter };
     try {
+      let matches: typeof enriched = [];
       if (typeof applyFilters === 'function') {
-        return applyFilters(enriched, f) ?? [];
+        matches = applyFilters(enriched, f) ?? [];
+      } else {
+        const searchLower = search.trim().toLowerCase();
+        matches = enriched.filter(ex => {
+          if (searchLower) {
+            const hay = ((ex.name || '') + ' ' + (ex.description || '')).toLowerCase();
+            if (!hay.includes(searchLower)) return false;
+          }
+          if (typeFilter.size > 0 && ex.type && !typeFilter.has(String(ex.type))) return false;
+          if (lateralFilter.size > 0 && ex.lateralization && !lateralFilter.has(String(ex.lateralization))) return false;
+          if (equipmentFilter.size > 0 && ex.equipment) {
+            const eq = Array.isArray(ex.equipment) ? ex.equipment : [ex.equipment];
+            if (!Array.from(equipmentFilter).every(v => eq.includes(v))) return false;
+          }
+          if (tagFilter.size > 0) {
+            const tags = Array.isArray(ex.tags) ? ex.tags : [];
+            if (!Array.from(tagFilter).every(t => tags.includes(t))) return false;
+          }
+          return true;
+        });
       }
-      const searchLower = search.trim().toLowerCase();
-      return enriched.filter(ex => {
-        if (searchLower) {
-          const hay = ((ex.name || '') + ' ' + (ex.description || '')).toLowerCase();
-          if (!hay.includes(searchLower)) return false;
-        }
-        if (typeFilter.size > 0 && ex.type && !typeFilter.has(String(ex.type))) return false;
-        if (lateralFilter.size > 0 && ex.lateralization && !lateralFilter.has(String(ex.lateralization))) return false;
-        if (equipmentFilter.size > 0 && ex.equipment) {
-          const eq = Array.isArray(ex.equipment) ? ex.equipment : [ex.equipment];
-          if (!Array.from(equipmentFilter).every(v => eq.includes(v))) return false;
-        }
-        if (tagFilter.size > 0) {
-          const tags = Array.isArray(ex.tags) ? ex.tags : [];
-          if (!Array.from(tagFilter).every(t => tags.includes(t))) return false;
-        }
-        return true;
-      });
+      return rankExercisesForPicker(matches, search);
     } catch (e) {
       console.error('UniversalExercisePicker: applyFilters error', e);
       return [];

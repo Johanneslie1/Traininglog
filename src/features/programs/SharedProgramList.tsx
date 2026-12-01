@@ -183,13 +183,10 @@ const SharedProgramList: React.FC<SharedProgramListProps> = ({ embedded = false 
             </button>
           )}
           {embedded ? (
-            <h2 className="text-2xl font-bold mb-2">Assigned Programs</h2>
+            <h2 className="text-2xl font-bold">Assigned Programs</h2>
           ) : (
-            <h1 className="text-3xl font-bold mb-2">Assigned Programs</h1>
+            <h1 className="text-3xl font-bold">Assigned Programs</h1>
           )}
-          <p className="text-text-tertiary">
-            Programs shared with you by your coach
-          </p>
           {sharedPrograms.length > 0 && (
             <ViewToggle
               value={viewMode}
@@ -214,7 +211,6 @@ const SharedProgramList: React.FC<SharedProgramListProps> = ({ embedded = false 
             <EmptyState
               icon={<CalendarIcon className="h-8 w-8" />}
               title="No assigned programs"
-              description="When your coach shares a program with you, it will appear here."
             />
           </div>
         ) : (

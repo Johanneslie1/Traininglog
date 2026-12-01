@@ -170,10 +170,7 @@ const SharedSessionsList: React.FC<SharedSessionsListProps> = ({ embedded = fals
       {/* Header */}
       {embedded ? (
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-text-primary mb-1">Assigned Sessions</h2>
-          <p className="text-text-secondary text-sm">
-            Sessions assigned to you by your coach
-          </p>
+          <h2 className="text-2xl font-bold text-text-primary">Assigned Sessions</h2>
           {assignments.length > 0 && (
             <ViewToggle
               value={viewMode}
@@ -189,10 +186,7 @@ const SharedSessionsList: React.FC<SharedSessionsListProps> = ({ embedded = fals
       ) : (
         <header className="bg-bg-secondary border-b border-border p-4 sticky top-0 z-10">
           <div className="max-w-4xl mx-auto">
-            <h1 className="text-2xl font-bold text-text-primary mb-1">Shared Sessions</h1>
-            <p className="text-text-secondary text-sm">
-              Sessions assigned to you by your coach
-            </p>
+            <h1 className="text-2xl font-bold text-text-primary">Shared Sessions</h1>
             {assignments.length > 0 && (
               <ViewToggle
                 value={viewMode}
@@ -215,7 +209,6 @@ const SharedSessionsList: React.FC<SharedSessionsListProps> = ({ embedded = fals
             <EmptyState
               icon={<UserIcon className="h-8 w-8" />}
               title="No shared sessions yet"
-              description="Your coach will assign training sessions here."
             />
           </div>
         ) : (
@@ -315,7 +308,6 @@ const SharedSessionsList: React.FC<SharedSessionsListProps> = ({ embedded = fals
                   {/* Expanded Exercise List */}
                   {isExpanded && (
                     <div className="p-4 bg-bg-primary">
-                      <h4 className="text-sm font-semibold text-text-secondary mb-3">Exercises:</h4>
                       <div className="space-y-2">
                         {session.exercises.map((exercise, idx) => (
                           <div

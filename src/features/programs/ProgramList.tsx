@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getAuth } from 'firebase/auth';
 import { usePrograms } from '@/context/ProgramsContext';
@@ -14,6 +14,8 @@ import {
   findHelesTrainingProgram,
   findSpeedStrengthBlock1Program,
 } from '@/services/starterProgramService';
+import { useWorkspace } from '@/features/coach-shell/useWorkspace';
+import { uniqueProgramsByName } from '@/utils/programListUtils';
 
 type ProgramViewMode = 'compact' | 'detailed';
 
@@ -22,6 +24,8 @@ const ProgramListContent: React.FC<{
   onCreated?: (id: string) => void;
 }> = ({ onSelect, onCreated }) => {
   const navigate = useNavigate();
+  const workspace = useWorkspace();
+  const athleteMode = workspace === 'athlete';
   const { programs, addProgram: create, refresh, deleteProgram, duplicateProgram } = usePrograms();
   const [showCreateNew, setShowCreateNew] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,6 +35,10 @@ const ProgramListContent: React.FC<{
   const [viewMode, setViewMode] = useState<ProgramViewMode>('compact');
   const [creatingStarter, setCreatingStarter] = useState<'speed' | 'heles' | null>(null);
 
+  const visiblePrograms = useMemo(
+    () => (athleteMode ? uniqueProgramsByName(programs) : programs),
+    [athleteMode, programs]
+  );
   const existingSpeedStrengthProgram = findSpeedStrengthBlock1Program(programs);
   const existingHelesProgram = findHelesTrainingProgram(programs);
 
@@ -156,12 +164,9 @@ const ProgramListContent: React.FC<{
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-text-primary">Programs</h1>
-          <p className="mt-1 max-w-2xl text-sm text-text-secondary">
-            Build, duplicate, and open reusable training programs.
-          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {programs.length > 0 && (
+          {visiblePrograms.length > 0 && (
             <ViewToggle<ProgramViewMode>
               value={viewMode}
               onChange={setViewMode}
@@ -176,7 +181,7 @@ const ProgramListContent: React.FC<{
               Assigned
             </Button>
           )}
-          {!existingHelesProgram && (
+          {!athleteMode && !existingHelesProgram && (
             <Button
               variant="secondary"
               onClick={() => {
@@ -187,7 +192,7 @@ const ProgramListContent: React.FC<{
               {creatingStarter === 'heles' ? 'Adding program…' : "Add Hele's Training Program"}
             </Button>
           )}
-          {!existingSpeedStrengthProgram && (
+          {!athleteMode && !existingSpeedStrengthProgram && (
             <Button
               variant="secondary"
               onClick={() => {
@@ -198,12 +203,14 @@ const ProgramListContent: React.FC<{
               {creatingStarter === 'speed' ? 'Adding block…' : 'Add Speed + Strength Block 1'}
             </Button>
           )}
-          <Button
-            leftIcon={<PlusIcon className="h-4 w-4" />}
-            onClick={() => setShowCreateNew(true)}
-          >
-            Create Program
-          </Button>
+          {!athleteMode && (
+            <Button
+              leftIcon={<PlusIcon className="h-4 w-4" />}
+              onClick={() => setShowCreateNew(true)}
+            >
+              Create Program
+            </Button>
+          )}
         </div>
       </header>
 
@@ -213,17 +220,19 @@ const ProgramListContent: React.FC<{
         </div>
       )}
 
-      {programs.length === 0 ? (
+      {visiblePrograms.length === 0 ? (
         <div className="rounded-2xl border border-border bg-bg-secondary">
           <EmptyState
             illustration="workout"
             title="No programs yet"
-            description="Create your first training program to start planning sessions."
-            primaryAction={{
+            primaryAction={athleteMode ? {
+              label: 'View assigned programs',
+              onClick: () => navigate('/teams?tab=programs')
+            } : {
               label: 'Create Program',
               onClick: () => setShowCreateNew(true)
             }}
-            secondaryAction={{
+            secondaryAction={athleteMode ? undefined : {
               label: creatingStarter === 'heles' ? 'Adding program…' : "Add Hele's Training Program",
               onClick: () => {
                 void handleCreateStarterProgram('heles', existingHelesProgram, createHelesTrainingProgram);
@@ -233,7 +242,7 @@ const ProgramListContent: React.FC<{
         </div>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-border bg-bg-secondary">
-          {programs.map((program: Program, index) => {
+          {visiblePrograms.map((program: Program, index) => {
             const summary = getProgramSummary(program);
 
             return (
@@ -279,37 +288,41 @@ const ProgramListContent: React.FC<{
                   )}
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    onClick={(e) => handleDuplicateProgram(program.id, program.name, e)}
-                    disabled={duplicatingProgramId === program.id}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-tertiary transition-colors hover:bg-bg-tertiary hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-50"
-                    title="Duplicate program"
-                    aria-label={`Duplicate program ${program.name}`}
-                  >
-                    {duplicatingProgramId === program.id ? (
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                    ) : (
-                      <DuplicateIcon className="h-4 w-4" />
-                    )}
-                  </button>
-                  <button
-                    onClick={(e) => handleDeleteProgram(program.id, program.name, e)}
-                    disabled={deletingProgramId === program.id}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-tertiary transition-colors hover:bg-error-bg hover:text-error-text disabled:cursor-not-allowed disabled:opacity-50"
-                    title="Delete program"
-                    aria-label={`Delete program ${program.name}`}
-                  >
-                    {deletingProgramId === program.id ? (
-                      <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                    ) : (
-                      <TrashIcon className="h-4 w-4" />
-                    )}
-                  </button>
-                  <span className="px-1 text-text-tertiary" aria-hidden>
-                    ···
-                  </span>
-                </div>
+                {!athleteMode ? (
+                  <div className="flex shrink-0 items-center gap-1">
+                    <button
+                      onClick={(e) => handleDuplicateProgram(program.id, program.name, e)}
+                      disabled={duplicatingProgramId === program.id}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-tertiary transition-colors hover:bg-bg-tertiary hover:text-accent-primary disabled:cursor-not-allowed disabled:opacity-50"
+                      title="Duplicate program"
+                      aria-label={`Duplicate program ${program.name}`}
+                    >
+                      {duplicatingProgramId === program.id ? (
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                      ) : (
+                        <DuplicateIcon className="h-4 w-4" />
+                      )}
+                    </button>
+                    <button
+                      onClick={(e) => handleDeleteProgram(program.id, program.name, e)}
+                      disabled={deletingProgramId === program.id}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-text-tertiary transition-colors hover:bg-error-bg hover:text-error-text disabled:cursor-not-allowed disabled:opacity-50"
+                      title="Delete program"
+                      aria-label={`Delete program ${program.name}`}
+                    >
+                      {deletingProgramId === program.id ? (
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                      ) : (
+                        <TrashIcon className="h-4 w-4" />
+                      )}
+                    </button>
+                    <span className="px-1 text-text-tertiary" aria-hidden>
+                      ···
+                    </span>
+                  </div>
+                ) : (
+                  <span className="shrink-0 text-sm font-medium text-accent-primary">Open</span>
+                )}
               </div>
             );
           })}

@@ -117,6 +117,7 @@ const SideMenu: React.FC<SideMenuProps> = ({
               Wellness
             </button>
             )}
+            {!athleteWorkspace && (
             <button
               onClick={() => navigateAndClose('/garmin')}
               className={navButtonClass('/garmin')}
@@ -129,6 +130,7 @@ const SideMenu: React.FC<SideMenuProps> = ({
               </svg>
               Garmin
             </button>
+            )}
             {!athleteWorkspace && (
             <button
               onClick={() => navigateAndClose('/tests')}

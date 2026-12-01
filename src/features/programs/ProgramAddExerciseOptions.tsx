@@ -43,12 +43,12 @@ const muscleGroups: Category[] = [
 ];
 
 const activityTypes = [
-  { id: 'resistance', name: 'Resistance Training', description: 'Weight lifting, strength training', icon: '🏋️‍♂️', bgColor: 'bg-activity-resistance-bg', textColor: 'text-text-primary', examples: 'Squats, Deadlifts, Bench Press' },
-  { id: 'sport', name: 'Sports', description: 'Team sports, competitions', icon: '⚽', bgColor: 'bg-activity-sport-bg', textColor: 'text-text-primary', examples: 'Football, Basketball, Tennis' },
-  { id: 'stretching', name: 'Stretching & Flexibility', description: 'Mobility, yoga, flexibility', icon: '🧘‍♀️', bgColor: 'bg-activity-stretching-bg', textColor: 'text-text-primary', examples: 'Yoga, Static Stretches' },
-  { id: 'endurance', name: 'Endurance Training', description: 'Cardio, running, cycling', icon: '🏃‍♂️', bgColor: 'bg-activity-endurance-bg', textColor: 'text-text-primary', examples: 'Running, Cycling, Swimming' },
-  { id: 'speedAgility', name: 'Speed, Agility & Plyo', description: 'Sprints, jumps, change of direction', icon: '⚡', bgColor: 'bg-activity-speed-bg', textColor: 'text-text-primary', examples: 'Ladder, Sprints, Jumps' },
-  { id: 'other', name: 'Other Activities', description: 'Custom & misc activities', icon: '🎯', bgColor: 'bg-activity-other-bg', textColor: 'text-text-primary', examples: 'Meditation, Therapy' }
+  { id: 'resistance', name: 'Resistance Training', icon: '🏋️‍♂️', bgColor: 'bg-activity-resistance-bg', textColor: 'text-text-primary' },
+  { id: 'sport', name: 'Sports', icon: '⚽', bgColor: 'bg-activity-sport-bg', textColor: 'text-text-primary' },
+  { id: 'stretching', name: 'Stretching & Flexibility', icon: '🧘‍♀️', bgColor: 'bg-activity-stretching-bg', textColor: 'text-text-primary' },
+  { id: 'endurance', name: 'Endurance Training', icon: '🏃‍♂️', bgColor: 'bg-activity-endurance-bg', textColor: 'text-text-primary' },
+  { id: 'speedAgility', name: 'Speed, Agility & Plyo', icon: '⚡', bgColor: 'bg-activity-speed-bg', textColor: 'text-text-primary' },
+  { id: 'other', name: 'Other Activities', icon: '🎯', bgColor: 'bg-activity-other-bg', textColor: 'text-text-primary' }
 ];
 
 export const ProgramAddExerciseOptions: React.FC<ProgramAddExerciseOptionsProps> = ({
@@ -231,7 +231,7 @@ export const ProgramAddExerciseOptions: React.FC<ProgramAddExerciseOptionsProps>
     );
   }
 
-  const renderActivityPicker = (activity: ActivityType, title: string, subtitle: string) => {
+  const renderActivityPicker = (activity: ActivityType, title: string) => {
     return (
       <div className="fixed inset-0 bg-bg-primary/90 flex items-center justify-center p-4 z-[110]">
         <div className="bg-bg-secondary rounded-xl w-full max-w-5xl max-h-[90vh] flex flex-col">
@@ -264,18 +264,17 @@ export const ProgramAddExerciseOptions: React.FC<ProgramAddExerciseOptionsProps>
               onClose();
             }}
             title={title}
-            subtitle={subtitle}
           />
         </div>
       </div>
     );
   };
 
-  if (view === 'sport') return renderActivityPicker(ActivityType.SPORT, 'Sports Activities', 'Browse sports & drills');
-  if (view === 'stretching') return renderActivityPicker(ActivityType.STRETCHING, 'Stretching & Flexibility', 'Mobility & flexibility exercises');
-  if (view === 'endurance') return renderActivityPicker(ActivityType.ENDURANCE, 'Endurance Training', 'Cardio & endurance activities');
-  if (view === 'speedAgility') return renderActivityPicker(ActivityType.SPEED_AGILITY, 'Speed & Agility', 'Plyometrics & agility drills');
-  if (view === 'other') return renderActivityPicker(ActivityType.OTHER, 'Other Activities', 'Miscellaneous & custom activities');
+  if (view === 'sport') return renderActivityPicker(ActivityType.SPORT, 'Sports Activities');
+  if (view === 'stretching') return renderActivityPicker(ActivityType.STRETCHING, 'Stretching & Flexibility');
+  if (view === 'endurance') return renderActivityPicker(ActivityType.ENDURANCE, 'Endurance Training');
+  if (view === 'speedAgility') return renderActivityPicker(ActivityType.SPEED_AGILITY, 'Speed & Agility');
+  if (view === 'other') return renderActivityPicker(ActivityType.OTHER, 'Other Activities');
 
   if (view === 'resistance') {
     return (
@@ -384,8 +383,6 @@ export const ProgramAddExerciseOptions: React.FC<ProgramAddExerciseOptionsProps>
                       <div className="text-3xl">{a.icon}</div>
                       <div className="flex-1">
                         <h4 className={`font-semibold text-lg ${a.textColor}`}>{a.name}</h4>
-                        <p className={`text-sm opacity-90 ${a.textColor}`}>{a.description}</p>
-                        <p className={`text-xs opacity-75 mt-1 ${a.textColor}`}>{a.examples}</p>
                       </div>
                       <div className="text-text-tertiary"><svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg></div>
                     </div>

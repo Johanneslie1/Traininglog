@@ -78,7 +78,6 @@ const activityTypes = [
   {
     id: 'resistance',
     name: 'Resistance Training',
-    description: 'Weight lifting, strength training',
     icon: '🏋️‍♂️',
     accentTextColor: 'text-activity-resistance',
     iconBgColor: 'bg-activity-resistance-bg'
@@ -86,7 +85,6 @@ const activityTypes = [
   {
     id: 'stretching',
     name: 'Stretching & Flexibility',
-    description: 'Static stretches, yoga, mobility',
     icon: '🧘‍♀️',
     accentTextColor: 'text-activity-stretching',
     iconBgColor: 'bg-activity-stretching-bg'
@@ -94,7 +92,6 @@ const activityTypes = [
   {
     id: 'endurance',
     name: 'Endurance Training',
-    description: 'Cardio, running, cycling',
     icon: '🏃‍♂️',
     accentTextColor: 'text-activity-endurance',
     iconBgColor: 'bg-activity-endurance-bg'
@@ -102,7 +99,6 @@ const activityTypes = [
   {
     id: 'speedAgility',
     name: 'Speed, Agility & Plyometrics',
-    description: 'Sprints, jumps, plyometrics, change of direction',
     icon: '⚡',
     accentTextColor: 'text-activity-speed',
     iconBgColor: 'bg-activity-speed-bg'
@@ -110,7 +106,6 @@ const activityTypes = [
   {
     id: 'other',
     name: 'Other Activities',
-    description: 'Custom activities and tracking',
     icon: '🎯',
     accentTextColor: 'text-activity-other',
     iconBgColor: 'bg-activity-other-bg'

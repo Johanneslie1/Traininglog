@@ -4,6 +4,7 @@ import { Exercise } from '../types/exercise';
 import { ExerciseType, getExerciseTypeConfig, STRETCH_TYPES, RPE_SCALE, HR_ZONES } from '../config/exerciseTypes';
 import { validateExerciseSet, getDefaultSetForType, formatValidationErrors } from '../utils/exerciseValidation';
 import { useSettings } from '@/context/SettingsContext';
+import InfoTip from '@/components/ui/InfoTip';
 
 interface DynamicExerciseSetLoggerProps {
   exercise: Exercise;
@@ -26,8 +27,6 @@ const DynamicExerciseSetLogger: React.FC<DynamicExerciseSetLoggerProps> = ({
   const config = getExerciseTypeConfig(exerciseType);
   const [sets, setSets] = useState<ExerciseSet[]>([]);
   const [validationErrors, setValidationErrors] = useState<Record<number, string>>({});
-  const [showRPEHelper, setShowRPEHelper] = useState(false);
-
   console.log('🎯 DynamicExerciseSetLogger: Initialized for exercise:', exercise.name, {
     exerciseType,
     config: config.displayName,
@@ -153,15 +152,13 @@ const DynamicExerciseSetLogger: React.FC<DynamicExerciseSetLoggerProps> = ({
     return (
       <div key="rpe" className="space-y-2 md:col-span-2 lg:col-span-3">
         <div className="flex items-center justify-between">
-          <label className="block text-sm font-medium text-gray-300">
-            RPE (Rate of Perceived Exertion) {isRequired && <span className="text-red-400">*</span>}
-            <button
-              type="button"
-              onClick={() => setShowRPEHelper(!showRPEHelper)}
-              className="ml-1 text-blue-400 hover:text-blue-300"
-            >
-              ?
-            </button>
+          <label className="flex items-center gap-1.5 text-sm font-medium text-gray-300">
+            <span>
+              RPE {isRequired && <span className="text-red-400">*</span>}
+            </span>
+            <InfoTip label="What RPE means">
+              Rate of Perceived Exertion from 1 (very easy) to 10 (maximal effort).
+            </InfoTip>
           </label>
           {!isRequired && currentRpe !== undefined && (
             <button
@@ -291,29 +288,6 @@ const DynamicExerciseSetLogger: React.FC<DynamicExerciseSetLoggerProps> = ({
           </div>
         </div>
       </div>
-
-      {/* Helper Modals */}
-      {showRPEHelper && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowRPEHelper(false)}>
-          <div className="bg-bg-tertiary rounded-lg p-6 max-w-md w-full mx-4" onClick={e => e.stopPropagation()}>
-            <h3 className="text-lg font-medium text-text-primary mb-4">RPE Scale (Rate of Perceived Exertion)</h3>
-            <div className="space-y-2 max-h-64 overflow-y-auto">
-              {Object.entries(RPE_SCALE).map(([value, { label, description }]) => (
-                <div key={value} className="flex justify-between text-sm">
-                  <span className="text-text-primary">{value} - {label}</span>
-                  <span className="text-gray-400">{description}</span>
-                </div>
-              ))}
-            </div>
-            <button
-              onClick={() => setShowRPEHelper(false)}
-              className="mt-4 px-4 py-2 bg-accent-primary text-text-primary rounded-lg hover:bg-accent-secondary transition-colors"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Content */}
       <div className="flex-1 overflow-y-auto p-6">

@@ -2,6 +2,7 @@ import { Exercise, MuscleGroup } from '../types/exercise';
 import { ActivityType } from '../types/activityTypes';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '@/services/firebase/config';
+import { compareExercisesForPicker } from '@/utils/exerciseSearchRanking';
 
 type ExerciseType = Exercise['type'];
 
@@ -603,19 +604,7 @@ export function searchExercises(queryText: string, activityTypes?: ActivityType[
     results = [...results, ...matchingExercises];
   });
 
-  const queryLower = queryText.toLowerCase();
-  results.sort((a, b) => {
-    const aName = a.name.toLowerCase();
-    const bName = b.name.toLowerCase();
-
-    if (aName === queryLower && bName !== queryLower) return -1;
-    if (bName === queryLower && aName !== queryLower) return 1;
-
-    if (aName.startsWith(queryLower) && !bName.startsWith(queryLower)) return -1;
-    if (bName.startsWith(queryLower) && !aName.startsWith(queryLower)) return 1;
-
-    return aName.localeCompare(bName);
-  });
+  results.sort((a, b) => compareExercisesForPicker(a, b, queryText));
 
   return results.slice(0, 30);
 }

@@ -17,6 +17,7 @@ import {
 import { useTodayTrainingLogs } from '@/features/coach-shell/useTodayTrainingLogs';
 import type { SportsLoadSession } from '@/types/srpe';
 import { dateKeyToLocalDate } from '@/utils/dateUtils';
+import { InfoTip } from '@/components/ui';
 
 const STACK_LIMIT = 10;
 
@@ -210,7 +211,13 @@ const SessionOverview: React.FC<SessionOverviewProps> = ({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-text-tertiary">{formatToday(today)}</p>
-            <h2 className="mt-1 text-2xl font-bold">Session overview</h2>
+            <div className="mt-1 flex items-center gap-1.5">
+              <h2 className="text-2xl font-bold">Session overview</h2>
+              <InfoTip label="How session overview works">
+                Today only. Click an athlete to open a column. Drag a column header to reorder. Choose the team in the left menu.
+                {openedFromAnotherDay ? ' This screen follows today; past days stay on the calendar.' : ''}
+              </InfoTip>
+            </div>
             {teamName && <p className="mt-1 text-sm font-medium text-text-secondary">{teamName}</p>}
           </div>
           {athleteIds.length > 0 && (
@@ -219,14 +226,6 @@ const SessionOverview: React.FC<SessionOverviewProps> = ({
             </p>
           )}
         </div>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-secondary">
-          Today only. Click an athlete to open a column. Drag a column header to reorder. Choose the team in the left menu.
-        </p>
-        {openedFromAnotherDay && (
-          <p className="mt-2 text-sm text-text-secondary">
-            This screen follows today. Past days stay on the calendar.
-          </p>
-        )}
       </div>
 
       {loadError && (
@@ -250,7 +249,6 @@ const SessionOverview: React.FC<SessionOverviewProps> = ({
           <div className="flex w-52 shrink-0 flex-col border-r border-border">
             <div className="px-3 pb-2">
               <p className="text-xs font-semibold uppercase tracking-wide text-text-tertiary">Athletes</p>
-              <p className="mt-1 text-xs text-text-tertiary">Click to open</p>
             </div>
             <ul className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2 pb-4">
               {athleteIds.map((athleteId) => {

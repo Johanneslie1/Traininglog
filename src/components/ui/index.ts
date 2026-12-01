@@ -10,6 +10,7 @@ export { default as Skeleton, ExerciseCardSkeleton, ExerciseListSkeleton } from 
 export { MetricGridSkeleton, SettingsSectionSkeleton } from './Skeleton';
 
 export { default as EmptyState } from './EmptyState';
+export { default as InfoTip } from './InfoTip';
 
 export { default as Card, CardHeader, CardBody, CardFooter } from './Card';
 

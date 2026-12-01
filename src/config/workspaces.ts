@@ -13,7 +13,6 @@ const ATHLETE_NAV: WorkspaceNavItem[] = [
   { id: 'sports', label: 'Sports', path: '/sports', surface: 'bottom' },
   { id: 'programs', label: 'Programs', path: '/programs', surface: 'menu' },
   { id: 'teams', label: 'Teams', path: '/teams', surface: 'menu' },
-  { id: 'garmin', label: 'Garmin', path: '/garmin', surface: 'menu' },
   { id: 'settings', label: 'Settings', path: '/settings', surface: 'menu' },
   { id: 'profile', label: 'Profile', path: '/profile', surface: 'menu' },
 ];
@@ -25,7 +24,6 @@ const ATHLETE_PATH_PREFIXES = [
   '/wellness',
   '/sports',
   '/srpe',
-  '/garmin',
   '/profile',
   '/settings',
   '/teams',

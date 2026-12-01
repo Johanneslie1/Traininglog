@@ -303,7 +303,7 @@ export const ProgramExercisePicker: React.FC<ProgramExercisePickerProps> = ({
             applyFilters={(l: any[], f: any) => applyLibraryFilters(l, f)}
             onSelect={toggleSelect}
             title="All Exercises Library"
-            subtitle={isLibraryLoading ? 'Loading unified exercise library…' : 'Select one or many exercises from any category'}
+            subtitle={isLibraryLoading ? 'Loading…' : undefined}
             renderCard={(ex: any) => {
               const active = !!librarySelectedMap[ex.id];
               return (

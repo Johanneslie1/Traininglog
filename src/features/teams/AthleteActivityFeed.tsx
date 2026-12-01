@@ -69,8 +69,7 @@ const AthleteActivityFeed: React.FC = () => {
 
   return (
     <div className="p-4 max-w-5xl mx-auto">
-      <h2 className="text-2xl font-bold text-white mb-1">Activity Feed</h2>
-      <p className="text-sm text-gray-400 mb-5">Program and session assignment updates</p>
+      <h2 className="mb-5 text-2xl font-bold text-white">Activity Feed</h2>
 
       {sortedItems.length === 0 ? (
         <div className="bg-bg-secondary border border-border rounded-xl p-8 text-center text-gray-400">

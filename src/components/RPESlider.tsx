@@ -1,4 +1,5 @@
 import React from 'react';
+import InfoTip from '@/components/ui/InfoTip';
 
 interface RPESliderProps {
   value: number | undefined;
@@ -24,15 +25,20 @@ const RPE_SCALE_LABELS: Record<number, string> = {
  * Provides a range slider for Rating of Perceived Exertion (1-10)
  * with visual feedback and accessibility support
  */
-export const RPESlider: React.FC<RPESliderProps> = ({ value, onChange, label = 'RPE (1-10)' }) => {
+export const RPESlider: React.FC<RPESliderProps> = ({ value, onChange, label = 'RPE' }) => {
   const currentValue = value || 5;
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <label className="block text-sm font-medium text-text-secondary">
-          {label}
-        </label>
+        <div className="flex items-center gap-1.5">
+          <label className="block text-sm font-medium text-text-secondary">
+            {label}
+          </label>
+          <InfoTip label="What RPE means">
+            Rate of Perceived Exertion from 1 (very easy) to 10 (maximal effort).
+          </InfoTip>
+        </div>
         <span className="text-lg font-semibold text-accent-secondary bg-bg-tertiary px-3 py-1 rounded">
           {currentValue}
         </span>

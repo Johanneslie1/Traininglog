@@ -13,7 +13,7 @@ import {
 import { SaveSrpeLogInput, SportsLoadSession, SrpeLog } from '@/types/srpe';
 import { DailyDateHeader } from '@/features/daily-entry/DailyDateHeader';
 import { useDailyDateNavigation } from '@/features/daily-entry/useDailyDateNavigation';
-import { ConfirmDialog } from '@/components/ui';
+import { ConfirmDialog, InfoTip } from '@/components/ui';
 
 const RPE_OPTIONS = Array.from({ length: 10 }, (_, i) => i + 1);
 
@@ -72,7 +72,6 @@ const SportsLoadPage: React.FC = () => {
   const [averageHeartRate, setAverageHeartRate] = useState('');
   const [maxHeartRate, setMaxHeartRate] = useState('');
   const [notes, setNotes] = useState('');
-  const [showInfo, setShowInfo] = useState(false);
   const [showOptionalMetrics, setShowOptionalMetrics] = useState(false);
   const [sessions, setSessions] = useState<SportsLoadSession[]>([]);
   const [dailyEntry, setDailyEntry] = useState<SrpeLog | null>(null);
@@ -98,7 +97,7 @@ const SportsLoadPage: React.FC = () => {
     ? calculateSessionLoad({ rpe, durationMinutes: parsedDuration })
     : 0;
   const isEditingSession = editingSessionId !== null;
-  const selectedRpeDescriptor = rpe ? RPE_DESCRIPTORS[rpe - 1] : 'Tap a number to select session effort';
+  const selectedRpeDescriptor = rpe ? RPE_DESCRIPTORS[rpe - 1] : 'Tap a number for how hard the session felt';
 
   const resetForm = useCallback(() => {
     setEditingSessionId(null);
@@ -257,12 +256,12 @@ const SportsLoadPage: React.FC = () => {
   return (
     <div className="text-text-primary pb-24">
       <DailyDateHeader
-        title="Sports Load"
+        title="Practice / Game Load"
         selectedDate={selectedDate}
         dateKey={dateKey}
         todayKey={todayKey}
         isToday={isToday}
-        statusText={isLoading ? 'Loading sessions...' : dailyEntry ? `${dailyEntry.sessionCount || 1} session${(dailyEntry.sessionCount || 1) === 1 ? '' : 's'} logged` : 'No sports load saved yet'}
+        statusText={isLoading ? 'Loading sessions...' : dailyEntry ? `${dailyEntry.sessionCount || 1} session${(dailyEntry.sessionCount || 1) === 1 ? '' : 's'} logged` : 'No practice or game load saved yet'}
         inputRef={dateInputRef}
         onPreviousDay={goToPreviousDay}
         onNextDay={goToNextDay}
@@ -284,18 +283,23 @@ const SportsLoadPage: React.FC = () => {
           <>
             <div className="space-y-3 rounded-2xl border border-border bg-bg-secondary p-4">
               <div className="flex items-start justify-between gap-4">
-                <div>
+                <div className="flex items-center gap-1.5">
                   <label htmlFor="sessionRpe" className="text-[15px] font-semibold text-text-primary">
-                    Session RPE
+                    How hard did it feel?
                   </label>
+                  <InfoTip label="What RPE means">
+                    RPE is Rate of Perceived Exertion from 1 (easy) to 10 (maximal).
+                  </InfoTip>
                 </div>
                 <div className="min-w-[4.5rem] text-right">
                   <div className="inline-flex h-9 min-w-[2.75rem] items-center justify-center rounded-xl border border-border bg-bg-tertiary px-2.5 text-base font-semibold text-text-primary">
                     {rpe ?? '–'}
                   </div>
-                  <p className="mt-1 text-xs text-text-secondary">
-                    {selectedRpeDescriptor}
-                  </p>
+                  {rpe ? (
+                    <p className="mt-1 text-xs text-text-secondary">
+                      {selectedRpeDescriptor}
+                    </p>
+                  ) : null}
                 </div>
               </div>
 
@@ -337,9 +341,13 @@ const SportsLoadPage: React.FC = () => {
                   className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                 />
               </div>
-              <p id="sessionRpeDescriptor" className="text-center text-xs text-text-secondary">
-                {rpe ? `RPE ${rpe} · ${selectedRpeDescriptor}` : 'Tap or drag to select effort'}
-              </p>
+              {rpe ? (
+                <p id="sessionRpeDescriptor" className="text-center text-xs text-text-secondary">
+                  RPE {rpe} · {selectedRpeDescriptor}
+                </p>
+              ) : (
+                <span id="sessionRpeDescriptor" className="sr-only">No RPE selected</span>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -516,9 +524,11 @@ const SportsLoadPage: React.FC = () => {
             </div>
 
             <div className="rounded-2xl border border-border bg-bg-secondary p-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs uppercase tracking-[0.18em] text-text-tertiary">Sports Load</p>
-                <p className="text-sm text-text-secondary mt-1">RPE x minutes</p>
+              <div className="flex items-center gap-1.5">
+                <p className="text-xs uppercase tracking-[0.18em] text-text-tertiary">Session load</p>
+                <InfoTip label="What session load means">
+                  Session load = minutes × how hard the session felt (RPE). Coaches use it to track practice and game demands over time.
+                </InfoTip>
               </div>
               <div className="text-3xl font-semibold text-text-primary">
                 {canSave ? sessionLoad : '-'}
@@ -534,33 +544,14 @@ const SportsLoadPage: React.FC = () => {
               {isSaving ? 'Saving...' : isEditingSession ? 'Update Session' : 'Add Session'}
             </button>
 
-            {!canSave && (
-              <p className="text-center text-xs text-text-secondary">
-                Select RPE and duration to save.
-              </p>
-            )}
-
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => setShowInfo((value) => !value)}
-                aria-expanded={showInfo}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg-secondary text-text-secondary hover:text-text-primary"
-                aria-label="Sports load information"
-              >
-                i
-              </button>
-            </div>
-
-            {showInfo && (
-              <div className="rounded-2xl border border-info-border bg-info-bg px-4 py-3 text-sm leading-relaxed text-info-text">
-                Sports load = duration minutes x RPE. It feeds stats, coach dashboards, analytics, and exports.
-              </div>
-            )}
-
             <div className="grid grid-cols-3 gap-3">
               <div className="rounded-xl border border-border bg-bg-secondary p-3">
-                <p className="text-[11px] uppercase tracking-wide text-text-tertiary">Daily load</p>
+                <div className="flex items-center gap-1">
+                  <p className="text-[11px] uppercase tracking-wide text-text-tertiary">Daily load</p>
+                  <InfoTip label="What daily load means">
+                    Sum of session loads for this day (minutes × RPE for each session).
+                  </InfoTip>
+                </div>
                 <p className="mt-1 text-2xl font-semibold text-text-primary">{dailyEntry?.sessionLoad ?? '-'}</p>
               </div>
               <div className="rounded-xl border border-border bg-bg-secondary p-3">
@@ -570,7 +561,12 @@ const SportsLoadPage: React.FC = () => {
                 </p>
               </div>
               <div className="rounded-xl border border-border bg-bg-secondary p-3">
-                <p className="text-[11px] uppercase tracking-wide text-text-tertiary">Avg RPE</p>
+                <div className="flex items-center gap-1">
+                  <p className="text-[11px] uppercase tracking-wide text-text-tertiary">Avg RPE</p>
+                  <InfoTip label="What average RPE means">
+                    Average how-hard score across today&apos;s sessions, from 1 (easy) to 10 (maximal).
+                  </InfoTip>
+                </div>
                 <p className="mt-1 text-2xl font-semibold text-text-primary">{dailyEntry?.rpe ?? '-'}</p>
               </div>
             </div>

@@ -80,7 +80,7 @@ const EmptyState: React.FC<EmptyStateProps> = ({
 
       {/* Actions */}
       {(primaryAction || secondaryAction) && (
-        <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm">
+        <div className={`flex flex-col sm:flex-row gap-3 w-full max-w-sm ${description ? '' : 'mt-8'}`}>
           {primaryAction && (
             <Button
               variant="primary"

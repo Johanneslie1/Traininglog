@@ -18,6 +18,7 @@ describe('workspace paths', () => {
     expect(isPathAllowed('athlete', '/analytics')).toBe(false);
     expect(isPathAllowed('athlete', '/coach')).toBe(false);
     expect(isPathAllowed('athlete', '/speed-agility')).toBe(false);
+    expect(isPathAllowed('athlete', '/garmin')).toBe(false);
   });
 
   it('leaves the personal and coach workspaces unrestricted', () => {

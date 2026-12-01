@@ -49,8 +49,11 @@ import { SportsLoadSession } from '@/types/srpe';
 import { RehabSessionNotice } from '@/types/rehabProgress';
 import { RehabLogBanner } from '@/features/programs/rehab/ShoulderRehabPanels';
 import AssignedSessionCards from '@/features/exercises/AssignedSessionCards';
+import AthleteGettingStartedCard from '@/features/exercises/AthleteGettingStartedCard';
 import { importedSessionUiState, openAssignmentsForDate } from '@/features/exercises/assignedSessionPlan';
 import { startAssignedSession } from '@/features/exercises/startAssignedSession';
+import { useWorkspace } from '@/features/coach-shell/useWorkspace';
+import { isAthleteOnboardingPending } from '@/utils/athleteOnboarding';
 
 interface ExerciseLogProps {}
 
@@ -77,7 +80,9 @@ interface SaveMetadata {
 const ExerciseLogContent: React.FC<ExerciseLogProps> = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const workspace = useWorkspace();
   const { user } = useSelector((state: RootState) => state.auth);
+  const [showGettingStarted, setShowGettingStarted] = useState(() => isAthleteOnboardingPending());
   const { state, removeExerciseFromSuperset, loadSupersetsForDate, saveSupersetsForDate, updateExerciseOrder } = useSupersets();
   const { selectedDate, normalizeDate } = useDate();
   const { setIsExerciseLogMainView, refreshExerciseLogCalendar } = useExerciseLogCalendar();
@@ -1072,6 +1077,14 @@ const ExerciseLogContent: React.FC<ExerciseLogProps> = () => {
         <div className="relative flex flex-col h-full">
           <div className="flex-grow">
             {rehabSessionNotice ? <RehabLogBanner notice={rehabSessionNotice} /> : null}
+            {workspace === 'athlete' && showGettingStarted ? (
+              <div className="mb-4">
+                <AthleteGettingStartedCard
+                  onDismiss={() => setShowGettingStarted(false)}
+                  onLogWorkout={() => openLogOptions()}
+                />
+              </div>
+            ) : null}
             <AssignedSessionCards
               assignments={openAssignedSessions}
               startingAssignmentId={startingAssignmentId}
@@ -1223,18 +1236,21 @@ const ExerciseLogContent: React.FC<ExerciseLogProps> = () => {
                   onClick={() => navigate('/sports')}
                   className="mt-4 inline-flex min-h-10 items-center rounded-xl bg-accent-primary px-4 py-2 text-sm font-semibold text-text-on-accent transition-colors hover:bg-accent-hover"
                 >
-                  Open Sports Load
+                  Open Sports
                 </button>
               </div>
             ) : exercises.length === 0 ? (
               <EmptyState
                 illustration="workout"
-                title="Ready to Track Your Workout?"
-                description="Start logging to see your progress, track PRs, and build consistency"
+                title="No exercises yet"
                 primaryAction={{
                   label: 'Log First Exercise',
                   onClick: () => openLogOptions()
                 }}
+                secondaryAction={workspace === 'athlete' ? {
+                  label: 'Join your team',
+                  onClick: () => navigate('/join')
+                } : undefined}
               />
             ) : selectedSessionId && sessionFilteredExercises.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-bg-secondary p-5 text-sm text-text-secondary">
@@ -1363,9 +1379,6 @@ const ExerciseLogContent: React.FC<ExerciseLogProps> = () => {
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 px-4">
           <div className="w-full max-w-sm rounded-2xl border border-border bg-bg-secondary p-5 shadow-xl">
             <h2 className="text-lg font-semibold text-text-primary">Name session</h2>
-            <p className="mt-1 text-sm text-text-secondary">
-              Optional, but useful when you have more than one session in a day.
-            </p>
             <label htmlFor="sessionNamePrompt" className="mt-4 block text-sm font-medium text-text-primary">
               Session name
             </label>

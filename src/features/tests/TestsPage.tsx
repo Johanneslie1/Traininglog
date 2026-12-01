@@ -192,11 +192,7 @@ const TestsPage: React.FC = () => {
     <div className="pb-24 text-text-primary">
       <div className="mx-auto max-w-xl space-y-4">
         <header>
-          <p className="text-xs uppercase tracking-[0.2em] text-text-tertiary">Athlete</p>
           <h1 className="text-2xl font-bold">Tests</h1>
-          <p className="mt-1 text-sm text-text-secondary">
-            Log body composition and VO2max when you measure them.
-          </p>
         </header>
 
         <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Test type">

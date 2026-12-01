@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { createPortal } from 'react-dom';
 import SegmentedPicker from './SegmentedPicker';
 import { RPESlider } from './RPESlider';
+import InfoTip from '@/components/ui/InfoTip';
 import type { Exercise } from '@/types/exercise';
 import type { ExerciseSet } from '@/types/sets';
 import { ActivityType } from '@/types/activityTypes';
@@ -47,20 +48,6 @@ interface UniversalSetLoggerProps {
 }
 
 const EMPTY_INITIAL_SETS: ExerciseSet[] = [];
-
-// RPE Scale for reference
-const RPE_SCALE = {
-  1: { label: 'Very Easy', description: 'No exertion at all' },
-  2: { label: 'Easy', description: 'Extremely light exertion' },
-  3: { label: 'Light', description: 'Very light exertion' },
-  4: { label: 'Moderate-', description: 'Light exertion' },
-  5: { label: 'Moderate', description: 'Moderate exertion' },
-  6: { label: 'Moderate+', description: 'Somewhat hard exertion' },
-  7: { label: 'Hard', description: 'Hard exertion' },
-  8: { label: 'Very Hard', description: 'Very hard exertion' },
-  9: { label: 'Extremely Hard', description: 'Extremely hard exertion' },
-  10: { label: 'Maximum', description: 'Maximum exertion' }
-} as const;
 
 const RPE_TOOLTIPS: Record<number, string> = {
   1: 'Very Easy', 2: 'Easy', 3: 'Light', 4: 'Moderate-', 5: 'Moderate',
@@ -246,9 +233,9 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
   
   // Fetch exercise history for progressive overload context
   const exerciseHistory = useExerciseHistory(exercise.name);
-  const [showRPEHelper, setShowRPEHelper] = useState(false);
   const [showAdvancedMetricsBySetId, setShowAdvancedMetricsBySetId] = useState<Record<string, boolean>>({});
-  const [expandedSetIndex, setExpandedSetIndex] = useState<number | null>(null);
+  // Start expanded so first-time athletes see weight/reps inputs immediately.
+  const [expandedSetIndex, setExpandedSetIndex] = useState<number | null>(0);
   const [lastAddedIndex, setLastAddedIndex] = useState<number | null>(null);
   const [assistantSuggestion, setAssistantSuggestion] = useState<ExercisePrescriptionAssistantData | undefined>(prescriptionAssistant || exercise.prescriptionAssistant);
   const [assistantLoading, setAssistantLoading] = useState(false);
@@ -379,6 +366,7 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
       setSets([defaultSet]);
       setSetIds([`set-${exercise.name}-0-${Date.now()}`]);
     }
+    setExpandedSetIndex(0);
   }, [initialSetsSeed, exerciseType, exercise.name, isEditing]);
 
   const addSet = useCallback(() => {
@@ -761,6 +749,11 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
             onChange={(v) => updateSet(setIndex, 'rpe', v)}
             tooltips={RPE_TOOLTIPS}
             colorScheme="orange"
+            info={
+              <InfoTip label="What RPE means">
+                Rate of Perceived Exertion from 1 (very easy) to 10 (maximal effort).
+              </InfoTip>
+            }
           />
         );
         {
@@ -1013,19 +1006,6 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
         break;
     }
 
-    if (!['strength', 'bodyweight'].includes(exerciseType)) {
-      fields.push(
-        <button
-          key="rpe-helper"
-          type="button"
-          onClick={() => setShowRPEHelper(!showRPEHelper)}
-          className="w-full text-left text-xs text-accent-secondary hover:text-accent-primary"
-        >
-          View RPE scale reference
-        </button>
-      );
-    }
-
     // Notes field
     fields.push(
       <div key="notes" className="space-y-1">
@@ -1253,6 +1233,7 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
                       fill="none" 
                       stroke="currentColor" 
                       viewBox="0 0 24 24"
+                      aria-hidden="true"
                     >
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
@@ -1312,36 +1293,7 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
           + Add {getSetLabel()}
         </button>
         
-        {/* Swipe hint - only show on mobile when there are multiple sets */}
-        {sets.length > 1 && (
-          <p className="text-xs text-text-muted text-center mt-2 sm:hidden">
-            💡 Swipe left on a set to delete, or tap to expand/collapse
-          </p>
-        )}
       </div>
-
-      {/* RPE Helper Modal */}
-      {showRPEHelper && (
-        <div className="fixed inset-0 bg-bg-primary/80 flex items-center justify-center z-[100]">
-          <div className="bg-bg-secondary rounded-lg p-6 max-w-md w-full mx-4 border border-border">
-            <h3 className="text-lg font-bold text-text-primary mb-4">RPE Scale Reference</h3>
-            <div className="space-y-2 max-h-64 overflow-y-auto">
-              {Object.entries(RPE_SCALE).map(([value, { label, description }]) => (
-                <div key={value} className="flex justify-between items-center py-1">
-                  <span className="text-text-primary font-medium">{value} - {label}</span>
-                  <span className="text-text-tertiary text-sm">{description}</span>
-                </div>
-              ))}
-            </div>
-            <button
-              onClick={() => setShowRPEHelper(false)}
-              className="mt-4 w-full py-2 bg-accent-primary hover:bg-accent-hover text-text-on-accent rounded transition-colors"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Bottom Actions */}
       <div className="shrink-0 border-t border-border bg-bg-secondary px-3 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:px-4 sm:pt-4 sm:pb-[calc(env(safe-area-inset-bottom)+1rem)]">

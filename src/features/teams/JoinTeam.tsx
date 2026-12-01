@@ -96,21 +96,15 @@ const JoinTeam: React.FC = () => {
         {/* Header */}
         <div className="text-center mb-8">
           <UsersIcon className="h-16 w-16 text-primary-500 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold mb-2">Join a Team</h1>
-          <p className="text-text-tertiary">
-            Connect with your coach and start training
-          </p>
+          <h1 className="text-3xl font-bold">Join a Team</h1>
         </div>
 
         {/* Manual Code Entry (if no code in URL) */}
         {!inviteCode && !team && (
           <form onSubmit={handleSearchManual} className="bg-bg-secondary border border-border rounded-lg p-6 mb-6">
-            <label htmlFor="inviteCode" className="block text-sm font-medium text-text-secondary mb-2">
+            <label htmlFor="inviteCode" className="block text-sm font-medium text-text-secondary mb-3">
               Enter Invite Code
             </label>
-            <p className="text-sm text-text-tertiary mb-3">
-              Ask your coach for a 6-character invite code
-            </p>
             <div className="flex gap-2">
               <input
                 type="text"

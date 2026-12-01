@@ -90,7 +90,6 @@ export const ExerciseHistory: React.FC = () => {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold text-text-primary">Exercise History</h2>
-          <p className="text-sm text-text-secondary">Grouped by recency with consistent set and volume formatting.</p>
         </div>
         {logs.length > 0 && (
           <ViewToggle
@@ -120,7 +119,6 @@ export const ExerciseHistory: React.FC = () => {
           <EmptyState
             illustration="calendar"
             title="No exercise logs found"
-            description="Log a session to start building exercise history and progress summaries."
           />
         </div>
       )}

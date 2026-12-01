@@ -21,6 +21,7 @@ import { RehabRulesNotice, RehabSessionExtras, SymmetryPanel } from '@/features/
 import { useRehabProgress } from '@/features/programs/rehab/useRehabProgress';
 import { rehabSessionKey } from '@/utils/shoulderRehab';
 import { RehabSessionNotice } from '@/types/rehabProgress';
+import { useWorkspace } from '@/features/coach-shell/useWorkspace';
 
 interface Props {
   program: Program;
@@ -69,6 +70,9 @@ const CollapsibleDetail: React.FC<{ text: string; className: string }> = ({ text
 };
 
 const ProgramDetail: React.FC<Props> = ({ program, onBack, onUpdate, selectionMode = false }) => {
+  const navigate = useNavigate();
+  const workspace = useWorkspace();
+  const athleteMode = workspace === 'athlete';
   const sessions: ProgramSession[] = program.sessions ?? [];
   const [showSessionBuilder, setShowSessionBuilder] = useState(false);
   const [editingSession, setEditingSession] = useState<ProgramSession | null>(null);
@@ -86,6 +90,7 @@ const ProgramDetail: React.FC<Props> = ({ program, onBack, onUpdate, selectionMo
   const shoulderRehab = isShoulderRehabProgram(program);
   const slingRehab = isShoulderSlingRehabProgram(program);
   const rehabActive = shoulderRehab || slingRehab;
+  const canManageProgram = !selectionMode && !athleteMode;
   const rehab = useRehabProgress(program.id, shoulderRehab);
   const { updateSessionInProgram: updateSession, deleteProgram, updateProgram, duplicateSession } = usePrograms();
   const totalExercises = sessions.reduce((count, session) => count + (session.exercises?.length || 0), 0);
@@ -304,8 +309,6 @@ const ProgramDetail: React.FC<Props> = ({ program, onBack, onUpdate, selectionMo
     }
   };
 
-  const navigate = useNavigate();
-
   const openRehabLog = (session: ProgramSession) => {
     const sessionKey = rehabSessionKey(session);
     if (!sessionKey) return;
@@ -319,7 +322,7 @@ const ProgramDetail: React.FC<Props> = ({ program, onBack, onUpdate, selectionMo
     navigate('/', { state: { rehabSessionNotice: notice } });
   };
 
-  const handleLogRehabSession = async (session: ProgramSession) => {
+  const handleLogSessionToToday = async (session: ProgramSession) => {
     const userId = auth.currentUser?.uid;
     if (!userId) {
       toast.error('You need to be logged in to log this session');
@@ -331,6 +334,9 @@ const ProgramDetail: React.FC<Props> = ({ program, onBack, onUpdate, selectionMo
       const count = await importProgramSessionToDate(userId, program, session, new Date());
       toast.success(`Added ${count} exercises to today's log`);
       setExpandedSessions((prev) => (prev.includes(session.id) ? prev : [...prev, session.id]));
+      if (athleteMode) {
+        navigate('/');
+      }
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Could not log this session');
     } finally {
@@ -370,12 +376,14 @@ const ProgramDetail: React.FC<Props> = ({ program, onBack, onUpdate, selectionMo
             </svg>
             <span className="text-text-primary truncate">{program.name}</span>
           </div>
-          <button
-            onClick={handleLogout}
-            className="px-3 py-1.5 bg-status-error hover:opacity-90 text-text-on-accent text-sm rounded-lg transition-colors flex-shrink-0"
-          >
-            Logout
-          </button>
+          {!athleteMode && (
+            <button
+              onClick={handleLogout}
+              className="px-3 py-1.5 bg-status-error hover:opacity-90 text-text-on-accent text-sm rounded-lg transition-colors flex-shrink-0"
+            >
+              Logout
+            </button>
+          )}
         </div>
       </div>
 
@@ -430,7 +438,7 @@ const ProgramDetail: React.FC<Props> = ({ program, onBack, onUpdate, selectionMo
         
         {/* Quick Actions */}
         <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-          {!selectionMode && (
+          {canManageProgram && (
             <>
               {editingProgram ? (
                 <div className="flex items-center gap-1 sm:gap-2">
@@ -535,7 +543,18 @@ const ProgramDetail: React.FC<Props> = ({ program, onBack, onUpdate, selectionMo
                 </button>
                 
                 <div className="flex flex-shrink-0 items-center gap-0.5">
-                  {!selectionMode && (
+                  {athleteMode && !selectionMode && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => { void handleLogSessionToToday(session); }}
+                      isLoading={loggingSessionId === session.id}
+                      className="mr-1"
+                    >
+                      Log to Today
+                    </Button>
+                  )}
+                  {canManageProgram && (
                     <>
                       <button
                         onClick={() => setSharingSession(session)}
@@ -610,13 +629,13 @@ const ProgramDetail: React.FC<Props> = ({ program, onBack, onUpdate, selectionMo
                       logging={loggingSessionId === session.id}
                       onSavePain={rehab.addPainLog}
                       onSaveMorning={rehab.setNextMorningPain}
-                      onLogSession={() => { void handleLogRehabSession(session); }}
+                      onLogSession={() => { void handleLogSessionToToday(session); }}
                       onOpenLog={() => openRehabLog(session)}
                     />
                   ) : null}
                   {shoulderRehab && !rehab.loading && !rehab.progress ? (
                     <div className="flex flex-wrap gap-2 px-3 py-3">
-                      <Button type="button" size="sm" onClick={() => { void handleLogRehabSession(session); }} isLoading={loggingSessionId === session.id}>
+                      <Button type="button" size="sm" onClick={() => { void handleLogSessionToToday(session); }} isLoading={loggingSessionId === session.id}>
                         Log session
                       </Button>
                     </div>
@@ -668,12 +687,11 @@ const ProgramDetail: React.FC<Props> = ({ program, onBack, onUpdate, selectionMo
             <EmptyState
               illustration="workout"
               title="No sessions yet"
-              description="Create your first training session to start building this program."
             />
           </div>
         )}
         
-        {!selectionMode && (
+        {canManageProgram && (
           <StickyBottomActions>
             <Button
               onClick={() => {

@@ -7,7 +7,8 @@ import { z } from 'zod';
 import { registerUser } from '@/services/firebase/auth';
 import { setUser } from '@/features/auth/authSlice';
 import { AppLogo } from '@/components/brand';
-import { Button } from '@/components/ui';
+import { Button, InfoTip } from '@/components/ui';
+import { markAthleteOnboardingPending } from '@/utils/athleteOnboarding';
 
 const registerSchema = z.object({
   email: z.string().email('Invalid email address'),
@@ -38,6 +39,7 @@ const Register = () => {
       setError('');
       const user = await registerUser(data);
       dispatch(setUser(user));
+      markAthleteOnboardingPending();
       navigate('/');
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to create your account. Please try again.');
@@ -53,8 +55,12 @@ const Register = () => {
           <div className="mb-8 text-center">
             <AppLogo className="mx-auto h-16 w-16" />
             <p className="mt-5 text-xs font-semibold uppercase tracking-[0.25em] text-text-tertiary">TrainingLog</p>
-            <h1 className="mt-2 text-3xl font-bold text-text-primary">Create your account</h1>
-            <p className="mt-2 text-sm text-text-secondary">New accounts are for athletes. Coach tools stay with the coach who invited you.</p>
+            <div className="mt-2 flex items-center justify-center gap-1.5">
+              <h1 className="text-3xl font-bold text-text-primary">Create your account</h1>
+              <InfoTip label="Who can register">
+                New accounts are for athletes. Coach tools stay with the coach who invited you.
+              </InfoTip>
+            </div>
           </div>
 
           <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>

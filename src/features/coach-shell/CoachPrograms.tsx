@@ -97,10 +97,7 @@ const CoachPrograms: React.FC = () => {
 
   return (
     <section className="min-h-0 min-w-0 flex-1 overflow-auto px-4 py-4 md:px-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-text-secondary">
-          Create programs and one-off sessions here, then place them on the calendar.
-        </p>
+      <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
         <Button type="button" size="sm" onClick={() => setView('quickSession')}>
           New session
         </Button>

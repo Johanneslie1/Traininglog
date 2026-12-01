@@ -13,7 +13,7 @@ import { useTheme, Theme } from '@/context/ThemeContext';
 import { useSettings } from '@/context/SettingsContext';
 import { uploadToOneDrive, signOutOneDrive, isOneDriveSignedIn } from '@/services/onedriveService';
 import toast from 'react-hot-toast';
-import { EmptyState, LoadingState, MetricChip, StatusBadge } from '@/components/ui';
+import { EmptyState, InfoTip, LoadingState, MetricChip, StatusBadge } from '@/components/ui';
 
 type DateRangePreset = 'last7days' | 'last30days' | 'thisMonth' | 'lastMonth' | 'allTime' | 'custom';
 
@@ -415,11 +415,11 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
 
               {/* User Role Setting */}
               <div className="flex items-center justify-between">
-                <div className="flex-1">
-                  <div className="text-text-primary font-medium">Role</div>
-                  <p className="text-text-tertiary text-sm mt-1">
-                    Coach access is managed by the app owner
-                  </p>
+                <div className="flex flex-1 items-center gap-1.5">
+                  <div className="font-medium text-text-primary">Role</div>
+                  <InfoTip label="About role">
+                    Coach access is managed by the app owner.
+                  </InfoTip>
                 </div>
                 <span className="bg-bg-tertiary text-text-primary px-3 py-2 rounded-md border border-border capitalize">
                   {user?.role || 'athlete'}
@@ -429,12 +429,12 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
               {isCoach && <CoachWorkspaceSetting />}
 
               {/* Progressive Overload Auto-fill Toggle */}
-              <div className="flex items-start justify-between py-2">
-                <div className="flex-1 pr-4">
-                  <div className="text-text-primary font-medium">Progressive Overload Auto-fill</div>
-                  <p className="text-text-tertiary text-sm mt-1">
-                    Automatically pre-fill resistance exercises with smart weight, rep, and RPE suggestions based on your previous session
-                  </p>
+              <div className="flex items-center justify-between py-2">
+                <div className="flex flex-1 items-center gap-1.5 pr-4">
+                  <div className="font-medium text-text-primary">Progressive Overload Auto-fill</div>
+                  <InfoTip label="What progressive overload auto-fill does">
+                    Prefills resistance sets with weight, reps, and RPE suggestions from your previous session.
+                  </InfoTip>
                 </div>
                 <button
                   onClick={() => updateSetting('useProgressiveOverload', !appSettings.useProgressiveOverload)}
@@ -606,7 +606,12 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
 
                 {/* Date Range - "Export since" for incremental Power BI refreshes */}
                 <div className="space-y-2">
-                  <label className="text-sm text-text-secondary">Date range (optional - leave blank for all data)</label>
+                  <div className="flex items-center gap-1.5">
+                    <label className="text-sm text-text-secondary">Date range</label>
+                    <InfoTip label="About export date range">
+                      Leave blank or choose All time to include all data. Use a range for incremental Power BI refreshes.
+                    </InfoTip>
+                  </div>
                   <div className="flex flex-wrap gap-2">
                     {[
                       { key: 'last7days' as DateRangePreset, label: 'Last 7 days' },
@@ -654,9 +659,11 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
                 {user?.id && (
                   <div className="rounded-2xl border border-border bg-bg-secondary p-4">
                     <div className="mb-3 flex items-center justify-between gap-3">
-                      <div>
+                      <div className="flex items-center gap-1.5">
                         <h4 className="text-sm font-semibold text-text-primary">Export summary</h4>
-                        <p className="text-xs text-text-secondary">Preview of records included in the selected range.</p>
+                        <InfoTip label="About export summary">
+                          Preview of records included in the selected range.
+                        </InfoTip>
                       </div>
                       <StatusBadge
                         label={isLoadingPreview ? 'Loading' : exportPreview ? 'Ready' : 'No Data'}
@@ -674,7 +681,6 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
                     ) : (
                       <EmptyState
                         title="No export data found"
-                        description="Try a wider date range or log training data before exporting."
                         illustration="calendar"
                       />
                     )}
@@ -682,48 +688,55 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
                 )}
 
                 {/* Power BI Export Button */}
-                <button
-                  onClick={handleExportPowerBi}
-                  disabled={
-                    isPowerBiExporting ||
-                    !user?.id ||
-                    (exportScope === 'athlete' && !selectedAthleteId) ||
-                    (exportScope === 'athletes' && selectedAthleteIds.length === 0) ||
-                    (exportScope === 'team' && !selectedTeamId)
-                  }
-                  className="w-full bg-accent-primary text-text-on-accent py-3 px-4 rounded-md hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
-                >
-                  {isPowerBiExporting
-                    ? 'Exporting...'
-                    : !user?.id
-                      ? 'Login Required'
-                      : 'Export Data'}
-                </button>
-                <p className="text-sm text-text-secondary">
-                  Downloads a ZIP with fact_gym_sets.csv, fact_activity.csv, <strong>fact_sessions.csv</strong>, fact_wellness.csv, fact_football_load.csv, dim_exercise.csv, dim_athlete.csv and export_meta.json, ready for Power BI modeling.
-                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleExportPowerBi}
+                    disabled={
+                      isPowerBiExporting ||
+                      !user?.id ||
+                      (exportScope === 'athlete' && !selectedAthleteId) ||
+                      (exportScope === 'athletes' && selectedAthleteIds.length === 0) ||
+                      (exportScope === 'team' && !selectedTeamId)
+                    }
+                    className="w-full bg-accent-primary text-text-on-accent py-3 px-4 rounded-md hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed transition-colors font-medium"
+                  >
+                    {isPowerBiExporting
+                      ? 'Exporting...'
+                      : !user?.id
+                        ? 'Login Required'
+                        : 'Export Data'}
+                  </button>
+                  <InfoTip label="What Export Data includes">
+                    Downloads a ZIP with fact_gym_sets.csv, fact_activity.csv, fact_sessions.csv, fact_wellness.csv, fact_football_load.csv, dim_exercise.csv, dim_athlete.csv and export_meta.json for Power BI.
+                  </InfoTip>
+                </div>
 
                 {/* OneDrive Upload — coach Power BI refresh, not an athlete download */}
                 {isCoach && (
                 <div className="pt-4 border-t border-border space-y-3">
-                  <div>
-                    <h4 className="text-sm font-medium text-text-primary mb-1">
+                  <div className="flex items-center gap-1.5">
+                    <h4 className="text-sm font-medium text-text-primary">
                       Upload to OneDrive
                       {oneDriveSignedIn && (
                         <StatusBadge status="connected" className="ml-2" />
                       )}
                     </h4>
-                    <p className="text-xs text-text-secondary">
-                      Uploads the Power BI CSV model to <code>/TrainingLog/</code> in OneDrive. Connect Power BI to those files once, then use scheduled refresh in Power BI Service.
-                    </p>
+                    <InfoTip label="About OneDrive upload">
+                      Uploads the Power BI CSV model to /TrainingLog/ in OneDrive. Connect Power BI once, then use scheduled refresh in Power BI Service.
+                    </InfoTip>
                   </div>
 
                   {/* Client ID input */}
                   {(showClientIdInput || !oneDriveClientId) ? (
                     <div className="space-y-2">
-                      <label className="block text-xs text-text-secondary">
-                        Azure Application (client) ID
-                      </label>
+                      <div className="flex items-center gap-1.5">
+                        <label className="block text-xs text-text-secondary">
+                          Azure Application (client) ID
+                        </label>
+                        <InfoTip label="How to get a client ID">
+                          In portal.azure.com register a SPA app for Personal Microsoft accounts, add redirect /auth-redirect.html, grant Microsoft Graph Files.ReadWrite, then paste the Application (client) ID here.
+                        </InfoTip>
+                      </div>
                       <input
                         type="text"
                         placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
@@ -731,19 +744,6 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
                         onBlur={(e) => handleSaveClientId(e.target.value)}
                         className="w-full bg-bg-tertiary text-text-primary px-3 py-2 rounded-md border border-border focus:outline-none focus:ring-2 focus:ring-accent-primary text-sm font-mono"
                       />
-                      <details className="text-xs text-text-secondary">
-                        <summary className="cursor-pointer hover:text-text-primary">
-                          How to get a client ID (one-time setup)
-                        </summary>
-                        <ol className="mt-2 space-y-1 pl-4 list-decimal">
-                          <li>Go to <strong>portal.azure.com</strong> - Azure Active Directory - App registrations - New registration</li>
-                          <li>Name: "TrainingLog Export", Supported account types: <em>Personal Microsoft accounts</em></li>
-                          <li>Redirect URI: Single-page application (SPA) - paste your app URL plus <code>/auth-redirect.html</code></li>
-                          <li>After creation, copy the <strong>Application (client) ID</strong></li>
-                          <li>Under API permissions - Add - Microsoft Graph - Files.ReadWrite (delegated)</li>
-                          <li>Paste the client ID above and save</li>
-                        </ol>
-                      </details>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2 text-xs text-text-secondary">
@@ -787,11 +787,11 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
 
                 {/* JSON Backup Export */}
                 <div className="pt-4 border-t border-border space-y-3">
-                  <div>
-                    <h4 className="text-sm font-medium text-text-primary mb-1">Complete Backup (JSON)</h4>
-                    <p className="text-xs text-text-secondary">
-                      Export all your data including exercises, programs, and settings in JSON format for complete backup and future restore capability.
-                    </p>
+                  <div className="flex items-center gap-1.5">
+                    <h4 className="text-sm font-medium text-text-primary">Complete Backup (JSON)</h4>
+                    <InfoTip label="About JSON backup">
+                      Exports exercises, programs, and settings as JSON for backup and restore.
+                    </InfoTip>
                   </div>
                   <button
                     onClick={handleExportJson}

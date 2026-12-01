@@ -97,10 +97,7 @@ const CoachDashboard: React.FC = () => {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-2xl font-semibold mb-1">Coach</h1>
-          <p className="text-sm text-text-secondary">
-            Focus queue for teams, athletes, and programs
-          </p>
+          <h1 className="text-2xl font-semibold">Coach</h1>
         </div>
 
         {/* Tabs */}
@@ -130,7 +127,6 @@ const CoachDashboard: React.FC = () => {
             <div className="mb-6 overflow-hidden rounded-2xl border border-border bg-bg-secondary">
               <div className="border-b border-border px-4 py-3">
                 <h2 className="text-[15px] font-semibold text-text-primary">Needs you</h2>
-                <p className="mt-0.5 text-sm text-text-secondary">Today · pick one next step</p>
               </div>
               <button
                 type="button"
@@ -141,7 +137,6 @@ const CoachDashboard: React.FC = () => {
                   <p className="text-sm font-semibold text-text-primary">
                     {teams.length === 0 ? 'Create your first team' : `Manage ${teams.length} team${teams.length !== 1 ? 's' : ''}`}
                   </p>
-                  <p className="mt-0.5 text-xs text-text-secondary">Teams & invites</p>
                 </div>
                 <span className="text-sm font-medium text-accent-primary">Open</span>
               </button>
@@ -154,7 +149,6 @@ const CoachDashboard: React.FC = () => {
                   <p className="text-sm font-semibold text-text-primary">
                     {totalAthletes === 0 ? 'Invite athletes to start tracking' : `Review ${totalAthletes} athlete${totalAthletes !== 1 ? 's' : ''}`}
                   </p>
-                  <p className="mt-0.5 text-xs text-text-secondary">Activity & readiness</p>
                 </div>
                 <span className="text-sm font-medium text-accent-primary">Open</span>
               </button>
@@ -165,7 +159,6 @@ const CoachDashboard: React.FC = () => {
               >
                 <div>
                   <p className="text-sm font-semibold text-text-primary">Assign programs</p>
-                  <p className="mt-0.5 text-xs text-text-secondary">Program workflow</p>
                 </div>
                 <span className="text-sm font-medium text-accent-primary">Assign</span>
               </button>

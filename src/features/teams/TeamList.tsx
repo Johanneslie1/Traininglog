@@ -58,19 +58,9 @@ const TeamList: React.FC<TeamListProps> = ({ embedded = false }) => {
         <div className="mb-6 flex items-center justify-between">
           <div>
             {embedded ? (
-              <>
-                <h2 className="text-2xl font-bold mb-2">My Teams</h2>
-                <p className="text-text-tertiary">
-                  Manage your coaching teams and athletes
-                </p>
-              </>
+              <h2 className="text-2xl font-bold">My Teams</h2>
             ) : (
-              <>
-                <h1 className="text-3xl font-bold mb-2">My Teams</h1>
-                <p className="text-text-tertiary">
-                  Manage your coaching teams and athletes
-                </p>
-              </>
+              <h1 className="text-3xl font-bold">My Teams</h1>
             )}
           </div>
           <button

@@ -56,10 +56,10 @@ describe('SideMenu role visibility', () => {
     renderSideMenu('athlete');
 
     expect(screen.getByText(/^Programs$/i)).toBeInTheDocument();
-    expect(screen.getByText('Garmin')).toBeInTheDocument();
     expect(screen.getByText('Teams')).toBeInTheDocument();
     expect(screen.getByText('Settings')).toBeInTheDocument();
     expect(screen.getByText('Profile')).toBeInTheDocument();
+    expect(screen.queryByText('Garmin')).not.toBeInTheDocument();
     expect(screen.queryByText('Habits')).not.toBeInTheDocument();
     expect(screen.queryByText('Tests')).not.toBeInTheDocument();
     expect(screen.queryByText('Stats')).not.toBeInTheDocument();

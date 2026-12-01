@@ -58,15 +58,13 @@ const AthleteAnnouncements: React.FC = () => {
 
   return (
     <div className="p-4 max-w-5xl mx-auto">
-      <h2 className="text-2xl font-bold text-text-primary mb-1">Coach Announcements</h2>
-      <p className="text-sm text-text-tertiary mb-5">Read-only messages sent by your coach</p>
+      <h2 className="mb-5 text-2xl font-bold text-text-primary">Coach Announcements</h2>
 
       {sortedItems.length === 0 ? (
         <div className="bg-bg-secondary border border-border rounded-xl p-8 text-center">
           <EmptyState
             icon={<ChatAltIcon className="h-10 w-10" />}
             title="No announcements yet"
-            description="Coach announcements will appear here."
           />
         </div>
       ) : (

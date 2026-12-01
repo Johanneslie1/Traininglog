@@ -7,6 +7,7 @@ import { downloadPowerBiZip } from '@/services/powerBiExportService';
 import { getCoachTeams, type Team } from '@/services/teamService';
 import type { RootState } from '@/store/store';
 import type { PowerBiExportScope } from '@/types/powerBiExport';
+import { InfoTip } from '@/components/ui';
 
 type ExportPreset = 'last7days' | 'last30days' | 'thisMonth' | 'lastMonth' | 'allTime' | 'custom';
 
@@ -143,11 +144,11 @@ const CoachAthleteExport: React.FC = () => {
 
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-auto px-4 py-5 md:px-8">
-      <div className="max-w-3xl">
+      <div className="flex max-w-3xl items-center gap-1.5">
         <h2 className="text-2xl font-bold">Export</h2>
-        <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-          Download training for any athlete you coach. Saved sets are included. Empty sets from a session that has not been filled in are left out.
-        </p>
+        <InfoTip label="What export includes">
+          Downloads training for athletes you coach. Saved sets are included; empty unfilled sets are left out.
+        </InfoTip>
       </div>
 
       <div className="mt-6 max-w-3xl space-y-5">
@@ -294,24 +295,26 @@ const CoachAthleteExport: React.FC = () => {
           </div>
         </div>
 
-        <Button
-          type="button"
-          fullWidth
-          isLoading={exporting}
-          disabled={
-            exporting
-            || !user?.id
-            || (scope === 'athlete' && !athleteId)
-            || (scope === 'athletes' && athleteIds.length === 0)
-            || (scope === 'team' && !teamId)
-          }
-          onClick={() => { void exportData(); }}
-        >
-          Export data
-        </Button>
-        <p className="text-sm text-text-secondary">
-          Same Power BI file as Settings: sessions, saved gym sets, activities, wellness, and sports load for the athletes you already coach.
-        </p>
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            fullWidth
+            isLoading={exporting}
+            disabled={
+              exporting
+              || !user?.id
+              || (scope === 'athlete' && !athleteId)
+              || (scope === 'athletes' && athleteIds.length === 0)
+              || (scope === 'team' && !teamId)
+            }
+            onClick={() => { void exportData(); }}
+          >
+            Export data
+          </Button>
+          <InfoTip label="About export file">
+            Same Power BI file as Settings: sessions, saved gym sets, activities, wellness, and sports load for athletes you coach.
+          </InfoTip>
+        </div>
       </div>
     </section>
   );

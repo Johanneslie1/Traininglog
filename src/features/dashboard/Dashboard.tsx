@@ -115,9 +115,7 @@ const Dashboard: React.FC<DashboardProps> = () => {
       <div className="max-w-6xl mx-auto">
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-primary">Training cockpit</p>
-            <h1 className="mt-1 text-3xl font-bold text-text-primary">Training Dashboard</h1>
-            <p className="mt-1 text-sm text-text-secondary">Overview of your training data and next best action.</p>
+            <h1 className="text-3xl font-bold text-text-primary">Training Dashboard</h1>
           </div>
           <Button variant="secondary" onClick={() => navigate('/')}>
             Back to Log
@@ -160,7 +158,6 @@ const Dashboard: React.FC<DashboardProps> = () => {
 
         <DashboardSection
           title="Recent"
-          subtitle="Grouped by when the work happened"
           className="mb-6 shadow-lg"
           headerActions={
             <ViewToggle<DashboardView>
@@ -220,7 +217,6 @@ const Dashboard: React.FC<DashboardProps> = () => {
               <EmptyState
                 illustration="workout"
                 title="No recent exercises found"
-                description="Log a session to unlock dashboard summaries and weekly recommendations."
                 primaryAction={{
                   label: 'Log Exercise',
                   onClick: () => navigate('/'),
@@ -230,12 +226,11 @@ const Dashboard: React.FC<DashboardProps> = () => {
           )}
         </DashboardSection>
 
-        <DashboardSection title="Quick Actions" subtitle="Jump into the most common flows">
+        <DashboardSection title="Quick Actions">
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             {[
               {
                 label: 'Log Exercise',
-                description: 'Add new workout data',
                 path: '/',
                 icon: (
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v12m6-6H6" />
@@ -243,7 +238,6 @@ const Dashboard: React.FC<DashboardProps> = () => {
               },
               {
                 label: 'Exercise Library',
-                description: 'Browse and manage exercises',
                 path: '/exercises',
                 icon: (
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
@@ -251,7 +245,6 @@ const Dashboard: React.FC<DashboardProps> = () => {
               },
               {
                 label: 'Programs',
-                description: 'Plan your next block',
                 path: '/programs',
                 icon: (
                   <>
@@ -270,7 +263,6 @@ const Dashboard: React.FC<DashboardProps> = () => {
                   {action.icon}
                 </svg>
                 <h4 className="font-semibold text-text-primary">{action.label}</h4>
-                <p className="mt-1 text-sm text-text-secondary">{action.description}</p>
               </button>
             ))}
           </div>

@@ -213,7 +213,6 @@ const DraggableExerciseDisplay: React.FC<DraggableExerciseDisplayProps> = ({
         <EmptyState
           illustration="workout"
           title="No exercises logged yet"
-          description="Start by adding your first exercise."
         />
       </div>
     );
