@@ -441,7 +441,7 @@ const CoachRatingsDashboard: React.FC<CoachRatingsDashboardProps> = ({ teamId, t
                   aria-label={warningsEnabled ? 'Turn warnings off' : 'Turn warnings on'}
                 >
                   <span
-                    className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                    className={`absolute top-1 h-5 w-5 rounded-full bg-bg-secondary shadow transition-transform ${
                       warningsEnabled ? 'translate-x-6' : 'translate-x-1'
                     }`}
                   />

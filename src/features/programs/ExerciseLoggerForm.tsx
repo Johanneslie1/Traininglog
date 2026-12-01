@@ -47,16 +47,16 @@ const ExerciseLoggerForm: React.FC<ExerciseLoggerFormProps> = ({ initialExercise
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <h3 className="text-lg font-semibold text-white mb-2">Exercises</h3>
-            {exercises.length === 0 && <div className="text-gray-500">No exercises added yet.</div>}
+            <h3 className="text-lg font-semibold text-text-primary mb-2">Exercises</h3>
+            {exercises.length === 0 && <div className="text-text-muted">No exercises added yet.</div>}
             <ul>
               {exercises.map(ex => (
-                <li key={ex.id} className="flex items-center gap-2 text-gray-200 text-sm mb-1">
+                <li key={ex.id} className="flex items-center gap-2 text-text-secondary text-sm mb-1">
                   <div>
                     <div>{ex.name}</div>
-                    <div className="text-sm text-gray-400">Sets and reps will be logged during workout</div>
+                    <div className="text-sm text-text-tertiary">Sets and reps will be logged during workout</div>
                   </div>
-                  <button type="button" onClick={() => removeExercise(ex.id)} className="ml-2 text-red-400">
+                  <button type="button" onClick={() => removeExercise(ex.id)} className="ml-2 text-error-text">
                     Remove
                   </button>
                 </li>
@@ -67,15 +67,15 @@ const ExerciseLoggerForm: React.FC<ExerciseLoggerFormProps> = ({ initialExercise
             <button 
               type="button" 
               onClick={() => setShowExerciseSearch(true)} 
-              className="px-4 py-2 bg-blue-600 text-white rounded"
+              className="px-4 py-2 bg-info text-text-inverse rounded"
             >
               Add Exercise
             </button>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={onCancel} className="px-4 py-2 bg-gray-700 text-white rounded-lg">
+              <button type="button" onClick={onCancel} className="px-4 py-2 bg-bg-tertiary text-text-primary rounded-lg">
                 Cancel
               </button>
-              <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-lg">
+              <button type="submit" className="px-4 py-2 bg-info text-text-inverse rounded-lg">
                 Save
               </button>
             </div>

@@ -187,7 +187,7 @@ export const CreateExerciseDialog: React.FC<CreateExerciseDialogProps> = ({
                 value={exercise.name}
                 onChange={(e) => setExercise(prev => ({ ...prev, name: e.target.value }))}
               />
-              {errors.name && <p className="mt-1 text-sm text-red-400">{errors.name}</p>}
+              {errors.name && <p className="mt-1 text-sm text-error-text">{errors.name}</p>}
             </div>
 
             <div>
@@ -208,7 +208,7 @@ export const CreateExerciseDialog: React.FC<CreateExerciseDialogProps> = ({
                   </button>
                 ))}
               </div>
-              {errors.bodyParts && <p className="mt-1 text-sm text-red-400">{errors.bodyParts}</p>}
+              {errors.bodyParts && <p className="mt-1 text-sm text-error-text">{errors.bodyParts}</p>}
             </div>
 
             <div>
@@ -260,7 +260,7 @@ export const CreateExerciseDialog: React.FC<CreateExerciseDialogProps> = ({
                 value={exercise.description}
                 onChange={(e) => setExercise(prev => ({ ...prev, description: e.target.value }))}
               />
-              {errors.description && <p className="mt-1 text-sm text-red-400">{errors.description}</p>}
+              {errors.description && <p className="mt-1 text-sm text-error-text">{errors.description}</p>}
             </div>
 
             <div className="mt-5 sm:mt-6 sm:grid sm:grid-flow-row-dense sm:grid-cols-2 sm:gap-3">

@@ -33,13 +33,13 @@ const helperCategories: Category[] = [
 ];
 
 const muscleGroups: Category[] = [
-  { id: 'chest', name: 'Chest', icon: '💪', bgColor: 'bg-brand-light', iconBgColor: 'bg-activity-resistance', textColor: 'text-text-primary' },
-  { id: 'back', name: 'Back', icon: '🔙', bgColor: 'bg-brand-light', iconBgColor: 'bg-activity-endurance', textColor: 'text-text-primary' },
-  { id: 'legs', name: 'Legs', icon: '🦵', bgColor: 'bg-brand-light', iconBgColor: 'bg-warning-bg', textColor: 'text-text-primary' },
-  { id: 'shoulders', name: 'Shoulders', icon: '🎯', bgColor: 'bg-brand-light', iconBgColor: 'bg-cyan-600', textColor: 'text-text-primary' },
-  { id: 'arms', name: 'Arms', icon: '💪', bgColor: 'bg-brand-light', iconBgColor: 'bg-error-bg', textColor: 'text-text-primary' },
-  { id: 'core', name: 'Core', icon: '⭕', bgColor: 'bg-brand-light', iconBgColor: 'bg-primary-600', textColor: 'text-text-primary' },
-  { id: 'fullBody', name: 'Full-Body', icon: '👤', bgColor: 'bg-brand-light', iconBgColor: 'bg-orange-600', textColor: 'text-text-primary' },
+  { id: 'chest', name: 'Chest', icon: '💪', bgColor: 'bg-bg-secondary', iconBgColor: 'bg-activity-resistance', textColor: 'text-text-primary' },
+  { id: 'back', name: 'Back', icon: '🔙', bgColor: 'bg-bg-secondary', iconBgColor: 'bg-activity-endurance', textColor: 'text-text-primary' },
+  { id: 'legs', name: 'Legs', icon: '🦵', bgColor: 'bg-bg-secondary', iconBgColor: 'bg-warning-bg', textColor: 'text-text-primary' },
+  { id: 'shoulders', name: 'Shoulders', icon: '🎯', bgColor: 'bg-bg-secondary', iconBgColor: 'bg-activity-stretching', textColor: 'text-text-primary' },
+  { id: 'arms', name: 'Arms', icon: '💪', bgColor: 'bg-bg-secondary', iconBgColor: 'bg-error-bg', textColor: 'text-text-primary' },
+  { id: 'core', name: 'Core', icon: '⭕', bgColor: 'bg-bg-secondary', iconBgColor: 'bg-accent-primary', textColor: 'text-text-primary' },
+  { id: 'fullBody', name: 'Full-Body', icon: '👤', bgColor: 'bg-bg-secondary', iconBgColor: 'bg-warning', textColor: 'text-text-primary' },
 ];
 
 const activityTypes = [
@@ -187,7 +187,7 @@ export const ProgramAddExerciseOptions: React.FC<ProgramAddExerciseOptionsProps>
                           setCreateDialogActivityType(ActivityType.RESISTANCE);
                           setShowCreateDialog(true);
                         }}
-                        className="mt-4 flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-accent-primary text-text-primary font-medium hover:bg-accent-hover transition-colors mx-auto"
+                        className="mt-4 flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-accent-primary text-text-on-accent font-medium hover:bg-accent-hover transition-colors mx-auto"
                       >
                         <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
                           <path fillRule="evenodd" d="M10 3a1 1 0 00-1 1v5H4a1 1 0 100 2h5v5a1 1 0 102 0v-5h5a1 1 0 100-2h-5V4a1 1 0 00-1-1z" clipRule="evenodd" />
@@ -315,7 +315,7 @@ export const ProgramAddExerciseOptions: React.FC<ProgramAddExerciseOptionsProps>
                   setCreateDialogActivityType(ActivityType.RESISTANCE);
                   setShowCreateDialog(true);
                 }}
-                className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-lg bg-accent-primary text-text-primary font-medium hover:bg-accent-hover transition-colors"
+                className="flex items-center justify-center gap-2 w-full px-4 py-3 rounded-lg bg-accent-primary text-text-on-accent font-medium hover:bg-accent-hover transition-colors"
               >
                 <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M10 3a1 1 0 00-1 1v5H4a1 1 0 100 2h5v5a1 1 0 102 0v-5h5a1 1 0 100-2h-5V4a1 1 0 00-1-1z" clipRule="evenodd" />

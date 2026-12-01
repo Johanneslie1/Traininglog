@@ -65,8 +65,9 @@ export const Providers: React.FC<ProvidersProps> = ({ children }) => {
                   toastOptions={{
                     duration: 2000,
                     style: {
-                      background: '#2a2a2a',
-                      color: '#fff',
+                      background: 'var(--color-bg-tertiary)',
+                      color: 'var(--color-text-primary)',
+                      border: '1px solid var(--color-border)',
                     },
                   }}
                 />

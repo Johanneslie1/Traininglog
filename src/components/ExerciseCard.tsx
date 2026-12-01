@@ -283,7 +283,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               {exercise.isWarmup && (
-                <span className="px-2 py-1 bg-blue-600 text-white text-xs rounded-full">Warm-up</span>
+                <span className="px-2 py-1 bg-info text-text-inverse text-xs rounded-full">Warm-up</span>
               )}
               {/* Activity type badge if applicable */}
               {exercise.activityType && exercise.activityType !== ActivityType.RESISTANCE && (
@@ -297,7 +297,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
             </div>
             {/* Show total volume for resistance exercises */}
             {exercise.sets && exercise.sets.length > 0 && exercise.sets[0].weight && (
-              <span className="text-white font-medium">
+              <span className="text-text-primary font-medium">
                 {calculateTotalVolume()}kg total
               </span>
             )}
@@ -494,7 +494,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
 
                     {/* Notes - Only if they contain performance insights */}
                     {hasDisplayValue(set.notes) && (
-                      <div className="bg-gray-800/40 rounded p-2 border-l-2 border-blue-500">
+                      <div className="bg-bg-tertiary rounded p-2 border-l-2 border-info-border">
                         <div className="text-xs text-text-tertiary mb-1">Notes</div>
                         <div className="text-text-primary text-sm">{set.notes}</div>
                       </div>
@@ -524,7 +524,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
                   {velocity ? ` ${velocity}` : ''}
                 </span>
                 {index < exercise.sets.length - 1 && (
-                  <span className="text-gray-500 mx-1">|</span>
+                  <span className="text-text-muted mx-1">|</span>
                 )}
               </div>
               );
@@ -622,7 +622,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
               type="checkbox"
               checked={isSelected}
               onChange={handleSupersetToggle}
-              className="h-4 w-4 rounded border-gray-300 text-accent-primary focus:ring-accent-primary"
+              className="h-4 w-4 rounded border-border text-accent-primary focus:ring-accent-primary"
             />
             <span className="text-sm text-text-secondary">Select for superset</span>
           </div>
@@ -649,7 +649,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
                     {exercise.exerciseName}
                   </h3>
                   {exercise.isWarmup && (
-                    <span className="rounded-full bg-blue-600 px-2 py-0.5 text-[10px] font-medium text-white">
+                    <span className="rounded-full bg-info px-2 py-0.5 text-[10px] font-medium text-on-solid">
                       Warm-up
                     </span>
                   )}
@@ -726,7 +726,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
                         onDelete();
                         setShowMenu(false);
                       }}
-                      className="flex w-full items-center px-3 py-2.5 text-left text-sm text-red-500 hover:bg-bg-tertiary"
+                      className="flex w-full items-center px-3 py-2.5 text-left text-sm text-error hover:bg-bg-tertiary"
                     >
                       Delete
                     </button>
@@ -754,7 +754,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
 
   const cardClassName = `bg-bg-secondary rounded-lg p-3 transition-all duration-200 ${
     isInSuperset 
-      ? 'bg-blue-500/5 dark:bg-[#2196F3]/5' 
+      ? 'bg-info-bg bg-superset-muted' 
       : isSelected 
       ? 'bg-accent-primary/10 border-l-2 border-accent-primary' 
       : 'hover:bg-bg-tertiary'
@@ -771,7 +771,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
             type="checkbox"
             checked={isSelected}
             onChange={handleSupersetToggle}
-            className="w-4 h-4 text-accent-primary bg-gray-100 border-gray-300 rounded focus:ring-accent-primary focus:ring-2"
+            className="w-4 h-4 text-accent-primary bg-bg-tertiary border-border rounded focus:ring-accent-primary focus:ring-2"
           />
           <span className="text-sm text-text-secondary">Select for superset</span>
         </div>
@@ -781,7 +781,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
         <div className="flex items-center gap-2">
           {/* Compact exercise number with optional sub-number */}
           {(supersetLabel || exerciseNumber) && (
-            <div className="flex items-center justify-center min-w-6 h-6 bg-accent-primary text-text-primary text-xs font-bold rounded-full px-1.5">
+            <div className="flex items-center justify-center min-w-6 h-6 bg-accent-primary text-text-on-accent text-xs font-bold rounded-full px-1.5">
               {supersetLabel || `${exerciseNumber}${subNumber ? String.fromCharCode(96 + subNumber) : ''}`}
             </div>
           )}
@@ -790,7 +790,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
           {onToggleVisibility && (
             <button
               onClick={onToggleVisibility}
-              className="p-1 hover:bg-white/10 rounded transition-colors"
+              className="p-1 hover:bg-hover-overlay rounded transition-colors"
               aria-label={isHidden ? "Show exercise details" : "Hide exercise details"}
             >
               <svg
@@ -811,10 +811,10 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
               onClick={handleStartOrToggleSuperset}
               className={`p-2 rounded-lg transition-colors ${
                 isInSuperset 
-                  ? 'bg-[#2196F3] text-text-primary' // Blue for existing superset
+                  ? 'bg-superset text-on-solid' // Blue for existing superset
                   : isSelected
-                    ? 'bg-accent-primary text-text-primary' // Purple/accent for selected
-                    : 'hover:bg-white/10 text-text-tertiary hover:text-text-primary'
+                    ? 'bg-accent-primary text-text-on-accent' // Purple/accent for selected
+                    : 'hover:bg-hover-overlay text-text-tertiary hover:text-text-primary'
               }`}
               aria-label={isInSuperset ? "In superset" : isSelected ? "Selected for superset" : "Add to superset"}
             >
@@ -836,7 +836,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
             {onEdit && (
               <button 
                 onClick={onEdit}
-                className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+                className="p-2 hover:bg-hover-overlay rounded-lg transition-colors"
                 aria-label="Edit exercise"
               >
                 <svg className="w-5 h-5 text-text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -847,7 +847,7 @@ const ExerciseCard: React.FC<ExerciseCardProps> = ({
             {onDelete && (
               <button 
                 onClick={onDelete}
-                className="p-2 hover:bg-white/10 rounded-lg transition-colors text-red-500"
+                className="p-2 hover:bg-hover-overlay rounded-lg transition-colors text-error"
                 aria-label="Delete exercise"
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

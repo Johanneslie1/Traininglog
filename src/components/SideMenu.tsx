@@ -36,7 +36,7 @@ const SideMenu: React.FC<SideMenuProps> = ({
     return [
       'w-full flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium transition-colors',
       active
-        ? 'bg-accent-primary text-text-inverse shadow-md'
+        ? 'bg-accent-primary text-text-on-accent shadow-md'
         : 'text-text-primary hover:bg-bg-tertiary hover:text-accent-primary',
     ].join(' ');
   };

@@ -157,7 +157,7 @@ export const TemplateSelect: React.FC<TemplateSelectProps> = ({
                         }`}
                       >
                         {field.label}
-                        {field.required && <span className="ml-1 text-red-400">*</span>}
+                        {field.required && <span className="ml-1 text-error-text">*</span>}
                         {field.unit && <span className="ml-1 text-text-muted">({field.unit})</span>}
                       </span>
                     ))}

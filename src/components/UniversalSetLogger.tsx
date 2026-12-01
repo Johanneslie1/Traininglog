@@ -1106,11 +1106,11 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
           <button
             type="button"
             onClick={() => setShowPrescriptionGuide((current) => !current)}
-            className="w-full flex items-center justify-between px-3 py-2 mb-2 rounded-lg border border-primary-700/40 bg-bg-tertiary/60 text-left"
+            className="w-full flex items-center justify-between px-3 py-2 mb-2 rounded-lg border border-accent-700/40 bg-bg-tertiary/60 text-left"
             aria-expanded={showPrescriptionGuide}
             aria-controls="universal-prescription-guide-section"
           >
-            <span className="text-sm font-semibold text-primary-300">Prescription Guide</span>
+            <span className="text-sm font-semibold text-accent-300">Prescription Guide</span>
             <span className="text-xs text-text-tertiary flex items-center gap-2">
               {showPrescriptionGuide ? 'Hide' : 'Show'}
               <svg
@@ -1145,7 +1145,7 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
         </div>
 
         {assistantLoading && (
-          <p className="mt-2 text-xs text-primary-300">Generating prescription guidance...</p>
+          <p className="mt-2 text-xs text-accent-300">Generating prescription guidance...</p>
         )}
         
         {/* Always-visible last/best for progressive overload */}
@@ -1192,7 +1192,7 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
                       {getSetLabel()} {index + 1}
                     </span>
                     {getInlineTargetText(index) && (
-                      <span className="text-[11px] text-primary-300 bg-primary-900/20 border border-primary-700/40 rounded px-2 py-0.5">
+                      <span className="text-[11px] text-accent-300 bg-accent-900/20 border border-accent-700/40 rounded px-2 py-0.5">
                         {getInlineTargetText(index)}
                       </span>
                     )}
@@ -1300,7 +1300,7 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
         <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
           <button
             onClick={handleSave}
-            className="flex-1 py-3 rounded-lg bg-accent-primary text-text-inverse font-medium hover:bg-accent-hover active:bg-accent-active transition-colors touch-manipulation text-base"
+            className="flex-1 py-3 rounded-lg bg-accent-primary text-text-on-accent font-medium hover:bg-accent-hover active:bg-accent-active transition-colors touch-manipulation text-base"
           >
             {isEditing ? 'Update' : 'Save'} {getSetLabel()}{sets.length !== 1 ? 's' : ''}
           </button>

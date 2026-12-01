@@ -91,7 +91,7 @@ const ExerciseModal: React.FC<ExerciseModalProps> = ({ onSelect, onClose }) => {
   }, [searchText, filters]);
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 overflow-auto">
+    <div className="fixed inset-0 bg-overlay-scrim flex items-center justify-center p-4 z-50 overflow-auto">
       <div className="bg-bg-primary rounded-lg shadow-lg p-6 w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-xl font-semibold text-text-primary">Select Exercise</h2>
@@ -224,7 +224,7 @@ const ExerciseModal: React.FC<ExerciseModalProps> = ({ onSelect, onClose }) => {
                         e.stopPropagation();
                         onSelect(exercise);
                       }}
-                      className="px-4 py-2 bg-accent-primary hover:bg-accent-secondary text-text-primary rounded-md transition-colors duration-200"
+                      className="px-4 py-2 bg-accent-primary hover:bg-accent-secondary text-text-on-accent rounded-md transition-colors duration-200"
                     >
                       Add
                     </button>

@@ -4,8 +4,8 @@
   "description": "A professional strength training logging application",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#f4f6f8",
-  "theme_color": "#f4f6f8",
+  "background_color": "#0f1419",
+  "theme_color": "#0f1419",
   "icons": [
     {
       "src": "./logo/app-logo-16.png",

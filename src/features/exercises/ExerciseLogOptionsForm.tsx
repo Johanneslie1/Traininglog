@@ -65,20 +65,20 @@ const ExerciseLogOptionsForm: React.FC<ExerciseLogOptionsFormProps> = ({ onClose
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <h3 className="text-lg font-semibold text-white mb-2">Exercises</h3>
-      {exercises.length === 0 && <div className="text-gray-500">No exercises added yet.</div>}
+      <h3 className="text-lg font-semibold text-text-primary mb-2">Exercises</h3>
+      {exercises.length === 0 && <div className="text-text-muted">No exercises added yet.</div>}
       <ul>
         {exercises.map((ex, idx) => (
-          <li key={ex.id || idx} className="flex items-center gap-2 text-gray-200 text-sm mb-1">
+          <li key={ex.id || idx} className="flex items-center gap-2 text-text-secondary text-sm mb-1">
             {ex.name} - {ex.sets.length} sets
-            <button type="button" onClick={() => handleRemoveExercise(ex.id)} className="ml-2 text-red-400">Remove</button>
+            <button type="button" onClick={() => handleRemoveExercise(ex.id)} className="ml-2 text-error-text">Remove</button>
           </li>
         ))}
       </ul>
-      <button type="button" onClick={() => setView('search')} className="px-3 py-1 bg-blue-700 text-white rounded">Add Exercise</button>
+      <button type="button" onClick={() => setView('search')} className="px-3 py-1 bg-info text-on-solid rounded">Add Exercise</button>
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onClose} className="px-4 py-2 bg-gray-700 text-white rounded-lg">Cancel</button>
-        <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-lg">Save</button>
+        <button type="button" onClick={onClose} className="px-4 py-2 bg-bg-tertiary text-text-primary rounded-lg">Cancel</button>
+        <button type="submit" className="px-4 py-2 bg-info text-text-inverse rounded-lg">Save</button>
       </div>
     </form>
   );

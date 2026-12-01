@@ -124,7 +124,7 @@ const StretchingActivityPicker: React.FC<StretchingActivityPickerProps> = ({
 	}
 
 	return (
-		<div className="fixed inset-0 bg-black/90 flex items-center justify-center p-4 z-50">
+		<div className="fixed inset-0 bg-overlay-scrim flex items-center justify-center p-4 z-50">
 			<div className="bg-bg-secondary rounded-xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
 				<div className="absolute top-4 left-4">
 					<button

@@ -103,12 +103,12 @@ const ProfilePage: React.FC = () => {
       <main className="mx-auto max-w-2xl px-4 py-6">
         <div className="rounded-xl border border-border bg-bg-secondary p-5 space-y-4">
           {error && (
-            <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-400">
+            <div className="rounded-lg border border-error-border bg-error-bg px-3 py-2 text-sm text-error-text">
               {error}
             </div>
           )}
           {success && (
-            <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-400">
+            <div className="rounded-lg border border-emerald-500/40 bg-success-bg px-3 py-2 text-sm text-success-text">
               {success}
             </div>
           )}
@@ -185,7 +185,7 @@ const ProfilePage: React.FC = () => {
           <div className="pt-2 border-t border-border">
             <button
               onClick={handleLogout}
-              className="w-full sm:w-auto inline-flex items-center justify-center rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm text-red-400 hover:bg-red-500/20 transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center rounded-lg border border-error-border bg-error-bg px-4 py-2 text-sm text-error-text hover:bg-error-bg transition-colors"
             >
               Logout
             </button>

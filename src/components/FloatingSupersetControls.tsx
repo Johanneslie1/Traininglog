@@ -44,7 +44,7 @@ const FloatingSupersetControls: React.FC<FloatingSupersetControlsProps> = () => 
         <button
           onClick={handleCreateSuperset}
           disabled={state.selectedExercises.length < 2}
-          className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-accent-primary text-text-primary rounded-lg hover:bg-accent-secondary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-2 bg-accent-primary text-text-on-accent rounded-lg hover:bg-accent-secondary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />

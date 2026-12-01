@@ -1140,7 +1140,7 @@ const ExerciseLogContent: React.FC<ExerciseLogProps> = () => {
                           type="button"
                           onClick={() => { void handleDeleteSession(session.sessionId, session.sessionNumberInDay, session.sessionType, session.name); }}
                           className={`px-2 py-1.5 ${
-                            isSelected ? 'opacity-80 hover:bg-white/15' : 'border-l border-border hover:bg-bg-tertiary'
+                            isSelected ? 'opacity-80 hover:bg-hover-overlay' : 'border-l border-border hover:bg-bg-tertiary'
                           }`}
                           aria-label={`Delete ${label}`}
                         >
@@ -1376,7 +1376,7 @@ const ExerciseLogContent: React.FC<ExerciseLogProps> = () => {
       )}
 
       {namePrompt && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 px-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay-scrim px-4">
           <div className="w-full max-w-sm rounded-2xl border border-border bg-bg-secondary p-5 shadow-xl">
             <h2 className="text-lg font-semibold text-text-primary">Name session</h2>
             <label htmlFor="sessionNamePrompt" className="mt-4 block text-sm font-medium text-text-primary">

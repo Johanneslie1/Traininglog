@@ -539,7 +539,7 @@ const SportsLoadPage: React.FC = () => {
               type="button"
               onClick={handleSave}
               disabled={isSaving || !canSave}
-              className="w-full bg-accent-primary text-text-inverse py-3 rounded-xl font-medium text-sm transition-colors hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full bg-accent-primary text-text-on-accent py-3 rounded-xl font-medium text-sm transition-colors hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isSaving ? 'Saving...' : isEditingSession ? 'Update Session' : 'Add Session'}
             </button>

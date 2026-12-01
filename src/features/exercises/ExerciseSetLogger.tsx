@@ -221,8 +221,8 @@ export const ExerciseSetLogger: React.FC<ExerciseSetLoggerProps> = ({
       toast.success(`Set ${index + 1} updated`, {
         duration: 1500,
         style: {
-          background: '#2a2a2a',
-          color: '#fff',
+          background: 'var(--color-bg-tertiary)',
+          color: 'var(--color-text-primary)',
         },
       });
     } else {
@@ -275,8 +275,8 @@ export const ExerciseSetLogger: React.FC<ExerciseSetLoggerProps> = ({
         duration: 1500,
         icon: '🗑️',
         style: {
-          background: '#2a2a2a',
-          color: '#fff',
+          background: 'var(--color-bg-tertiary)',
+          color: 'var(--color-text-primary)',
         },
       });
     } else {
@@ -343,7 +343,7 @@ export const ExerciseSetLogger: React.FC<ExerciseSetLoggerProps> = ({
           <div className="flex items-center space-x-4 flex-1 min-w-0">
             <span className="text-text-tertiary shrink-0">Set {index + 1}</span>
             {followPrescription && hasPrescription && (
-              <span className="text-[11px] text-primary-300 bg-primary-900/20 border border-primary-700/40 rounded px-2 py-0.5">
+              <span className="text-[11px] text-accent-300 bg-accent-900/20 border border-accent-700/40 rounded px-2 py-0.5">
                 {getResistanceTargetText(index) || 'Target available'}
               </span>
             )}
@@ -420,11 +420,11 @@ export const ExerciseSetLogger: React.FC<ExerciseSetLoggerProps> = ({
           <button
             type="button"
             onClick={() => setShowPrescriptionGuide((current) => !current)}
-            className="w-full flex items-center justify-between px-3 py-2 mb-2 rounded-lg border border-primary-700/40 bg-bg-tertiary/60 text-left"
+            className="w-full flex items-center justify-between px-3 py-2 mb-2 rounded-lg border border-accent-700/40 bg-bg-tertiary/60 text-left"
             aria-expanded={showPrescriptionGuide}
             aria-controls="prescription-guide-section"
           >
-            <span className="text-sm font-semibold text-primary-300">Prescription Guide</span>
+            <span className="text-sm font-semibold text-accent-300">Prescription Guide</span>
             <span className="text-xs text-text-tertiary flex items-center gap-2">
               {showPrescriptionGuide ? 'Hide' : 'Show'}
               <svg
@@ -512,7 +512,7 @@ export const ExerciseSetLogger: React.FC<ExerciseSetLoggerProps> = ({
         <div className="flex gap-4">
           <button
             onClick={handleSaveAndClose}
-            className="flex-1 py-3 rounded-lg bg-accent-primary text-text-primary font-medium hover:bg-accent-secondary transition-colors"
+            className="flex-1 py-3 rounded-lg bg-accent-primary text-text-on-accent font-medium hover:bg-accent-secondary transition-colors"
           >
             {isEditing ? 'Update' : 'Save'}
           </button>

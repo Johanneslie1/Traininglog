@@ -34,7 +34,7 @@ const SupersetControls: React.FC<SupersetControlsProps> = ({ className = '' }) =
       <div className={`flex items-center gap-2 ${className}`}>
         <button
           onClick={startCreating}
-          className="flex items-center gap-2 px-4 py-2 bg-accent-primary text-text-primary rounded-lg hover:bg-accent-secondary transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-accent-primary text-text-on-accent rounded-lg hover:bg-accent-secondary transition-colors"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.1a3 3 0 004.24-4.24l-1.1-1.102z" />
@@ -52,12 +52,12 @@ const SupersetControls: React.FC<SupersetControlsProps> = ({ className = '' }) =
         <div className="bg-bg-secondary border border-accent-primary rounded-lg p-4">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-lg font-medium text-text-primary">Create Superset</h3>
-            <span className="text-sm text-gray-400">
+            <span className="text-sm text-text-tertiary">
               {state.selectedExercises.length} exercise{state.selectedExercises.length !== 1 ? 's' : ''} selected
             </span>
           </div>
           
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-text-tertiary mb-4">
             Select 2 or more exercises to group them as a superset. 
             You'll perform them back-to-back with minimal rest.
           </p>
@@ -66,7 +66,7 @@ const SupersetControls: React.FC<SupersetControlsProps> = ({ className = '' }) =
             <button
               onClick={handleCreateSuperset}
               disabled={state.selectedExercises.length < 2}
-              className="flex items-center gap-2 px-4 py-2 bg-accent-primary text-text-primary rounded-lg hover:bg-accent-secondary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-4 py-2 bg-accent-primary text-text-on-accent rounded-lg hover:bg-accent-secondary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -75,7 +75,7 @@ const SupersetControls: React.FC<SupersetControlsProps> = ({ className = '' }) =
             </button>
             <button
               onClick={cancelCreating}
-              className="px-4 py-2 bg-gray-600 text-text-primary rounded-lg hover:bg-gray-700 transition-colors"
+              className="px-4 py-2 bg-bg-quaternary text-text-primary rounded-lg hover:bg-bg-tertiary transition-colors"
             >
               Cancel
             </button>
@@ -88,15 +88,15 @@ const SupersetControls: React.FC<SupersetControlsProps> = ({ className = '' }) =
         <div className="space-y-3">
           <h3 className="text-lg font-medium text-text-primary">Active Supersets</h3>
           {state.supersets.map((superset) => (
-            <div key={superset.id} className="bg-bg-secondary border border-[#2196F3] rounded-lg p-4">
+            <div key={superset.id} className="bg-bg-secondary border border-[var(--color-superset)] rounded-lg p-4">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                  <div className="w-3 h-3 bg-superset rounded-full"></div>
                   <span className="text-text-primary font-medium">{buildSupersetDisplayTitle(superset, labelsByExerciseId)}</span>
                 </div>
                 <button
                   onClick={() => breakSuperset(superset.id)}
-                  className="text-red-400 hover:text-red-300 transition-colors"
+                  className="text-error-text hover:text-error-text transition-colors"
                   title="Break superset"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -104,7 +104,7 @@ const SupersetControls: React.FC<SupersetControlsProps> = ({ className = '' }) =
                   </svg>
                 </button>
               </div>
-              <div className="text-sm text-gray-400">
+              <div className="text-sm text-text-tertiary">
                 {superset.exerciseIds.length} exercises grouped
               </div>
             </div>
@@ -116,7 +116,7 @@ const SupersetControls: React.FC<SupersetControlsProps> = ({ className = '' }) =
       {!state.isCreating && state.supersets.length > 0 && (
         <button
           onClick={startCreating}
-          className="flex items-center gap-2 px-4 py-2 bg-accent-primary text-text-primary rounded-lg hover:bg-accent-secondary transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-accent-primary text-text-on-accent rounded-lg hover:bg-accent-secondary transition-colors"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />

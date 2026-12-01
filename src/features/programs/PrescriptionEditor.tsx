@@ -306,15 +306,15 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                     type="number"
                     value={setsMin}
                     onChange={(e) => setSetsMin(parseInt(e.target.value) || 0)}
-                    className="w-20 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                    className="w-20 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                     min="1"
                   />
-                  <span className="text-gray-600 dark:text-gray-400">to</span>
+                  <span className="text-text-tertiary">to</span>
                   <input
                     type="number"
                     value={setsMax}
                     onChange={(e) => setSetsMax(parseInt(e.target.value) || 0)}
-                    className="w-20 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                    className="w-20 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                     min="1"
                   />
                 </>
@@ -323,13 +323,13 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                   type="number"
                   value={sets}
                   onChange={(e) => setSets(parseInt(e.target.value) || 0)}
-                  className="w-20 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  className="w-20 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                   min="1"
                 />
               )}
               <button
                 onClick={() => setSetsRange(!setsRange)}
-                className="text-sm text-blue-500 hover:text-blue-600"
+                className="text-sm text-info hover:text-info"
               >
                 {setsRange ? 'Single value' : 'Range'}
               </button>
@@ -341,7 +341,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
             <>
               {/* Reps */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-text-secondary mb-2">
                   Reps
                 </label>
                 <div className="flex items-center gap-2">
@@ -351,15 +351,15 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                         type="number"
                         value={repsMin}
                         onChange={(e) => setRepsMin(parseInt(e.target.value) || 0)}
-                        className="w-20 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-20 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                         min="1"
                       />
-                      <span className="text-gray-600 dark:text-gray-400">to</span>
+                      <span className="text-text-tertiary">to</span>
                       <input
                         type="number"
                         value={repsMax}
                         onChange={(e) => setRepsMax(parseInt(e.target.value) || 0)}
-                        className="w-20 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-20 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                         min="1"
                       />
                     </>
@@ -368,13 +368,13 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                       type="number"
                       value={reps}
                       onChange={(e) => setReps(parseInt(e.target.value) || 0)}
-                      className="w-20 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                      className="w-20 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                       min="1"
                     />
                   )}
                   <button
                     onClick={() => setRepsRange(!repsRange)}
-                    className="text-sm text-blue-500 hover:text-blue-600"
+                    className="text-sm text-info hover:text-info"
                   >
                     {repsRange ? 'Single value' : 'Range'}
                   </button>
@@ -383,7 +383,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
 
               {/* Weight */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-text-secondary mb-2">
                   Weight/Intensity
                 </label>
                 <div className="space-y-2">
@@ -393,27 +393,27 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                         type="radio"
                         checked={weightType === 'percentage'}
                         onChange={() => setWeightType('percentage')}
-                        className="text-blue-500"
+                        className="text-info"
                       />
-                      <span className="text-sm text-gray-700 dark:text-gray-300">% of 1RM</span>
+                      <span className="text-sm text-text-secondary">% of 1RM</span>
                     </label>
                     <label className="flex items-center gap-2">
                       <input
                         type="radio"
                         checked={weightType === 'absolute'}
                         onChange={() => setWeightType('absolute')}
-                        className="text-blue-500"
+                        className="text-info"
                       />
-                      <span className="text-sm text-gray-700 dark:text-gray-300">Absolute (kg)</span>
+                      <span className="text-sm text-text-secondary">Absolute (kg)</span>
                     </label>
                     <label className="flex items-center gap-2">
                       <input
                         type="radio"
                         checked={weightType === 'rpe'}
                         onChange={() => setWeightType('rpe')}
-                        className="text-blue-500"
+                        className="text-info"
                       />
-                      <span className="text-sm text-gray-700 dark:text-gray-300">Target RPE</span>
+                      <span className="text-sm text-text-secondary">Target RPE</span>
                     </label>
                   </div>
                   <div className="flex items-center gap-2">
@@ -423,15 +423,15 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                           type="number"
                           value={weightMin}
                           onChange={(e) => setWeightMin(parseInt(e.target.value) || 0)}
-                          className="w-20 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                          className="w-20 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                           min="0"
                         />
-                        <span className="text-gray-600 dark:text-gray-400">to</span>
+                        <span className="text-text-tertiary">to</span>
                         <input
                           type="number"
                           value={weightMax}
                           onChange={(e) => setWeightMax(parseInt(e.target.value) || 0)}
-                          className="w-20 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                          className="w-20 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                           min="0"
                         />
                       </>
@@ -440,16 +440,16 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                         type="number"
                         value={weightValue}
                         onChange={(e) => setWeightValue(parseInt(e.target.value) || 0)}
-                        className="w-20 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-20 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                         min="0"
                       />
                     )}
-                    <span className="text-gray-600 dark:text-gray-400">
+                    <span className="text-text-tertiary">
                       {weightType === 'percentage' ? '%' : weightType === 'absolute' ? 'kg' : 'RPE'}
                     </span>
                     <button
                       onClick={() => setWeightRange(!weightRange)}
-                      className="text-sm text-blue-500 hover:text-blue-600"
+                      className="text-sm text-info hover:text-info"
                     >
                       {weightRange ? 'Single value' : 'Range'}
                     </button>
@@ -459,21 +459,21 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
 
               {/* Rest */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-text-secondary mb-2">
                   Rest between sets (seconds)
                 </label>
                 <input
                   type="number"
                   value={rest}
                   onChange={(e) => setRest(parseInt(e.target.value) || 0)}
-                  className="w-32 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  className="w-32 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                   min="0"
                 />
               </div>
 
               {/* Tempo */}
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-text-secondary mb-2">
                   Tempo (optional, e.g., 3-0-1-0)
                 </label>
                 <input
@@ -481,7 +481,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                   value={tempo}
                   onChange={(e) => setTempo(e.target.value)}
                   placeholder="3-0-1-0"
-                  className="w-40 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  className="w-40 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                 />
               </div>
 
@@ -492,7 +492,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
           {(activityType === ActivityType.ENDURANCE || activityType === ActivityType.SPORT) && (
             <>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-text-secondary mb-2">
                   Duration (minutes)
                 </label>
                 <div className="flex items-center gap-2">
@@ -502,15 +502,15 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                         type="number"
                         value={durationMin}
                         onChange={(e) => setDurationMin(parseInt(e.target.value) || 0)}
-                        className="w-24 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-24 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                         min="0"
                       />
-                      <span className="text-gray-600 dark:text-gray-400">to</span>
+                      <span className="text-text-tertiary">to</span>
                       <input
                         type="number"
                         value={durationMax}
                         onChange={(e) => setDurationMax(parseInt(e.target.value) || 0)}
-                        className="w-24 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-24 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                         min="0"
                       />
                     </>
@@ -519,13 +519,13 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                       type="number"
                       value={duration}
                       onChange={(e) => setDuration(parseInt(e.target.value) || 0)}
-                      className="w-24 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                      className="w-24 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                       min="0"
                     />
                   )}
                   <button
                     onClick={() => setDurationRange(!durationRange)}
-                    className="text-sm text-blue-500 hover:text-blue-600"
+                    className="text-sm text-info hover:text-info"
                   >
                     {durationRange ? 'Single value' : 'Range'}
                   </button>
@@ -533,7 +533,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-text-secondary mb-2">
                   Distance (km)
                 </label>
                 <div className="flex items-center gap-2">
@@ -543,16 +543,16 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                         type="number"
                         value={distanceMin}
                         onChange={(e) => setDistanceMin(parseFloat(e.target.value) || 0)}
-                        className="w-24 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-24 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                         min="0"
                         step="0.1"
                       />
-                      <span className="text-gray-600 dark:text-gray-400">to</span>
+                      <span className="text-text-tertiary">to</span>
                       <input
                         type="number"
                         value={distanceMax}
                         onChange={(e) => setDistanceMax(parseFloat(e.target.value) || 0)}
-                        className="w-24 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-24 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                         min="0"
                         step="0.1"
                       />
@@ -562,14 +562,14 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                       type="number"
                       value={distance}
                       onChange={(e) => setDistance(parseFloat(e.target.value) || 0)}
-                      className="w-24 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                      className="w-24 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                       min="0"
                       step="0.1"
                     />
                   )}
                   <button
                     onClick={() => setDistanceRange(!distanceRange)}
-                    className="text-sm text-blue-500 hover:text-blue-600"
+                    className="text-sm text-info hover:text-info"
                   >
                     {distanceRange ? 'Single value' : 'Range'}
                   </button>
@@ -577,7 +577,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-text-secondary mb-2">
                   Intensity (1-10)
                 </label>
                 <input
@@ -588,7 +588,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                   onChange={(e) => setIntensity(parseInt(e.target.value))}
                   className="w-full"
                 />
-                <div className="text-center text-sm text-gray-600 dark:text-gray-400">{intensity}/10</div>
+                <div className="text-center text-sm text-text-tertiary">{intensity}/10</div>
               </div>
             </>
           )}
@@ -597,7 +597,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
           {activityType === ActivityType.STRETCHING && (
             <>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-text-secondary mb-2">
                   Hold time (seconds)
                 </label>
                 <div className="flex items-center gap-2">
@@ -607,15 +607,15 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                         type="number"
                         value={durationMin}
                         onChange={(e) => setDurationMin(parseInt(e.target.value) || 0)}
-                        className="w-24 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-24 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                         min="0"
                       />
-                      <span className="text-gray-600 dark:text-gray-400">to</span>
+                      <span className="text-text-tertiary">to</span>
                       <input
                         type="number"
                         value={durationMax}
                         onChange={(e) => setDurationMax(parseInt(e.target.value) || 0)}
-                        className="w-24 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-24 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                         min="0"
                       />
                     </>
@@ -624,13 +624,13 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                       type="number"
                       value={duration}
                       onChange={(e) => setDuration(parseInt(e.target.value) || 0)}
-                      className="w-24 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                      className="w-24 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                       min="0"
                     />
                   )}
                   <button
                     onClick={() => setDurationRange(!durationRange)}
-                    className="text-sm text-blue-500 hover:text-blue-600"
+                    className="text-sm text-info hover:text-info"
                   >
                     {durationRange ? 'Single value' : 'Range'}
                   </button>
@@ -638,7 +638,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-text-secondary mb-2">
                   Intensity (1-10)
                 </label>
                 <input
@@ -649,7 +649,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                   onChange={(e) => setIntensity(parseInt(e.target.value))}
                   className="w-full"
                 />
-                <div className="text-center text-sm text-gray-600 dark:text-gray-400">{intensity}/10</div>
+                <div className="text-center text-sm text-text-tertiary">{intensity}/10</div>
               </div>
             </>
           )}
@@ -658,7 +658,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
           {activityType === ActivityType.SPEED_AGILITY && (
             <>
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-text-secondary mb-2">
                   Reps
                 </label>
                 <div className="flex items-center gap-2">
@@ -668,15 +668,15 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                         type="number"
                         value={repsMin}
                         onChange={(e) => setRepsMin(parseInt(e.target.value) || 0)}
-                        className="w-20 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-20 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                         min="1"
                       />
-                      <span className="text-gray-600 dark:text-gray-400">to</span>
+                      <span className="text-text-tertiary">to</span>
                       <input
                         type="number"
                         value={repsMax}
                         onChange={(e) => setRepsMax(parseInt(e.target.value) || 0)}
-                        className="w-20 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-20 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                         min="1"
                       />
                     </>
@@ -685,13 +685,13 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                       type="number"
                       value={reps}
                       onChange={(e) => setReps(parseInt(e.target.value) || 0)}
-                      className="w-20 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                      className="w-20 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                       min="1"
                     />
                   )}
                   <button
                     onClick={() => setRepsRange(!repsRange)}
-                    className="text-sm text-blue-500 hover:text-blue-600"
+                    className="text-sm text-info hover:text-info"
                   >
                     {repsRange ? 'Single value' : 'Range'}
                   </button>
@@ -699,7 +699,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                <label className="block text-sm font-medium text-text-secondary mb-2">
                   Distance (meters)
                 </label>
                 <div className="flex items-center gap-2">
@@ -709,15 +709,15 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                         type="number"
                         value={distanceMin}
                         onChange={(e) => setDistanceMin(parseFloat(e.target.value) || 0)}
-                        className="w-24 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-24 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                         min="0"
                       />
-                      <span className="text-gray-600 dark:text-gray-400">to</span>
+                      <span className="text-text-tertiary">to</span>
                       <input
                         type="number"
                         value={distanceMax}
                         onChange={(e) => setDistanceMax(parseFloat(e.target.value) || 0)}
-                        className="w-24 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                        className="w-24 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                         min="0"
                       />
                     </>
@@ -726,13 +726,13 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                       type="number"
                       value={distance}
                       onChange={(e) => setDistance(parseFloat(e.target.value) || 0)}
-                      className="w-24 p-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                      className="w-24 p-2 border border-border rounded-lg bg-bg-secondary text-text-primary"
                       min="0"
                     />
                   )}
                   <button
                     onClick={() => setDistanceRange(!distanceRange)}
-                    className="text-sm text-blue-500 hover:text-blue-600"
+                    className="text-sm text-info hover:text-info"
                   >
                     {distanceRange ? 'Single value' : 'Range'}
                   </button>
@@ -743,8 +743,8 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
 
           {/* Quick Presets for Resistance */}
           {activityType === ActivityType.RESISTANCE && (
-            <div className="pt-2 border-t border-gray-200 dark:border-gray-700">
-              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+            <div className="pt-2 border-t border-border">
+              <label className="block text-sm font-medium text-text-secondary mb-2">
                 Quick Presets
               </label>
               <div className="flex gap-2">
@@ -755,7 +755,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                     setSetsRange(false);
                     setRepsRange(false);
                   }}
-                  className="px-3 py-1 text-sm bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600"
+                  className="px-3 py-1 text-sm bg-bg-tertiary text-text-secondary rounded hover:bg-bg-quaternary dark:hover:bg-bg-quaternary"
                 >
                   3×10
                 </button>
@@ -766,7 +766,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                     setSetsRange(false);
                     setRepsRange(false);
                   }}
-                  className="px-3 py-1 text-sm bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600"
+                  className="px-3 py-1 text-sm bg-bg-tertiary text-text-secondary rounded hover:bg-bg-quaternary dark:hover:bg-bg-quaternary"
                 >
                   4×8
                 </button>
@@ -777,7 +777,7 @@ const PrescriptionEditor: React.FC<PrescriptionEditorProps> = ({
                     setSetsRange(false);
                     setRepsRange(false);
                   }}
-                  className="px-3 py-1 text-sm bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded hover:bg-gray-300 dark:hover:bg-gray-600"
+                  className="px-3 py-1 text-sm bg-bg-tertiary text-text-secondary rounded hover:bg-bg-quaternary dark:hover:bg-bg-quaternary"
                 >
                   5×5
                 </button>

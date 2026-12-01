@@ -20,12 +20,12 @@ const Toast: React.FC<ToastProps> = ({ message, type, onClose, duration = 3000 }
   const getToastStyles = () => {
     switch (type) {
       case 'success':
-        return 'bg-green-600 text-white';
+        return 'bg-success text-on-solid';
       case 'error':
-        return 'bg-red-600 text-white';
+        return 'bg-error text-on-solid';
       case 'info':
       default:
-        return 'bg-blue-600 text-white';
+        return 'bg-info text-on-solid';
     }
   };
 

@@ -69,7 +69,7 @@ const SupersetGuide: React.FC<SupersetGuideProps> = ({ isOpen, onClose }) => {
         
         <button
           onClick={onClose}
-          className="w-full mt-6 px-4 py-2 bg-accent-primary text-text-primary rounded-lg hover:bg-accent-secondary transition-colors"
+          className="w-full mt-6 px-4 py-2 bg-accent-primary text-text-on-accent rounded-lg hover:bg-accent-secondary transition-colors"
         >
           Got it!
         </button>

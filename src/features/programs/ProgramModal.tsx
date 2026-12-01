@@ -54,7 +54,7 @@ const ProgramModal: React.FC<ProgramModalProps> = ({ isOpen, onClose, onSave }) 
 
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-bg-primary bg-opacity-60 z-50">
+    <div className="fixed inset-0 flex items-center justify-center bg-overlay-scrim z-50">
       <form onSubmit={handleSubmit} className="bg-bg-secondary p-6 rounded-lg w-full max-w-sm shadow-lg">
         <h2 className="text-xl font-bold mb-4 text-text-primary">Add Program</h2>
         
@@ -95,7 +95,7 @@ const ProgramModal: React.FC<ProgramModalProps> = ({ isOpen, onClose, onSave }) 
           <button 
             type="submit"
             disabled={isSubmitting} 
-            className="px-4 py-2 bg-accent-primary hover:bg-accent-hover text-text-inverse rounded-lg disabled:opacity-50 flex items-center gap-2"
+            className="px-4 py-2 bg-accent-primary hover:bg-accent-hover text-text-on-accent rounded-lg disabled:opacity-50 flex items-center gap-2"
           >
             {isSubmitting ? (
               <>

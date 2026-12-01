@@ -26,10 +26,10 @@ const Debug: React.FC = () => {
   }, []);
 
   return (
-    <div className="p-6 max-w-4xl mx-auto bg-gray-100 min-h-screen">
+    <div className="p-6 max-w-4xl mx-auto bg-bg-tertiary min-h-screen">
       <h1 className="text-2xl font-bold mb-4">Debug Information</h1>
       
-      <div className="bg-white p-4 rounded shadow-md mb-4">
+      <div className="bg-bg-secondary p-4 rounded shadow-md mb-4">
         <h2 className="text-xl font-semibold mb-2">Environment</h2>
         <p>Mode: {environment}</p>
         <p>URL: {window.location.href}</p>
@@ -37,7 +37,7 @@ const Debug: React.FC = () => {
         <p>Pathname: {window.location.pathname}</p>
       </div>
       
-      <div className="bg-white p-4 rounded shadow-md mb-4">
+      <div className="bg-bg-secondary p-4 rounded shadow-md mb-4">
         <h2 className="text-xl font-semibold mb-2">Authentication</h2>
         <p>Loading: {isLoading ? 'Yes' : 'No'}</p>
         <p>Authenticated: {isAuthenticated ? 'Yes' : 'No'}</p>
@@ -51,12 +51,12 @@ const Debug: React.FC = () => {
         )}
       </div>
       
-      <div className="bg-white p-4 rounded shadow-md mb-4">
+      <div className="bg-bg-secondary p-4 rounded shadow-md mb-4">
         <h2 className="text-xl font-semibold mb-2">Recent Errors</h2>
         {errors.length === 0 ? (
           <p>No errors logged</p>
         ) : (
-          <div className="bg-gray-100 p-2 rounded">
+          <div className="bg-bg-tertiary p-2 rounded">
             {errors.map((error, index) => (
               <div key={index} className="text-red-600 border-b border-gray-200 py-1 text-sm font-mono overflow-x-auto">
                 {error}
@@ -69,19 +69,19 @@ const Debug: React.FC = () => {
       <div className="flex space-x-4">
         <button 
           onClick={() => navigate('/login')} 
-          className="bg-blue-500 text-white px-4 py-2 rounded"
+          className="bg-superset text-on-solid px-4 py-2 rounded"
         >
           Go to Login
         </button>
         <button 
           onClick={() => navigate('/')} 
-          className="bg-green-500 text-white px-4 py-2 rounded"
+          className="bg-success text-on-solid px-4 py-2 rounded"
         >
           Go to Home
         </button>
         <button 
           onClick={() => window.location.reload()} 
-          className="bg-yellow-500 text-white px-4 py-2 rounded"
+          className="bg-warning text-on-solid px-4 py-2 rounded"
         >
           Reload Page
         </button>

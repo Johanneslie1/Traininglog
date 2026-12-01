@@ -115,7 +115,7 @@ const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClose, onSu
             <button
               type="submit"
               disabled={isCreating || !name.trim()}
-              className="flex-1 px-4 py-2 bg-accent-primary hover:bg-accent-hover text-text-inverse rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+              className="flex-1 px-4 py-2 bg-accent-primary hover:bg-accent-hover text-text-on-accent rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
             >
               {isCreating ? (
                 <>

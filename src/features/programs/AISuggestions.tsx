@@ -257,9 +257,9 @@ const AISuggestions: React.FC<AISuggestionsProps> = ({
 
   const getSuggestionTypeColor = (type: Suggestion['type']) => {
     switch (type) {
-      case 'complementary': return 'bg-blue-600';
+      case 'complementary': return 'bg-info';
       case 'progression': return 'bg-accent-primary';
-      case 'recovery': return 'bg-green-600';
+      case 'recovery': return 'bg-success';
       default: return 'bg-bg-tertiary';
     }
   };
@@ -287,10 +287,10 @@ const AISuggestions: React.FC<AISuggestionsProps> = ({
   return (
     <div className="bg-bg-secondary rounded-lg p-6 border border-border">
       <div className="flex items-center gap-2 mb-4">
-        <SparklesIcon className="w-5 h-5 text-blue-400" />
+        <SparklesIcon className="w-5 h-5 text-info-text" />
         <h3 className="text-text-primary font-medium">AI Session Suggestions</h3>
         {loading && (
-          <div className="w-4 h-4 border-2 border-blue-400/30 border-t-blue-400 rounded-full animate-spin ml-2"></div>
+          <div className="w-4 h-4 border-2 border-info-border border-t-info rounded-full animate-spin ml-2"></div>
         )}
       </div>
 
@@ -328,7 +328,7 @@ const AISuggestions: React.FC<AISuggestionsProps> = ({
 
               <button
                 onClick={() => onAddSuggestion(suggestion.exercises)}
-                className="w-full px-3 py-2 bg-blue-600 text-text-primary rounded text-sm hover:bg-blue-700 transition-colors"
+                className="w-full px-3 py-2 bg-info text-on-solid rounded text-sm hover:opacity-90 transition-colors"
               >
                 Add to Session
               </button>

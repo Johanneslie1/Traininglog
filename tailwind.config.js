@@ -8,28 +8,34 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Brand primary colors
+        // Brand primary colors — theme tokens (dark teal / light forest)
         primary: {
-          50: '#effdff',
-          100: '#d7f8fb',
-          200: '#a7ebf2',
-          300: '#7bd4e0',
-          400: '#54acbf',
-          500: '#3a91a8',
-          600: '#2f7a8f',
-          700: '#246274',
-          800: '#1a4a58',
-          900: '#0f1419',
-          DEFAULT: '#54acbf',
+          50: 'var(--color-accent-50)',
+          100: 'var(--color-accent-100)',
+          200: 'var(--color-accent-200)',
+          300: 'var(--color-accent-300)',
+          400: 'var(--color-accent-400)',
+          500: 'var(--color-accent-500)',
+          600: 'var(--color-accent-600)',
+          700: 'var(--color-accent-700)',
+          800: 'var(--color-accent-800)',
+          900: 'var(--color-accent-900)',
+          DEFAULT: 'var(--color-accent-primary)',
         },
-        // Brand colors - available for all color utilities (bg, text, border, ring)
+        // Brand aliases — surfaces + accent follow active theme
         brand: {
-          dark: '#0f1419',
-          light: '#171c22',
-          'purple-darker': '#0f1419',
-          'purple': '#54acbf',
-          'purple-light': '#6bb8c9',
-          DEFAULT: '#54acbf',
+          dark: 'var(--color-bg-primary)',
+          light: 'var(--color-bg-secondary)',
+          'purple-darker': 'var(--color-bg-primary)',
+          'purple': 'var(--color-accent-primary)',
+          'purple-light': 'var(--color-accent-secondary)',
+          DEFAULT: 'var(--color-accent-primary)',
+        },
+        'overlay-scrim': 'var(--color-overlay-scrim)',
+        superset: {
+          DEFAULT: 'var(--color-superset)',
+          muted: 'var(--color-superset-muted)',
+          pressed: 'var(--color-superset-pressed)',
         },
         // Theme system colors using CSS variables
         'bg-primary': 'var(--color-bg-primary)',
@@ -44,12 +50,18 @@ export default {
         'text-muted': 'var(--color-text-muted)',
         'text-inverse': 'var(--color-text-inverse)',
         'text-on-accent': 'var(--color-text-on-accent)',
+        'on-solid': 'var(--color-text-on-solid)',
         'border': 'var(--color-border)',
         'border-hover': 'var(--color-border-hover)',
         'border-focus': 'var(--color-border-focus)',
         'hover-overlay': 'var(--color-hover-overlay)',
         'active-overlay': 'var(--color-active-overlay)',
-        // Status colors
+        // Flat status aliases (bg-success, text-error, …)
+        success: 'var(--color-success)',
+        warning: 'var(--color-warning)',
+        error: 'var(--color-error)',
+        info: 'var(--color-info)',
+        // Status colors (namespaced)
         status: {
           success: 'var(--color-success)',
           warning: 'var(--color-warning)',
@@ -180,8 +192,8 @@ export default {
         'lg': '0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.1)',
         'xl': '0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
         '2xl': '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
-        'glow': '0 0 0 1px rgba(84, 172, 191, 0.22)',
-        'glow-lg': '0 0 0 1px rgba(84, 172, 191, 0.32)',
+        'glow': 'var(--shadow-glow)',
+        'glow-lg': 'var(--shadow-glow-lg)',
       },
       // Add animation classes
       animation: {

@@ -65,7 +65,7 @@ const TeamList: React.FC<TeamListProps> = ({ embedded = false }) => {
           </div>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-accent-primary hover:bg-accent-hover text-text-inverse rounded-lg font-medium transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-accent-primary hover:bg-accent-hover text-text-on-accent rounded-lg font-medium transition-colors"
           >
             <PlusIcon className="h-5 w-5" />
             Create Team
@@ -82,7 +82,7 @@ const TeamList: React.FC<TeamListProps> = ({ embedded = false }) => {
             />
             <button
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-accent-primary hover:bg-accent-hover text-text-inverse rounded-lg font-medium transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-accent-primary hover:bg-accent-hover text-text-on-accent rounded-lg font-medium transition-colors"
             >
               <PlusIcon className="h-5 w-5" />
               Create Your First Team

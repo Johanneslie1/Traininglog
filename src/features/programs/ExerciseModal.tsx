@@ -27,7 +27,7 @@ const ExerciseModal: React.FC<ExerciseModalProps> = ({ isOpen, onClose, onSave }
 
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-bg-primary bg-opacity-60 z-50">
+    <div className="fixed inset-0 flex items-center justify-center bg-overlay-scrim z-50">
       <form onSubmit={handleSubmit} className="bg-bg-secondary p-6 rounded-lg w-full max-w-sm shadow-lg">
         <h2 className="text-xl font-bold mb-4 text-text-primary">Add Exercise</h2>
         <input
@@ -79,7 +79,7 @@ const ExerciseModal: React.FC<ExerciseModalProps> = ({ isOpen, onClose, onSave }
         />
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose} className="px-4 py-2 bg-bg-tertiary hover:opacity-90 text-text-primary rounded-lg">Cancel</button>
-          <button type="submit" className="px-4 py-2 bg-blue-600 text-text-primary rounded-lg">Add</button>
+          <button type="submit" className="px-4 py-2 bg-info text-on-solid rounded-lg">Add</button>
         </div>
       </form>
     </div>

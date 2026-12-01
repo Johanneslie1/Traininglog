@@ -245,7 +245,7 @@ const UniversalActivityLogger: React.FC<UniversalActivityLoggerProps> = ({
         return (
           <div>
             <label className="block text-sm font-medium text-text-secondary mb-2">
-              {field.label} {field.required && <span className="text-red-400">*</span>}
+              {field.label} {field.required && <span className="text-error-text">*</span>}
             </label>
             <input
               type="number"
@@ -282,7 +282,7 @@ const UniversalActivityLogger: React.FC<UniversalActivityLoggerProps> = ({
         return (
           <div>
             <label className="block text-sm font-medium text-text-secondary mb-2">
-              {field.label} {field.required && <span className="text-red-400">*</span>}
+              {field.label} {field.required && <span className="text-error-text">*</span>}
             </label>
             <input
               type="number"
@@ -322,7 +322,7 @@ const UniversalActivityLogger: React.FC<UniversalActivityLoggerProps> = ({
         return (
           <div>
             <label className="block text-sm font-medium text-text-secondary mb-2">
-              {field.label} {field.required && <span className="text-red-400">*</span>}
+              {field.label} {field.required && <span className="text-error-text">*</span>}
             </label>
             <input
               type="number"
@@ -360,7 +360,7 @@ const UniversalActivityLogger: React.FC<UniversalActivityLoggerProps> = ({
         return (
           <div>
             <label className="block text-sm font-medium text-text-secondary mb-2">
-              {field.label} {field.required && <span className="text-red-400">*</span>}
+              {field.label} {field.required && <span className="text-error-text">*</span>}
             </label>
             <input
               type="range"
@@ -382,7 +382,7 @@ const UniversalActivityLogger: React.FC<UniversalActivityLoggerProps> = ({
         return (
           <div>
             <label className="block text-sm font-medium text-text-secondary mb-2">
-              {field.label} {field.required && <span className="text-red-400">*</span>}
+              {field.label} {field.required && <span className="text-error-text">*</span>}
             </label>
             <select
               value={value}
@@ -404,7 +404,7 @@ const UniversalActivityLogger: React.FC<UniversalActivityLoggerProps> = ({
         return (
           <div>
             <label className="block text-sm font-medium text-text-secondary mb-2">
-              {field.label} {field.required && <span className="text-red-400">*</span>}
+              {field.label} {field.required && <span className="text-error-text">*</span>}
             </label>
             <textarea
               value={value}
@@ -432,7 +432,7 @@ const UniversalActivityLogger: React.FC<UniversalActivityLoggerProps> = ({
               className="mr-2"
             />
             <label className="text-sm font-medium text-text-secondary">
-              {field.label} {field.required && <span className="text-red-400">*</span>}
+              {field.label} {field.required && <span className="text-error-text">*</span>}
             </label>
           </div>
         );
@@ -545,7 +545,7 @@ const UniversalActivityLogger: React.FC<UniversalActivityLoggerProps> = ({
                     </div>
                     <button
                       onClick={() => handleRemoveSession(index)}
-                      className="text-red-400 hover:text-red-300 p-1"
+                      className="text-error-text hover:text-error-text p-1"
                     >
                       ×
                     </button>
@@ -567,7 +567,7 @@ const UniversalActivityLogger: React.FC<UniversalActivityLoggerProps> = ({
           <button
             onClick={handleSaveActivity}
             disabled={loading || sessions.length === 0}
-            className="flex-1 py-3 bg-green-600 hover:bg-green-700 disabled:bg-bg-tertiary disabled:cursor-not-allowed text-text-primary rounded-lg font-medium transition-colors"
+            className="flex-1 py-3 bg-success hover:opacity-90 disabled:bg-bg-tertiary disabled:cursor-not-allowed text-on-solid rounded-lg font-medium transition-colors"
           >
             {loading ? 'Saving...' : `Save Activity (${sessions.length} sessions)`}
           </button>

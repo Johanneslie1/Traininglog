@@ -358,8 +358,8 @@ const VolumeAreaChart: React.FC<AreaChartProps> = ({ dataPoints, legendLabel }) 
       >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--color-accent-primary, #54acbf)" stopOpacity="0.4" />
-            <stop offset="100%" stopColor="var(--color-accent-primary, #54acbf)" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--color-accent-primary)" stopOpacity="0.4" />
+            <stop offset="100%" stopColor="var(--color-accent-primary)" stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -397,7 +397,7 @@ const VolumeAreaChart: React.FC<AreaChartProps> = ({ dataPoints, legendLabel }) 
         <path
           d={linePath}
           fill="none"
-          stroke="var(--color-accent-primary, #54acbf)"
+          stroke="var(--color-accent-primary)"
           strokeWidth={2}
           strokeLinejoin="round"
           strokeLinecap="round"
@@ -410,8 +410,8 @@ const VolumeAreaChart: React.FC<AreaChartProps> = ({ dataPoints, legendLabel }) 
             cx={toX(i)}
             cy={toY(p.volume)}
             r={p.isPartial ? 4 : 3}
-            fill={p.isPartial ? 'var(--color-bg-secondary, #e9f6f8)' : 'var(--color-accent-primary, #54acbf)'}
-            stroke="var(--color-accent-primary, #54acbf)"
+            fill={p.isPartial ? 'var(--color-bg-secondary)' : 'var(--color-accent-primary)'}
+            stroke="var(--color-accent-primary)"
             strokeWidth={p.isPartial ? 2 : 0}
             className="drop-shadow"
           >

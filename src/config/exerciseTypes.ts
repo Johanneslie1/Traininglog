@@ -22,7 +22,7 @@ export const EXERCISE_TYPE_CONFIGS: Record<ExerciseType, ExerciseTypeConfig> = {
     description: 'Weight training and resistance exercises',
     categories: ['Compound', 'Isolation', 'Olympic', 'Power'],
     icon: '🏋️',
-    color: 'bg-blue-600'
+    color: 'bg-info'
   },
   plyometrics: {
     type: 'plyometrics',
@@ -32,7 +32,7 @@ export const EXERCISE_TYPE_CONFIGS: Record<ExerciseType, ExerciseTypeConfig> = {
     description: 'Explosive and reactive training',
     categories: ['Jump', 'Throw', 'Reactive', 'Sprint'],
     icon: '🦘',
-    color: 'bg-orange-600'
+    color: 'bg-warning'
   },
   endurance: {
     type: 'endurance',
@@ -42,7 +42,7 @@ export const EXERCISE_TYPE_CONFIGS: Record<ExerciseType, ExerciseTypeConfig> = {
     description: 'Cardiovascular and endurance training',
     categories: ['Running', 'Cycling', 'Swimming', 'Walking', 'Rowing'],
     icon: '🏃',
-    color: 'bg-green-600'
+    color: 'bg-success'
   },
   teamSports: {
     type: 'teamSports',
@@ -66,7 +66,7 @@ export const EXERCISE_TYPE_CONFIGS: Record<ExerciseType, ExerciseTypeConfig> = {
     description: 'Stretching and mobility work',
     categories: ['Static', 'Dynamic', 'PNF', 'Yoga', 'Mobility'],
     icon: '🧘',
-    color: 'bg-pink-600'
+    color: 'bg-activity-stretching'
   },
   speedAgility: {
     type: 'speedAgility',
@@ -76,7 +76,7 @@ export const EXERCISE_TYPE_CONFIGS: Record<ExerciseType, ExerciseTypeConfig> = {
     description: 'Speed training, agility drills, and quick movement patterns',
     categories: ['Sprint', 'Ladder Drills', 'Cone Drills', 'Shuttle Runs', 'Change of Direction', 'Acceleration', 'Reaction Time'],
     icon: '⚡',
-    color: 'bg-yellow-600'
+    color: 'bg-activity-speed'
   },
   other: {
     type: 'other',
@@ -91,7 +91,7 @@ export const EXERCISE_TYPE_CONFIGS: Record<ExerciseType, ExerciseTypeConfig> = {
       'Martial Arts', 'Dancing', 'Recreational Activities'
     ],
     icon: '�️',
-    color: 'bg-gray-600'
+    color: 'bg-bg-quaternary'
   }
 };
 
@@ -248,9 +248,9 @@ export const validateRequiredStats = (set: Partial<ExerciseSet>, exerciseType: E
 
 // Heart Rate Zone definitions
 export const HR_ZONES = {
-  zone1: { name: 'Zone 1 (Recovery)', color: 'bg-blue-500', range: '50-60% HRmax' },
-  zone2: { name: 'Zone 2 (Aerobic)', color: 'bg-green-500', range: '60-70% HRmax' },
-  zone3: { name: 'Zone 3 (Threshold)', color: 'bg-yellow-500', range: '70-80% HRmax' }
+  zone1: { name: 'Zone 1 (Recovery)', color: 'bg-superset', range: '50-60% HRmax' },
+  zone2: { name: 'Zone 2 (Aerobic)', color: 'bg-success', range: '60-70% HRmax' },
+  zone3: { name: 'Zone 3 (Threshold)', color: 'bg-warning', range: '70-80% HRmax' }
 };
 
 // Stretch types for flexibility exercises

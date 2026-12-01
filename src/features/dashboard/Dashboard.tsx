@@ -134,15 +134,15 @@ const Dashboard: React.FC<DashboardProps> = () => {
               </p>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:min-w-[520px]">
-              <div className="rounded-2xl border border-white/15 bg-bg-primary/20 p-4 backdrop-blur">
+              <div className="rounded-2xl border border-border bg-bg-primary/20 p-4 backdrop-blur">
                 <p className="text-xs uppercase tracking-wide text-accent-100">Volume</p>
                 <p className="mt-1 text-2xl font-bold text-text-on-accent">{formatTrainingVolume(dashboardStats.weeklyVolume)}</p>
               </div>
-              <div className="rounded-2xl border border-white/15 bg-bg-primary/20 p-4 backdrop-blur">
+              <div className="rounded-2xl border border-border bg-bg-primary/20 p-4 backdrop-blur">
                 <p className="text-xs uppercase tracking-wide text-accent-100">Sessions</p>
                 <p className="mt-1 text-2xl font-bold text-text-on-accent">{dashboardStats.weeklySessions}</p>
               </div>
-              <div className="rounded-2xl border border-white/15 bg-bg-primary/20 p-4 backdrop-blur">
+              <div className="rounded-2xl border border-border bg-bg-primary/20 p-4 backdrop-blur">
                 <p className="text-xs uppercase tracking-wide text-accent-100">Activity Mix</p>
                 <p className="mt-1 text-2xl font-bold text-text-on-accent">{dashboardStats.activityCount}</p>
               </div>

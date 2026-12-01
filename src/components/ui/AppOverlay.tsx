@@ -90,7 +90,7 @@ const AppOverlay: React.FC<AppOverlayProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`fixed inset-0 z-50 bg-black/80 backdrop-blur-sm ${className}`}
+      className={`fixed inset-0 z-50 bg-overlay-scrim backdrop-blur-sm ${className}`}
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel}

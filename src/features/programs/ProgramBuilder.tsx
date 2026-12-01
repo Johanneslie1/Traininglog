@@ -337,7 +337,7 @@ const ProgramBuilder: React.FC<ProgramBuilderProps> = ({
 
   return (
     <>
-      <div className="fixed inset-0 flex items-center justify-center bg-bg-primary bg-opacity-70 z-50">
+      <div className="fixed inset-0 flex items-center justify-center bg-overlay-scrim z-50">
         <div className="bg-bg-secondary rounded-xl w-full max-w-6xl h-5/6 flex flex-col shadow-2xl">
           {/* Header */}
           <div className="p-6 border-b border-border">
@@ -655,7 +655,7 @@ const ProgramBuilder: React.FC<ProgramBuilderProps> = ({
 
       {/* Save Template Modal */}
       {showSaveTemplate && (
-        <div className="fixed inset-0 flex items-center justify-center bg-bg-primary bg-opacity-70 z-60">
+        <div className="fixed inset-0 flex items-center justify-center bg-overlay-scrim z-60">
           <div className="bg-bg-secondary p-6 rounded-lg max-w-md w-full">
             <h3 className="text-text-primary text-lg font-bold mb-4">Save as Template</h3>
             <p className="text-text-tertiary text-sm mb-4">

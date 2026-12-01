@@ -111,7 +111,7 @@ const App: React.FC = () => {
         <p className="text-text-tertiary mb-4">Please refresh the page or try again later.</p>
         <button 
           onClick={() => window.location.reload()} 
-          className="px-4 py-2 bg-accent-primary text-text-inverse rounded-lg hover:bg-accent-secondary transition-colors"
+          className="px-4 py-2 bg-accent-primary text-text-on-accent rounded-lg hover:bg-accent-secondary transition-colors"
         >
           Refresh Page
         </button>

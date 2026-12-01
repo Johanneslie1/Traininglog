@@ -51,7 +51,7 @@ const CalendarPage: React.FC = () => {
               {workouts.length > 0 && (
                 <button
                   onClick={handleCopyToDayClick}
-                  className="bg-accent-primary text-text-primary px-4 py-2 rounded-lg text-sm"
+                  className="bg-accent-primary text-text-on-accent px-4 py-2 rounded-lg text-sm"
                 >
                   Copy to Today
                 </button>

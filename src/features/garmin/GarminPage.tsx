@@ -80,7 +80,7 @@ const GarminPage: React.FC = () => {
               type="button"
               aria-pressed={span === item.id}
               onClick={() => setSpan(item.id)}
-              className={`rounded-full px-2.5 py-1 text-xs ${span === item.id ? 'bg-accent-primary text-text-inverse' : 'text-text-secondary'}`}
+              className={`rounded-full px-2.5 py-1 text-xs ${span === item.id ? 'bg-accent-primary text-text-on-accent' : 'text-text-secondary'}`}
             >
               {item.label}
             </button>

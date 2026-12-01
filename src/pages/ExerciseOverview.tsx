@@ -145,7 +145,7 @@ const ExerciseOverview: React.FC = () => {
               setEditingExercise(undefined);
               setShowCreateDialog(true);
             }}
-            className="bg-accent-primary text-white px-4 py-2 rounded-lg hover:bg-accent-primary/90"
+            className="bg-accent-primary text-text-on-accent px-4 py-2 rounded-lg hover:bg-accent-primary/90"
           >
             Create Exercise
           </button>
@@ -232,7 +232,7 @@ const ExerciseOverview: React.FC = () => {
               }))}
               className={`px-3 py-1 rounded-full text-sm ${
                 filters.category.includes(category as string)
-                  ? 'bg-accent-primary text-white'
+                  ? 'bg-accent-primary text-text-on-accent'
                   : 'bg-bg-secondary text-text-secondary border border-border'
               }`}
             >
@@ -250,7 +250,7 @@ const ExerciseOverview: React.FC = () => {
       )}
 
       {error && (
-        <div className="text-red-500 text-center py-8">
+        <div className="text-error text-center py-8">
           Error loading exercises: {error.message}
         </div>
       )}
@@ -291,7 +291,7 @@ const ExerciseOverview: React.FC = () => {
                     Custom
                   </span>
                 ) : (
-                  <span className="px-2 py-0.5 rounded-full bg-green-500/10 text-green-500">
+                  <span className="px-2 py-0.5 rounded-full bg-success-bg text-success">
                     Default
                   </span>
                 )}
@@ -314,7 +314,7 @@ const ExerciseOverview: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleDeleteCustomExercise(exercise)}
-                    className="text-sm font-medium text-red-500 hover:underline"
+                    className="text-sm font-medium text-error hover:underline"
                     aria-label={`Delete ${exercise.name}`}
                   >
                     Delete

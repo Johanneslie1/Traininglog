@@ -311,7 +311,7 @@ const CopyFromPreviousSessionDialog: React.FC<Props> = ({
                 />
               )}
               <button
-                className="px-6 py-2 bg-accent-primary text-text-primary rounded-lg hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                className="px-6 py-2 bg-accent-primary text-text-on-accent rounded-lg hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                 onClick={handleCopy}
                 disabled={selectedExercises.size === 0 || copying}
               >

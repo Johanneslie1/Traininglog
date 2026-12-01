@@ -63,11 +63,11 @@ function getScoreColor(score: number, highIsGood: boolean, scaleMax: number): st
     ? (score - 1) / (scaleMax - 1)
     : (scaleMax - score) / (scaleMax - 1);
 
-  if (goodRatio >= 0.75) return 'bg-green-500 text-white';
-  if (goodRatio >= 0.58) return 'bg-green-400 text-white';
-  if (goodRatio >= 0.42) return 'bg-yellow-400 text-gray-900';
-  if (goodRatio >= 0.25) return 'bg-orange-400 text-white';
-  return 'bg-red-500 text-white';
+  if (goodRatio >= 0.75) return 'bg-success text-on-solid';
+  if (goodRatio >= 0.58) return 'bg-success text-on-solid';
+  if (goodRatio >= 0.42) return 'bg-warning text-on-solid';
+  if (goodRatio >= 0.25) return 'bg-warning text-on-solid';
+  return 'bg-error text-on-solid';
 }
 
 type Scores = Partial<Record<WellnessMetricKey, number>>;
@@ -320,7 +320,7 @@ const WellnessPage: React.FC = () => {
             <button
               onClick={handleSave}
               disabled={isSaving || !hasAnyScore}
-              className="w-full bg-accent-primary text-text-inverse py-3 rounded-xl font-medium text-sm transition-colors hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full bg-accent-primary text-text-on-accent py-3 rounded-xl font-medium text-sm transition-colors hover:bg-accent-hover disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isSaving ? 'Saving…' : entryExists ? 'Update Wellness Log' : 'Save Wellness Log'}
             </button>

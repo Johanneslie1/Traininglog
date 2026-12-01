@@ -250,7 +250,7 @@ function AddHabitForm({
           type="button"
           aria-pressed={kind === 'check'}
           onClick={() => setKind('check')}
-          className={`rounded-full px-3 py-1.5 text-sm ${kind === 'check' ? 'bg-accent-primary text-text-inverse' : 'bg-bg-tertiary text-text-secondary'}`}
+          className={`rounded-full px-3 py-1.5 text-sm ${kind === 'check' ? 'bg-accent-primary text-text-on-accent' : 'bg-bg-tertiary text-text-secondary'}`}
         >
           Checkbox
         </button>
@@ -258,7 +258,7 @@ function AddHabitForm({
           type="button"
           aria-pressed={kind === 'count'}
           onClick={() => setKind('count')}
-          className={`rounded-full px-3 py-1.5 text-sm ${kind === 'count' ? 'bg-accent-primary text-text-inverse' : 'bg-bg-tertiary text-text-secondary'}`}
+          className={`rounded-full px-3 py-1.5 text-sm ${kind === 'count' ? 'bg-accent-primary text-text-on-accent' : 'bg-bg-tertiary text-text-secondary'}`}
         >
           Daily number
         </button>
@@ -286,7 +286,7 @@ function AddHabitForm({
           </label>
         </div>
       ) : null}
-      {error ? <p className="text-sm text-rose-400">{error}</p> : null}
+      {error ? <p className="text-sm text-error-text">{error}</p> : null}
       <div className="flex gap-3">
         <button type="submit" disabled={saving} className="text-sm text-accent-primary disabled:opacity-40">
           {saving ? 'Adding…' : 'Add habit'}

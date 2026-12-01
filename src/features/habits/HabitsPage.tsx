@@ -185,7 +185,7 @@ const HabitsPage: React.FC = () => {
                   setSelectedDate(todayKey);
                   setView({ name: 'today' });
                 }}
-                className={`rounded-full px-3 py-1 text-sm ${view.name === 'today' ? 'bg-accent-primary text-text-inverse' : 'text-text-secondary'}`}
+                className={`rounded-full px-3 py-1 text-sm ${view.name === 'today' ? 'bg-accent-primary text-text-on-accent' : 'text-text-secondary'}`}
               >
                 Today
               </button>
@@ -193,7 +193,7 @@ const HabitsPage: React.FC = () => {
                 type="button"
                 aria-pressed={view.name === 'habits'}
                 onClick={() => setView({ name: 'habits' })}
-                className={`rounded-full px-3 py-1 text-sm ${view.name === 'habits' ? 'bg-accent-primary text-text-inverse' : 'text-text-secondary'}`}
+                className={`rounded-full px-3 py-1 text-sm ${view.name === 'habits' ? 'bg-accent-primary text-text-on-accent' : 'text-text-secondary'}`}
               >
                 Habits
               </button>
@@ -201,7 +201,7 @@ const HabitsPage: React.FC = () => {
                 type="button"
                 aria-pressed={view.name === 'overview'}
                 onClick={() => setView({ name: 'overview' })}
-                className={`rounded-full px-3 py-1 text-sm ${view.name === 'overview' ? 'bg-accent-primary text-text-inverse' : 'text-text-secondary'}`}
+                className={`rounded-full px-3 py-1 text-sm ${view.name === 'overview' ? 'bg-accent-primary text-text-on-accent' : 'text-text-secondary'}`}
               >
                 Overview
               </button>

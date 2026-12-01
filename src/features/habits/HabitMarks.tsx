@@ -17,7 +17,7 @@ export function StatusMark({ met }: { met: boolean }) {
   return (
     <span
       className={`grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border text-xs ${
-        met ? 'border-emerald-400 text-emerald-400' : 'border-rose-400 text-rose-400'
+        met ? 'border-success-border text-success-text' : 'border-error-border text-error-text'
       }`}
       aria-hidden="true"
     >

@@ -57,7 +57,7 @@ const FloatingActionButton: React.FC<FloatingActionButtonProps> = ({
       )}
       
       {/* Ripple effect */}
-      <span className="absolute inset-0 rounded-full bg-white opacity-0 group-active:opacity-20 group-active:animate-ping"></span>
+      <span className="absolute inset-0 rounded-full bg-bg-secondary opacity-0 group-active:opacity-20 group-active:animate-ping"></span>
     </button>
   );
 };

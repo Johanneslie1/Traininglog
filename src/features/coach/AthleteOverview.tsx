@@ -438,7 +438,7 @@ const AthleteOverview: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowAssignDialog(true)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-accent-primary hover:bg-accent-hover text-text-inverse rounded-lg text-sm font-medium transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 bg-accent-primary hover:bg-accent-hover text-text-on-accent rounded-lg text-sm font-medium transition-colors"
             >
               <ShareIcon className="h-4 w-4" />
               Assign Program/Session
@@ -531,7 +531,7 @@ const AthleteOverview: React.FC = () => {
                   onClick={() => setExportScope(key)}
                   className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
                     exportScope === key
-                      ? 'bg-accent-primary text-text-inverse'
+                      ? 'bg-accent-primary text-text-on-accent'
                       : 'bg-bg-tertiary text-text-secondary hover:bg-bg-primary'
                   }`}
                 >
@@ -557,7 +557,7 @@ const AthleteOverview: React.FC = () => {
                   onClick={() => handleExportPresetChange(key)}
                   className={`px-3 py-1.5 text-sm rounded-md transition-colors ${
                     exportDateRange.preset === key
-                      ? 'bg-accent-primary text-text-inverse'
+                      ? 'bg-accent-primary text-text-on-accent'
                       : 'bg-bg-tertiary text-text-secondary hover:bg-bg-primary'
                   }`}
                 >
@@ -663,7 +663,7 @@ const AthleteOverview: React.FC = () => {
               (exportScope === 'athletes' && selectedExportAthleteIds.length === 0) ||
               (exportScope === 'team' && !selectedExportTeamId)
             }
-            className="inline-flex w-full items-center justify-center gap-2 px-4 py-3 bg-accent-primary hover:bg-accent-hover text-text-inverse rounded-lg text-sm font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+            className="inline-flex w-full items-center justify-center gap-2 px-4 py-3 bg-accent-primary hover:bg-accent-hover text-text-on-accent rounded-lg text-sm font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <DownloadIcon className="h-4 w-4" />
             {isExportingData ? 'Exporting data...' : 'Export Data'}

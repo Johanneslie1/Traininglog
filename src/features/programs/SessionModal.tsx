@@ -100,38 +100,38 @@ const SessionModal: React.FC<SessionModalProps> = ({ isOpen, onClose, onSave, in
 
   if (!isOpen) return null;
   return (
-    <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-60 z-[60]">
-      <form onSubmit={handleSubmit} className="bg-[#23272F] p-6 rounded-lg w-full max-w-sm shadow-lg">
-        <h2 className="text-xl font-bold mb-4 text-white">Add Session</h2>
+    <div className="fixed inset-0 flex items-center justify-center bg-overlay-scrim z-[60]">
+      <form onSubmit={handleSubmit} className="bg-bg-secondary p-6 rounded-lg w-full max-w-sm shadow-lg">
+        <h2 className="text-xl font-bold mb-4 text-text-primary">Add Session</h2>
         <input
-          className="w-full mb-3 px-3 py-2 rounded bg-[#181A20] text-white border border-white/10"
+          className="w-full mb-3 px-3 py-2 rounded bg-bg-primary text-text-primary border border-border"
           placeholder="Session Name"
           value={name}
           onChange={e => setName(e.target.value)}
           required
         />
         <div className="mb-6">
-          <h3 className="text-white text-lg font-medium mb-3">Exercises</h3>
+          <h3 className="text-text-primary text-lg font-medium mb-3">Exercises</h3>
           <button 
             type="button" 
             onClick={() => setShowAddExercise(true)} 
-            className="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors mb-4"
+            className="w-full py-2 px-4 bg-info hover:opacity-90 text-on-solid rounded-lg font-medium transition-colors mb-4"
           >
             Add Exercise
           </button>
           {exercises.length === 0 ? (
-            <div className="text-gray-400 text-center py-4 bg-gray-800 rounded-lg">
+            <div className="text-text-tertiary text-center py-4 bg-bg-tertiary rounded-lg">
               No exercises added yet
             </div>
           ) : (
             <div className="space-y-2">
               {exercises.map((ex, idx) => (
-                <div key={ex.id || idx} className="flex items-center justify-between p-3 bg-gray-800 rounded-lg">
-                  <span className="text-gray-200 font-medium">{ex.name}</span>
+                <div key={ex.id || idx} className="flex items-center justify-between p-3 bg-bg-tertiary rounded-lg">
+                  <span className="text-text-secondary font-medium">{ex.name}</span>
                   <button 
                     type="button" 
                     onClick={() => removeExercise(ex.id || idx.toString())}
-                    className="text-red-400 hover:text-red-300 transition-colors"
+                    className="text-error-text hover:text-error-text transition-colors"
                   >
                     Remove
                   </button>
@@ -141,14 +141,14 @@ const SessionModal: React.FC<SessionModalProps> = ({ isOpen, onClose, onSave, in
           )}
         </div>
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 bg-gray-700 text-white rounded-lg">Cancel</button>
-          <button type="submit" className="px-4 py-2 bg-blue-600 text-white rounded-lg">Save</button>
+          <button type="button" onClick={onClose} className="px-4 py-2 bg-bg-tertiary text-text-primary rounded-lg">Cancel</button>
+          <button type="submit" className="px-4 py-2 bg-info text-text-inverse rounded-lg">Save</button>
         </div>
       </form>
       
       {showAddExercise && (
-        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-70 z-[70]">
-          <div className="bg-[#23272F] p-6 rounded-lg w-full max-w-md shadow-lg">
+        <div className="fixed inset-0 flex items-center justify-center bg-overlay-scrim z-[70]">
+          <div className="bg-bg-secondary p-6 rounded-lg w-full max-w-md shadow-lg">
             <SessionExerciseLogOptions
               onSave={handleAddExercise}
               onClose={() => setShowAddExercise(false)}

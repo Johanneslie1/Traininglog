@@ -73,7 +73,7 @@ const CustomTemplateManager: React.FC<CustomTemplateManagerProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-overlay-scrim z-50 flex items-center justify-center p-4">
       <div className="bg-bg-secondary rounded-lg max-w-4xl w-full max-h-[90vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-border">
@@ -102,7 +102,7 @@ const CustomTemplateManager: React.FC<CustomTemplateManagerProps> = ({
               {/* Create Button */}
               <button
                 onClick={handleCreateNew}
-                className="w-full p-4 bg-accent text-white rounded-lg hover:bg-accent-hover transition-colors flex items-center justify-center gap-2 mb-4"
+                className="w-full p-4 bg-accent text-text-primary rounded-lg hover:bg-accent-hover transition-colors flex items-center justify-center gap-2 mb-4"
               >
                 <PlusIcon className="w-5 h-5" />
                 Create New Template
@@ -148,10 +148,10 @@ const CustomTemplateManager: React.FC<CustomTemplateManagerProps> = ({
                           </button>
                           <button
                             onClick={() => handleDeleteTemplate(template.id)}
-                            className="p-2 hover:bg-red-500/20 rounded-lg transition-colors"
+                            className="p-2 hover:bg-error-bg rounded-lg transition-colors"
                             title="Delete template"
                           >
-                            <TrashIcon className="w-5 h-5 text-red-500" />
+                            <TrashIcon className="w-5 h-5 text-error" />
                           </button>
                         </div>
                       </div>
@@ -320,9 +320,9 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({
                 {sets.length > 1 && (
                   <button
                     onClick={() => handleRemoveSet(index)}
-                    className="p-1 hover:bg-red-500/20 rounded transition-colors"
+                    className="p-1 hover:bg-error-bg rounded transition-colors"
                   >
-                    <TrashIcon className="w-4 h-4 text-red-500" />
+                    <TrashIcon className="w-4 h-4 text-error" />
                   </button>
                 )}
               </div>
@@ -401,7 +401,7 @@ const TemplateEditor: React.FC<TemplateEditorProps> = ({
         <button
           onClick={handleSave}
           disabled={saving}
-          className="flex-1 px-4 py-2 bg-accent text-white rounded-lg hover:bg-accent-hover transition-colors disabled:opacity-50"
+          className="flex-1 px-4 py-2 bg-accent text-text-primary rounded-lg hover:bg-accent-hover transition-colors disabled:opacity-50"
         >
           {saving ? 'Saving...' : template ? 'Update Template' : 'Create Template'}
         </button>

@@ -351,7 +351,7 @@ export const ExerciseHistoryPicker: React.FC<ExerciseHistoryPickerProps> = ({
     <div className="fixed inset-0 flex items-center justify-center bg-bg-primary/60 z-[120]">
       <div className="bg-bg-secondary rounded-lg w-full max-w-4xl h-5/6 flex flex-col shadow-xl">
         {/* Header */}
-        <div className="p-6 border-b border-white/10">
+        <div className="p-6 border-b border-border">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-2xl font-bold text-text-primary">Add Exercises from History</h2>
             <button 
@@ -451,7 +451,7 @@ export const ExerciseHistoryPicker: React.FC<ExerciseHistoryPickerProps> = ({
           ) : (
             <div className="space-y-3">
               {/* Select All */}
-              <div className="flex items-center justify-between py-2 border-b border-white/10">
+              <div className="flex items-center justify-between py-2 border-b border-border">
                 <button
                   onClick={handleSelectAll}
                   className="text-accent-secondary hover:text-accent-primary"
@@ -517,7 +517,7 @@ export const ExerciseHistoryPicker: React.FC<ExerciseHistoryPickerProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-white/10">
+        <div className="p-6 border-t border-border">
           <div className="flex items-center justify-between">
             <div className="text-text-tertiary text-sm">
               {selectedExercises.size} exercise{selectedExercises.size !== 1 ? 's' : ''} selected

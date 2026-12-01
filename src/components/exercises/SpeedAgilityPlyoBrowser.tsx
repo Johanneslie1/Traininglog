@@ -24,7 +24,7 @@ function ToggleChips({
             onClick={() => onToggle(v)}
             className={`px-2 py-1 rounded-full text-[10px] border transition-colors ${
               selected.has(v)
-                ? 'bg-accent-primary text-white border-accent-primary'
+                ? 'bg-accent-primary text-text-on-accent border-accent-primary'
                 : 'bg-bg-secondary text-text-secondary border-border hover:border-accent-primary/60'
             }`}
           >

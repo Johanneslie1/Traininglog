@@ -1,18 +1,10 @@
 import { VolumeDataPoint, MuscleVolumeData, TrainingFrequencyData, HeatmapCell, IntensityLevel, ChartDataset } from '@/types/analytics';
+import { getChartPalette, getIntensityColors, readCssVar } from '@/utils/themeColors';
 
 /**
- * Default chart color palette (charcoal UI + teal accent)
+ * Default chart color palette — resolved from theme CSS variables.
  */
-export const DEFAULT_CHART_COLORS = [
-  '#54acbf', // Teal accent
-  '#6bb8c9', // Soft teal
-  '#9aa7b5', // Neutral gray
-  '#10b981', // Success green
-  '#f59e0b', // Amber
-  '#7bd4e0', // Soft cyan
-  '#8b5cf6', // Violet contrast
-  '#ef4444', // Error red
-];
+export const DEFAULT_CHART_COLORS = getChartPalette();
 
 /**
  * Colorblind-safe palette (tested for deuteranopia & protanopia)
@@ -44,8 +36,8 @@ export function formatVolumeChartData(dataPoints: VolumeDataPoint[], useColorbli
     exerciseMap.set(point.exerciseName, [...existing, point]);
   });
   
-  // Use colorblind-safe palette if requested
-  const colors = useColorblindSafe ? COLORBLIND_SAFE_PALETTE : DEFAULT_CHART_COLORS;
+  // Use colorblind-safe palette if requested; otherwise live theme tokens
+  const colors = useColorblindSafe ? COLORBLIND_SAFE_PALETTE : getChartPalette();
   
   const datasets: ChartDataset[] = [];
   let colorIndex = 0;
@@ -86,26 +78,43 @@ export function formatVolumeChartDataForRecharts(dataPoints: VolumeDataPoint[]):
 /**
  * Muscle group colors for consistency across charts
  */
-export const MUSCLE_COLORS: Record<string, string> = {
-  chest: '#54acbf',
-  back: '#a7ebf2',
-  quadriceps: '#10b981',
-  hip_flexors: '#7bd4e0',
-  hamstrings: '#95e1d3',
-  calves: '#b5e7a0',
-  legs: '#10b981',
-  shoulders: '#6d7a88',
-  biceps: '#8b5cf6',
-  triceps: '#c084fc',
-  arms: '#8b5cf6',
-  forearms: '#7bd4e0',
-  core: '#f59e0b',
-  traps: '#54acbf',
-  lats: '#6ec1e4',
-  lower_back: '#8fa9b0',
-  glutes: '#f97316',
-  full_body: '#a7ebf2',
+const MUSCLE_COLOR_VARS: Record<string, [string, string]> = {
+  chest: ['--color-chart-1', '#54acbf'],
+  back: ['--color-chart-2', '#a7ebf2'],
+  quadriceps: ['--color-chart-4', '#10b981'],
+  hip_flexors: ['--color-chart-6', '#7bd4e0'],
+  hamstrings: ['--color-chart-4', '#95e1d3'],
+  calves: ['--color-chart-3', '#b5e7a0'],
+  legs: ['--color-chart-4', '#10b981'],
+  shoulders: ['--color-chart-3', '#6d7a88'],
+  biceps: ['--color-chart-7', '#8b5cf6'],
+  triceps: ['--color-chart-7', '#c084fc'],
+  arms: ['--color-chart-7', '#8b5cf6'],
+  forearms: ['--color-chart-6', '#7bd4e0'],
+  core: ['--color-chart-5', '#f59e0b'],
+  traps: ['--color-chart-1', '#54acbf'],
+  lats: ['--color-chart-2', '#6ec1e4'],
+  lower_back: ['--color-chart-3', '#8fa9b0'],
+  glutes: ['--color-chart-5', '#f97316'],
+  full_body: ['--color-chart-2', '#a7ebf2'],
 };
+
+/** Muscle colors follow the active theme accent/chart tokens. */
+export const getMuscleColor = (muscleGroup: string): string => {
+  const entry = MUSCLE_COLOR_VARS[muscleGroup];
+  if (!entry) {
+    return readCssVar('--color-text-tertiary', '#9aa7b5');
+  }
+  return readCssVar(entry[0], entry[1]);
+};
+
+/** @deprecated Prefer getMuscleColor() so values track the active theme. */
+export const MUSCLE_COLORS: Record<string, string> = new Proxy(
+  {} as Record<string, string>,
+  {
+    get: (_target, prop: string) => getMuscleColor(prop),
+  }
+);
 
 /**
  * Format muscle volume data for pie charts
@@ -193,15 +202,16 @@ export function groupHeatmapByWeek(cells: HeatmapCell[]): HeatmapCell[][] {
  * @returns CSS color string
  */
 export function getIntensityColor(intensity: IntensityLevel): string {
-  const colors = {
-    [IntensityLevel.REST]: '#1f262e',
-    [IntensityLevel.LIGHT]: '#2a333d',
-    [IntensityLevel.MODERATE]: '#3a91a8',
-    [IntensityLevel.HIGH]: '#54acbf',
-    [IntensityLevel.VERY_HIGH]: '#6bb8c9',
+  const colors = getIntensityColors();
+  const map = {
+    [IntensityLevel.REST]: colors.rest,
+    [IntensityLevel.LIGHT]: colors.light,
+    [IntensityLevel.MODERATE]: colors.moderate,
+    [IntensityLevel.HIGH]: colors.high,
+    [IntensityLevel.VERY_HIGH]: colors.veryHigh,
   };
   
-  return colors[intensity] || colors[IntensityLevel.REST];
+  return map[intensity] || map[IntensityLevel.REST];
 }
 
 /**

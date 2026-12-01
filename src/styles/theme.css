@@ -15,6 +15,7 @@
   --color-text-muted: #5a6673;
   --color-text-inverse: #0f1419;
   --color-text-on-accent: #041018;
+  --color-text-on-solid: #ffffff;
 
   /* Borders and states */
   --color-border: rgba(255, 255, 255, 0.10);
@@ -116,6 +117,27 @@
   --color-focus-ring: #54acbf;
   --color-focus-bg: rgba(84, 172, 191, 0.16);
 
+  /* Overlays / shared chrome */
+  --color-overlay-scrim: rgba(0, 0, 0, 0.55);
+  --color-superset: #54acbf;
+  --color-superset-muted: rgba(84, 172, 191, 0.14);
+  --color-superset-pressed: #3a91a8;
+
+  /* Charts (dark charcoal + teal) */
+  --color-chart-1: #54acbf;
+  --color-chart-2: #6bb8c9;
+  --color-chart-3: #9aa7b5;
+  --color-chart-4: #10b981;
+  --color-chart-5: #f59e0b;
+  --color-chart-6: #7bd4e0;
+  --color-chart-7: #8b5cf6;
+  --color-chart-8: #ef4444;
+  --color-intensity-rest: #1f262e;
+  --color-intensity-light: #2a333d;
+  --color-intensity-moderate: #3a91a8;
+  --color-intensity-high: #54acbf;
+  --color-intensity-very-high: #6bb8c9;
+
   /* Layout primitives */
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
@@ -129,6 +151,8 @@
   --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.25);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.45), 0 4px 6px -2px rgba(0, 0, 0, 0.3);
+  --shadow-glow: 0 0 0 1px rgba(84, 172, 191, 0.22);
+  --shadow-glow-lg: 0 0 0 1px rgba(84, 172, 191, 0.32);
 
   /* Brand gradients — charcoal base, teal accent */
   --gradient-brand-hero: linear-gradient(135deg, #1f262e 0%, #171c22 45%, #0f1419 100%);
@@ -139,93 +163,94 @@
 .light {
   color-scheme: only light;
 
-  /* Base surfaces — paper neutrals paired with teal accent */
-  --color-bg-primary: #f4f6f8;
+  /* Daylight Field — cool paper + forest accent */
+  --color-bg-primary: #f5f7f8;
   --color-bg-secondary: #ffffff;
-  --color-bg-tertiary: #eef1f4;
-  --color-bg-quaternary: #e2e7ec;
+  --color-bg-tertiary: #e8ecf0;
+  --color-bg-quaternary: #dde3e8;
 
   /* Text */
-  --color-text-primary: #15202b;
-  --color-text-secondary: #5b6775;
-  --color-text-tertiary: #8a95a1;
-  --color-text-muted: #9aa5b1;
+  --color-text-primary: #14201a;
+  --color-text-secondary: #5e6b66;
+  --color-text-tertiary: #7a8782;
+  --color-text-muted: #8a9590;
   --color-text-inverse: #ffffff;
-  --color-text-on-accent: #041018;
+  --color-text-on-accent: #f5f7f8;
+  --color-text-on-solid: #ffffff;
 
   /* Borders and states */
-  --color-border: rgba(21, 32, 43, 0.12);
-  --color-border-hover: rgba(21, 32, 43, 0.2);
-  --color-border-focus: rgba(84, 172, 191, 0.55);
-  --color-hover-overlay: rgba(21, 32, 43, 0.04);
-  --color-active-overlay: rgba(21, 32, 43, 0.08);
+  --color-border: rgba(20, 32, 26, 0.12);
+  --color-border-hover: rgba(20, 32, 26, 0.2);
+  --color-border-focus: rgba(31, 107, 74, 0.55);
+  --color-hover-overlay: rgba(20, 32, 26, 0.04);
+  --color-active-overlay: rgba(20, 32, 26, 0.08);
   --date-picker-indicator-filter: none;
 
-  /* Accent */
-  --color-accent-primary: #54acbf;
-  --color-accent-secondary: #3a91a8;
-  --color-accent-50: #effdff;
-  --color-accent-100: #d7f8fb;
-  --color-accent-200: #a7ebf2;
-  --color-accent-300: #7bd4e0;
-  --color-accent-400: #54acbf;
-  --color-accent-500: #3a91a8;
-  --color-accent-600: #2f7a8f;
-  --color-accent-700: #246274;
-  --color-accent-800: #1a4a58;
-  --color-accent-900: #041018;
-  --color-accent-hover: #3a91a8;
-  --color-accent-active: #2f7a8f;
+  /* Accent — forest */
+  --color-accent-primary: #1f6b4a;
+  --color-accent-secondary: #2d8a62;
+  --color-accent-50: #eef7f2;
+  --color-accent-100: #d8eee3;
+  --color-accent-200: #b4ddc8;
+  --color-accent-300: #82c4a5;
+  --color-accent-400: #4f9f7a;
+  --color-accent-500: #1f6b4a;
+  --color-accent-600: #1a5a3e;
+  --color-accent-700: #155539;
+  --color-accent-800: #0f3d29;
+  --color-accent-900: #0a281b;
+  --color-accent-hover: #155539;
+  --color-accent-active: #0f3d29;
 
   /* Status */
   --color-success: #047857;
   --color-warning: #b45309;
-  --color-error: #dc2626;
-  --color-info: #2563eb;
+  --color-error: #c0392b;
+  --color-info: #1d6fbf;
   --color-success-bg: rgba(4, 120, 87, 0.1);
   --color-success-border: rgba(4, 120, 87, 0.35);
   --color-success-text: #047857;
-  --color-error-bg: rgba(220, 38, 38, 0.1);
-  --color-error-border: rgba(220, 38, 38, 0.35);
+  --color-error-bg: rgba(192, 57, 43, 0.1);
+  --color-error-border: rgba(192, 57, 43, 0.35);
   --color-error-text: #b91c1c;
   --color-warning-bg: rgba(180, 83, 9, 0.1);
   --color-warning-border: rgba(180, 83, 9, 0.35);
   --color-warning-text: #92400e;
-  --color-info-bg: rgba(37, 99, 235, 0.1);
-  --color-info-border: rgba(37, 99, 235, 0.35);
+  --color-info-bg: rgba(29, 111, 191, 0.1);
+  --color-info-border: rgba(29, 111, 191, 0.35);
   --color-info-text: #1d4ed8;
 
   /* Difficulty */
-  --color-warmup: #2563eb;
-  --color-easy: #8a95a1;
+  --color-warmup: #1d6fbf;
+  --color-easy: #7a8782;
   --color-normal: #b45309;
-  --color-hard: #dc2626;
+  --color-hard: #c0392b;
   --color-failure: #db2777;
-  --color-drop: #3a91a8;
+  --color-drop: #1f6b4a;
 
   /* Status indicators */
-  --color-status-heart-bg: rgba(220, 38, 38, 0.08);
+  --color-status-heart-bg: rgba(192, 57, 43, 0.08);
   --color-status-heart-text: #b91c1c;
-  --color-status-heart-border: rgba(220, 38, 38, 0.35);
+  --color-status-heart-border: rgba(192, 57, 43, 0.35);
   --color-status-intensity-bg: rgba(180, 83, 9, 0.08);
   --color-status-intensity-text: #92400e;
   --color-status-intensity-border: rgba(180, 83, 9, 0.35);
-  --color-status-performance-bg: rgba(84, 172, 191, 0.12);
-  --color-status-performance-text: #2f7a8f;
-  --color-status-performance-border: rgba(84, 172, 191, 0.45);
+  --color-status-performance-bg: rgba(31, 107, 74, 0.12);
+  --color-status-performance-text: #155539;
+  --color-status-performance-border: rgba(31, 107, 74, 0.45);
 
   /* Data fields */
-  --color-data-field-bg: #eef1f4;
-  --color-data-field-text: #15202b;
-  --color-data-field-label: #5b6775;
+  --color-data-field-bg: #e8ecf0;
+  --color-data-field-text: #14201a;
+  --color-data-field-label: #5e6b66;
 
   /* Activity types */
-  --color-activity-resistance: #2563eb;
-  --color-activity-resistance-bg: rgba(37, 99, 235, 0.1);
+  --color-activity-resistance: #1d6fbf;
+  --color-activity-resistance-bg: rgba(29, 111, 191, 0.1);
   --color-activity-sport: #15803d;
   --color-activity-sport-bg: rgba(21, 128, 61, 0.1);
-  --color-activity-stretching: #0891b2;
-  --color-activity-stretching-bg: rgba(8, 145, 178, 0.1);
+  --color-activity-stretching: #0e7490;
+  --color-activity-stretching-bg: rgba(14, 116, 144, 0.1);
   --color-activity-endurance: #c2410c;
   --color-activity-endurance-bg: rgba(194, 65, 12, 0.1);
   --color-activity-speed: #b91c1c;
@@ -238,10 +263,10 @@
   --color-trend-improving-bg: rgba(4, 120, 87, 0.1);
   --color-trend-plateau: #b45309;
   --color-trend-plateau-bg: rgba(180, 83, 9, 0.1);
-  --color-trend-declining: #dc2626;
-  --color-trend-declining-bg: rgba(220, 38, 38, 0.1);
-  --color-trend-neutral: #8a95a1;
-  --color-trend-neutral-bg: rgba(138, 149, 161, 0.12);
+  --color-trend-declining: #c0392b;
+  --color-trend-declining-bg: rgba(192, 57, 43, 0.1);
+  --color-trend-neutral: #7a8782;
+  --color-trend-neutral-bg: rgba(122, 135, 130, 0.12);
 
   /* Achievements */
   --color-achievement-gold: #b45309;
@@ -250,8 +275,29 @@
   --color-achievement-bronze: #92400e;
 
   /* Focus */
-  --color-focus-ring: #54acbf;
-  --color-focus-bg: rgba(84, 172, 191, 0.18);
+  --color-focus-ring: #1f6b4a;
+  --color-focus-bg: rgba(31, 107, 74, 0.18);
+
+  /* Overlays / shared chrome */
+  --color-overlay-scrim: rgba(20, 32, 26, 0.45);
+  --color-superset: #1d6fbf;
+  --color-superset-muted: rgba(29, 111, 191, 0.12);
+  --color-superset-pressed: #155a9c;
+
+  /* Charts (Daylight Field) */
+  --color-chart-1: #1f6b4a;
+  --color-chart-2: #2d8a62;
+  --color-chart-3: #5e6b66;
+  --color-chart-4: #047857;
+  --color-chart-5: #b45309;
+  --color-chart-6: #1d6fbf;
+  --color-chart-7: #0e7490;
+  --color-chart-8: #c0392b;
+  --color-intensity-rest: #e8ecf0;
+  --color-intensity-light: #dde3e8;
+  --color-intensity-moderate: #82c4a5;
+  --color-intensity-high: #1f6b4a;
+  --color-intensity-very-high: #155539;
 
   /* Layout primitives */
   --spacing-xs: 0.25rem;
@@ -263,13 +309,15 @@
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
   --radius-full: 9999px;
-  --shadow-sm: 0 1px 2px 0 rgba(15, 20, 25, 0.06);
-  --shadow-md: 0 4px 6px -1px rgba(15, 20, 25, 0.08), 0 2px 4px -1px rgba(15, 20, 25, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(15, 20, 25, 0.1), 0 4px 6px -2px rgba(15, 20, 25, 0.06);
+  --shadow-sm: 0 1px 2px 0 rgba(20, 32, 26, 0.06);
+  --shadow-md: 0 4px 6px -1px rgba(20, 32, 26, 0.08), 0 2px 4px -1px rgba(20, 32, 26, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(20, 32, 26, 0.1), 0 4px 6px -2px rgba(20, 32, 26, 0.06);
+  --shadow-glow: 0 0 0 1px rgba(31, 107, 74, 0.22);
+  --shadow-glow-lg: 0 0 0 1px rgba(31, 107, 74, 0.32);
 
-  /* Brand gradients */
-  --gradient-brand-hero: linear-gradient(135deg, #ffffff 0%, #eef1f4 50%, #f4f6f8 100%);
-  --gradient-brand-button: linear-gradient(135deg, #6bb8c9 0%, #54acbf 100%);
+  /* Brand gradients — Daylight Field */
+  --gradient-brand-hero: linear-gradient(135deg, #ffffff 0%, #e8ecf0 50%, #f5f7f8 100%);
+  --gradient-brand-button: linear-gradient(135deg, #2d8a62 0%, #1f6b4a 100%);
   --gradient-achievement: linear-gradient(135deg, #d97706 0%, #b45309 100%);
 }
 

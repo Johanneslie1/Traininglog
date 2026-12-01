@@ -108,8 +108,8 @@ const DynamicExerciseSetLogger: React.FC<DynamicExerciseSetLoggerProps> = ({
     if (type === 'select' && options) {
       return (
         <div key={field} className="space-y-1">
-          <label className="block text-sm font-medium text-gray-300">
-            {label} {isRequired && <span className="text-red-400">*</span>}
+          <label className="block text-sm font-medium text-text-secondary">
+            {label} {isRequired && <span className="text-error-text">*</span>}
           </label>
           <select
             value={value as string || ''}
@@ -127,8 +127,8 @@ const DynamicExerciseSetLogger: React.FC<DynamicExerciseSetLoggerProps> = ({
 
     return (
       <div key={field} className="space-y-1">
-        <label className="block text-sm font-medium text-gray-300">
-          {label} {isRequired && <span className="text-red-400">*</span>}
+        <label className="block text-sm font-medium text-text-secondary">
+          {label} {isRequired && <span className="text-error-text">*</span>}
         </label>
         <input
           type={type}
@@ -152,9 +152,9 @@ const DynamicExerciseSetLogger: React.FC<DynamicExerciseSetLoggerProps> = ({
     return (
       <div key="rpe" className="space-y-2 md:col-span-2 lg:col-span-3">
         <div className="flex items-center justify-between">
-          <label className="flex items-center gap-1.5 text-sm font-medium text-gray-300">
+          <label className="flex items-center gap-1.5 text-sm font-medium text-text-secondary">
             <span>
-              RPE {isRequired && <span className="text-red-400">*</span>}
+              RPE {isRequired && <span className="text-error-text">*</span>}
             </span>
             <InfoTip label="What RPE means">
               Rate of Perceived Exertion from 1 (very easy) to 10 (maximal effort).
@@ -164,7 +164,7 @@ const DynamicExerciseSetLogger: React.FC<DynamicExerciseSetLoggerProps> = ({
             <button
               type="button"
               onClick={() => updateSet(setIndex, 'rpe', undefined)}
-              className="text-xs text-gray-400 hover:text-gray-200 transition-colors"
+              className="text-xs text-text-tertiary hover:text-text-secondary transition-colors"
             >
               Clear
             </button>
@@ -182,13 +182,13 @@ const DynamicExerciseSetLogger: React.FC<DynamicExerciseSetLoggerProps> = ({
             className="w-full accent-accent-primary"
             aria-label="RPE slider"
           />
-          <div className="mt-2 flex items-center justify-between text-xs text-gray-400">
+          <div className="mt-2 flex items-center justify-between text-xs text-text-tertiary">
             <span>1 Very Light</span>
             <span>10 Maximum</span>
           </div>
           <div className="mt-2 text-sm text-text-primary">
             {currentRpe === undefined ? (
-              <span className="text-gray-400">Not set. Move the slider to log RPE.</span>
+              <span className="text-text-tertiary">Not set. Move the slider to log RPE.</span>
             ) : (
               <span>{currentRpe} - {scaleEntry?.label ?? 'Unknown effort level'}</span>
             )}
@@ -227,11 +227,11 @@ const DynamicExerciseSetLogger: React.FC<DynamicExerciseSetLoggerProps> = ({
         // HR Zones
         fields.push(
           <div key="hr-zones" className="space-y-2">
-            <label className="block text-sm font-medium text-gray-300">Heart Rate Zones (minutes)</label>
+            <label className="block text-sm font-medium text-text-secondary">Heart Rate Zones (minutes)</label>
             <div className="grid grid-cols-3 gap-2">
               {Object.entries(HR_ZONES).map(([zone, { name }]) => (
                 <div key={zone} className="space-y-1">
-                  <label className="block text-xs text-gray-400">{name}</label>
+                  <label className="block text-xs text-text-tertiary">{name}</label>
                   <input
                     type="number"
                     value={((sets[setIndex]?.[zone as keyof ExerciseSet] instanceof Date) ? (sets[setIndex]?.[zone as keyof ExerciseSet] as Date).toISOString().split('T')[0] : (sets[setIndex]?.[zone as keyof ExerciseSet] || '')) as string | number}
@@ -268,7 +268,7 @@ const DynamicExerciseSetLogger: React.FC<DynamicExerciseSetLoggerProps> = ({
         <div className="flex justify-between items-center">
           <div>
             <h2 className="text-xl font-medium text-text-primary">{exercise.name}</h2>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className="text-sm text-text-tertiary mt-1">
               {config.displayName} • {config.description}
             </p>
           </div>
@@ -278,7 +278,7 @@ const DynamicExerciseSetLogger: React.FC<DynamicExerciseSetLoggerProps> = ({
             </span>
             <button
               onClick={onCancel}
-              className="p-2 hover:bg-white/10 rounded-lg transition-colors"
+              className="p-2 hover:bg-hover-overlay rounded-lg transition-colors"
               aria-label="Close"
             >
               <svg className="w-5 h-5 text-text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -301,7 +301,7 @@ const DynamicExerciseSetLogger: React.FC<DynamicExerciseSetLoggerProps> = ({
                 {sets.length > 1 && (
                   <button
                     onClick={() => removeSet(index)}
-                    className="text-red-400 hover:text-red-300 transition-colors"
+                    className="text-error-text hover:text-error-text transition-colors"
                   >
                     Remove
                   </button>
@@ -309,8 +309,8 @@ const DynamicExerciseSetLogger: React.FC<DynamicExerciseSetLoggerProps> = ({
               </div>
 
               {validationErrors[index] && (
-                <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
-                  <p className="text-red-400 text-sm whitespace-pre-line">{validationErrors[index]}</p>
+                <div className="mb-4 p-3 bg-error-bg border border-error-border rounded-lg">
+                  <p className="text-error-text text-sm whitespace-pre-line">{validationErrors[index]}</p>
                 </div>
               )}
 
@@ -340,7 +340,7 @@ const DynamicExerciseSetLogger: React.FC<DynamicExerciseSetLoggerProps> = ({
           </button>
           <button
             onClick={validateAndSave}
-            className="px-6 py-3 bg-accent-primary text-text-primary rounded-xl hover:bg-accent-secondary transition-colors"
+            className="px-6 py-3 bg-accent-primary text-text-on-accent rounded-xl hover:bg-accent-secondary transition-colors"
           >
             {isEditing ? 'Update' : 'Save'} {config.displayName}
           </button>

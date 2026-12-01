@@ -1,10 +1,10 @@
 const HABIT_COLORS = [
-  'text-cyan-400 border-cyan-400',
-  'text-blue-400 border-blue-400',
-  'text-emerald-400 border-emerald-400',
-  'text-orange-400 border-orange-400',
-  'text-violet-400 border-violet-400',
-  'text-rose-400 border-rose-400',
+  'text-accent-300 border-accent-300',
+  'text-info-text border-info-border',
+  'text-success-text border-success-border',
+  'text-warning-text border-warning-border',
+  'text-activity-stretching border-activity-stretching',
+  'text-error-text border-error-border',
 ] as const;
 
 export function habitColorClass(habitId: string): string {

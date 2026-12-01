@@ -217,9 +217,9 @@ export const TemplatedExerciseLogger: React.FC<TemplatedExerciseLoggerProps> = (
 
         {/* Error Display */}
         {Object.keys(errors).length > 0 && (
-          <div className="mb-4 p-3 bg-red-900/20 border border-red-500 rounded-lg">
-            <h4 className="text-red-400 font-medium mb-2">Please fix the following errors:</h4>
-            <ul className="text-red-400 text-sm space-y-1">
+          <div className="mb-4 p-3 bg-error-bg border border-red-500 rounded-lg">
+            <h4 className="text-error-text font-medium mb-2">Please fix the following errors:</h4>
+            <ul className="text-error-text text-sm space-y-1">
               {Object.values(errors).map((error, index) => (
                 <li key={index}>• {error}</li>
               ))}
@@ -255,7 +255,7 @@ export const TemplatedExerciseLogger: React.FC<TemplatedExerciseLoggerProps> = (
                   {sets.length > 1 && (
                     <button
                       onClick={() => removeSet(index)}
-                      className="text-red-400 hover:text-red-300 transition-colors"
+                      className="text-error-text hover:text-error-text transition-colors"
                     >
                       Remove
                     </button>

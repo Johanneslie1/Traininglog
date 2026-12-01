@@ -120,13 +120,13 @@ const ExerciseTypeDebugger: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/90 backdrop-blur-sm flex flex-col z-50 overflow-y-auto">
-      <div className="bg-[#1a1a1a] m-4 rounded-xl p-6 text-white">
+    <div className="fixed inset-0 bg-overlay-scrim backdrop-blur-sm flex flex-col z-50 overflow-y-auto">
+      <div className="bg-bg-secondary m-4 rounded-xl p-6 text-text-primary">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-bold">Exercise Type Debugger</h2>
           <button
             onClick={() => window.location.reload()}
-            className="px-4 py-2 bg-red-600 hover:bg-red-700 rounded-lg transition-colors"
+            className="px-4 py-2 bg-error hover:opacity-90 rounded-lg transition-colors"
           >
             Close
           </button>
@@ -138,17 +138,17 @@ const ExerciseTypeDebugger: React.FC = () => {
             type="date"
             value={selectedDate.toISOString().split('T')[0]}
             onChange={(e) => setSelectedDate(new Date(e.target.value))}
-            className="px-3 py-2 bg-[#2a2a2a] border border-gray-600 rounded-lg text-white"
+            className="px-3 py-2 bg-bg-tertiary border border-border rounded-lg text-text-primary"
           />
-          <p className="text-gray-400 text-sm mt-1">
+          <p className="text-text-tertiary text-sm mt-1">
             Analyzing: {formatDate(selectedDate)}
           </p>
         </div>
 
         {loading && (
           <div className="text-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mx-auto"></div>
-            <p className="mt-2 text-gray-400">Analyzing exercises...</p>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-info-border mx-auto"></div>
+            <p className="mt-2 text-text-tertiary">Analyzing exercises...</p>
           </div>
         )}
 
@@ -156,64 +156,64 @@ const ExerciseTypeDebugger: React.FC = () => {
           <div className="space-y-6">
             {/* Summary Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="bg-[#2a2a2a] p-4 rounded-lg">
-                <h3 className="text-lg font-semibold text-blue-400">Total</h3>
+              <div className="bg-bg-tertiary p-4 rounded-lg">
+                <h3 className="text-lg font-semibold text-info-text">Total</h3>
                 <p className="text-2xl font-bold">{debugData.totalExercises}</p>
               </div>
-              <div className="bg-[#2a2a2a] p-4 rounded-lg">
-                <h3 className="text-lg font-semibold text-green-400">Resistance</h3>
+              <div className="bg-bg-tertiary p-4 rounded-lg">
+                <h3 className="text-lg font-semibold text-success-text">Resistance</h3>
                 <p className="text-2xl font-bold">{debugData.resistanceCount}</p>
               </div>
-              <div className="bg-[#2a2a2a] p-4 rounded-lg">
-                <h3 className="text-lg font-semibold text-red-400">Endurance</h3>
+              <div className="bg-bg-tertiary p-4 rounded-lg">
+                <h3 className="text-lg font-semibold text-error-text">Endurance</h3>
                 <p className="text-2xl font-bold">{debugData.enduranceCount}</p>
               </div>
-              <div className="bg-[#2a2a2a] p-4 rounded-lg">
+              <div className="bg-bg-tertiary p-4 rounded-lg">
                 <h3 className="text-lg font-semibold text-accent-secondary">Sports</h3>
                 <p className="text-2xl font-bold">{debugData.sportCount}</p>
               </div>
-              <div className="bg-[#2a2a2a] p-4 rounded-lg">
+              <div className="bg-bg-tertiary p-4 rounded-lg">
                 <h3 className="text-lg font-semibold text-pink-400">Stretching</h3>
                 <p className="text-2xl font-bold">{debugData.stretchingCount}</p>
               </div>
-              <div className="bg-[#2a2a2a] p-4 rounded-lg">
+              <div className="bg-bg-tertiary p-4 rounded-lg">
                 <h3 className="text-lg font-semibold text-yellow-400">Speed/Agility</h3>
                 <p className="text-2xl font-bold">{debugData.speedAgilityCount}</p>
               </div>
-              <div className="bg-[#2a2a2a] p-4 rounded-lg">
-                <h3 className="text-lg font-semibold text-gray-400">Other</h3>
+              <div className="bg-bg-tertiary p-4 rounded-lg">
+                <h3 className="text-lg font-semibold text-text-tertiary">Other</h3>
                 <p className="text-2xl font-bold">{debugData.otherCount}</p>
               </div>
-              <div className="bg-[#2a2a2a] p-4 rounded-lg">
-                <h3 className="text-lg font-semibold text-orange-400">Undefined</h3>
+              <div className="bg-bg-tertiary p-4 rounded-lg">
+                <h3 className="text-lg font-semibold text-warning-text">Undefined</h3>
                 <p className="text-2xl font-bold">{debugData.undefinedTypeCount}</p>
               </div>
             </div>
 
             {/* Raw Data Sources */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-[#2a2a2a] p-4 rounded-lg">
+              <div className="bg-bg-tertiary p-4 rounded-lg">
                 <h3 className="text-lg font-semibold mb-2">Unified Exercises (Dashboard View)</h3>
                 <div className="max-h-64 overflow-y-auto text-xs">
-                  <pre className="text-gray-300 whitespace-pre-wrap">
+                  <pre className="text-text-secondary whitespace-pre-wrap">
                     {JSON.stringify(debugData.exerciseDetails, null, 2)}
                   </pre>
                 </div>
               </div>
               
-              <div className="bg-[#2a2a2a] p-4 rounded-lg">
+              <div className="bg-bg-tertiary p-4 rounded-lg">
                 <h3 className="text-lg font-semibold mb-2">LocalStorage Resistance ({debugData.localStorageData.length})</h3>
                 <div className="max-h-64 overflow-y-auto text-xs">
-                  <pre className="text-gray-300 whitespace-pre-wrap">
+                  <pre className="text-text-secondary whitespace-pre-wrap">
                     {JSON.stringify(debugData.localStorageData, null, 2)}
                   </pre>
                 </div>
               </div>
               
-              <div className="bg-[#2a2a2a] p-4 rounded-lg">
+              <div className="bg-bg-tertiary p-4 rounded-lg">
                 <h3 className="text-lg font-semibold mb-2">Activity Logs ({debugData.activityLogsData.length})</h3>
                 <div className="max-h-64 overflow-y-auto text-xs">
-                  <pre className="text-gray-300 whitespace-pre-wrap">
+                  <pre className="text-text-secondary whitespace-pre-wrap">
                     {JSON.stringify(debugData.activityLogsData, null, 2)}
                   </pre>
                 </div>
@@ -221,15 +221,15 @@ const ExerciseTypeDebugger: React.FC = () => {
             </div>
 
             {/* Action Items */}
-            <div className="bg-yellow-900/20 border border-yellow-600 p-4 rounded-lg">
+            <div className="bg-warning-bg border border-warning-border p-4 rounded-lg">
               <h3 className="text-lg font-semibold text-yellow-400 mb-2">🔍 Diagnostics</h3>
-              <ul className="space-y-1 text-sm text-gray-300">
+              <ul className="space-y-1 text-sm text-text-secondary">
                 <li>• Total unified exercises loaded: {debugData.totalExercises}</li>
                 <li>• Raw resistance exercises in localStorage: {debugData.localStorageData.length}</li>
                 <li>• Activity logs for this date: {debugData.activityLogsData.length}</li>
                 <li>• Expected total: {debugData.localStorageData.length + debugData.activityLogsData.length}</li>
                 {(debugData.localStorageData.length + debugData.activityLogsData.length) !== debugData.totalExercises && (
-                  <li className="text-red-400">⚠️ Data mismatch detected! Some exercises may not be loading correctly.</li>
+                  <li className="text-error-text">⚠️ Data mismatch detected! Some exercises may not be loading correctly.</li>
                 )}
               </ul>
             </div>

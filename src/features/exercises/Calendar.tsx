@@ -195,8 +195,8 @@ export const Calendar: React.FC<CalendarProps> = ({
               disabled={isLoading}
               className={`
                 h-10 rounded-lg text-sm font-medium relative
-                ${isSelected ? 'bg-accent-primary text-text-primary' : 'text-text-tertiary'}
-                ${isCurrentMonth ? 'hover:bg-white/10' : 'opacity-50'}
+                ${isSelected ? 'bg-accent-primary text-text-on-accent' : 'text-text-tertiary'}
+                ${isCurrentMonth ? 'hover:bg-hover-overlay' : 'opacity-50'}
                 ${isLoading ? 'cursor-wait' : 'cursor-pointer'}
                 disabled:cursor-wait disabled:opacity-50
                 transition-colors
@@ -208,7 +208,7 @@ export const Calendar: React.FC<CalendarProps> = ({
               {date.getDate()}
               {isLoading && isSelected && (
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin"></div>
+                  <div className="w-4 h-4 border-2 border-border border-t-white rounded-full animate-spin"></div>
                 </div>
               )}
             </button>

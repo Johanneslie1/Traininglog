@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Exercise } from '@/types/exercise';
+import { getMuscleColor } from '@/utils/chartDataFormatters';
 // @ts-ignore - CSS Module
 import styles from './StrengthExercisePicker.module.css';
 
@@ -11,29 +12,8 @@ interface StrengthExercisePickerProps {
   onCreateExercise?: () => void;
 }
 
-// Muscle group color mapping for subtle visual distinction
-const getMuscleGroupColor = (muscle: string): string => {
-  const colorMap: Record<string, string> = {
-    'chest': '#ef4444',
-    'back': '#f97316',
-    'shoulders': '#eab308',
-    'biceps': '#06b6d4',
-    'triceps': '#06b6d4',
-    'legs': '#10b981',
-    'quadriceps': '#10b981',
-    'hip_flexors': '#10b981',
-    'hamstrings': '#10b981',
-    'glutes': '#10b981',
-    'calves': '#10b981',
-    'forearms': '#54acbf',
-    'core': '#ec4899',
-    'traps': '#f97316',
-    'lats': '#f97316',
-    'lower_back': '#f97316',
-    'full_body': '#6366f1',
-  };
-  return colorMap[muscle.toLowerCase()] || '#6b7280';
-};
+// Muscle group colors follow active theme chart tokens
+const getMuscleGroupColor = (muscle: string): string => getMuscleColor(muscle.toLowerCase());
 
 export const StrengthExercisePicker: React.FC<StrengthExercisePickerProps> = ({
   exercises,

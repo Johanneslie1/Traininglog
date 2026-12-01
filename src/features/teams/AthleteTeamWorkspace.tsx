@@ -187,7 +187,7 @@ const AthleteTeamWorkspace: React.FC<AthleteTeamWorkspaceProps> = ({ embedded = 
                     <button
                       onClick={() => handleLeaveTeam(selectedTeam)}
                       disabled={leavingTeamId === selectedTeam.id}
-                      className="inline-flex items-center gap-2 px-4 py-2 bg-error text-text-inverse rounded-lg font-medium transition-colors hover:opacity-90 disabled:opacity-50"
+                      className="inline-flex items-center gap-2 px-4 py-2 bg-error text-on-solid rounded-lg font-medium transition-colors hover:opacity-90 disabled:opacity-50"
                     >
                       <LogoutIcon className="h-5 w-5" />
                       {leavingTeamId === selectedTeam.id ? 'Leaving...' : 'Leave Team'}

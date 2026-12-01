@@ -864,7 +864,7 @@ export class AnalyticsService {
    * @returns Hex color string
    */
   private static getMuscleColor(muscle: MuscleGroup): string {
-    return MUSCLE_COLORS[muscle] || '#9CA3AF';
+    return MUSCLE_COLORS[muscle] || 'var(--color-text-tertiary)';
   }
 
   /**

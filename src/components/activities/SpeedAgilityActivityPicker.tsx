@@ -372,9 +372,9 @@ const SpeedAgilityActivityPicker: React.FC<SpeedAgilityActivityPickerProps> = ({
                 {(ex as any).difficulty && (
                   <div className="flex-shrink-0">
                     <span className={`text-[10px] px-2 py-1 rounded ${
-                      (ex as any).difficulty === 'beginner' ? 'bg-green-600/20 text-green-400' :
-                      (ex as any).difficulty === 'intermediate' ? 'bg-yellow-600/20 text-yellow-400' :
-                      (ex as any).difficulty === 'advanced' ? 'bg-red-600/20 text-red-400' :
+                      (ex as any).difficulty === 'beginner' ? 'bg-success/20 text-success-text' :
+                      (ex as any).difficulty === 'intermediate' ? 'bg-warning-bg text-warning-text' :
+                      (ex as any).difficulty === 'advanced' ? 'bg-error/20 text-error-text' :
                       'bg-bg-secondary text-text-tertiary'
                     }`}>
                       {(ex as any).difficulty}

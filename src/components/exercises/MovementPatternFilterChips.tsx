@@ -72,7 +72,7 @@ export const MovementPatternFilterChips: React.FC<MovementPatternFilterChipsProp
       onClick={() => onSelect('')}
       className={`rounded-lg px-3 py-1 text-sm font-medium transition-colors ${
         selected === ''
-          ? 'bg-accent-primary text-text-inverse'
+          ? 'bg-accent-primary text-text-on-accent'
           : 'bg-bg-tertiary text-text-secondary hover:bg-bg-quaternary hover:text-text-primary'
       }`}
     >
@@ -87,7 +87,7 @@ export const MovementPatternFilterChips: React.FC<MovementPatternFilterChipsProp
           onClick={() => onSelect(active ? '' : pattern)}
           className={`rounded-lg px-3 py-1 text-sm font-medium transition-colors ${
             active
-              ? 'bg-accent-primary text-text-inverse'
+              ? 'bg-accent-primary text-text-on-accent'
               : 'bg-bg-tertiary text-text-secondary hover:bg-bg-quaternary hover:text-text-primary'
           }`}
         >

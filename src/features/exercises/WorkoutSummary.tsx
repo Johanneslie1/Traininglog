@@ -144,7 +144,7 @@ export const WorkoutSummary: React.FC<WorkoutSummaryProps> = ({
         <div className="p-4">
           <button
             onClick={onClose}
-            className="w-full bg-success text-text-inverse py-3 rounded-lg font-medium hover:opacity-90 transition-opacity"
+            className="w-full bg-success text-on-solid py-3 rounded-lg font-medium hover:opacity-90 transition-opacity"
           >
             Done
           </button>

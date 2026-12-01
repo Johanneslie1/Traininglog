@@ -48,7 +48,7 @@ export const HealthDashboardControls: React.FC<HealthDashboardControlsProps> = (
               onClick={() => onViewModeChange(mode)}
               className={`h-full rounded-full px-3 text-sm font-medium transition-colors ${
                 viewMode === mode
-                  ? 'bg-accent-primary text-text-inverse'
+                  ? 'bg-accent-primary text-text-on-accent'
                   : 'text-text-secondary hover:text-accent-primary'
               }`}
               aria-pressed={viewMode === mode}

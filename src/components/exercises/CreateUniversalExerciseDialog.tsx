@@ -463,7 +463,7 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
 
   if (!selectedActivityType) {
     return (
-      <div className="fixed inset-0 z-80 overflow-y-auto bg-black/60 p-4">
+      <div className="fixed inset-0 z-80 overflow-y-auto bg-overlay-scrim p-4">
         <div className="mx-auto mt-8 max-w-3xl rounded-xl border border-border bg-bg-secondary p-4 shadow-lg sm:p-6">
           <div className="mb-4 text-center">
             <h3 className="text-lg font-semibold text-text-primary">Select Activity Type</h3>
@@ -504,7 +504,7 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
   }
 
   return (
-    <div className="fixed inset-0 z-80 overflow-y-auto bg-black/60 p-4">
+    <div className="fixed inset-0 z-80 overflow-y-auto bg-overlay-scrim p-4">
       <div className="mx-auto mt-4 grid max-w-6xl grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2 rounded-xl border border-border bg-bg-secondary p-4 shadow-lg sm:p-6">
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -541,9 +541,9 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
                       }}
                       className={`rounded-full px-3 py-1 ${
                         isActive
-                          ? 'bg-accent-primary text-white'
+                          ? 'bg-accent-primary text-text-on-accent'
                           : isDone
-                            ? 'bg-green-500/20 text-green-400'
+                            ? 'bg-success-bg text-success-text'
                             : 'bg-bg-primary text-text-secondary'
                       }`}
                     >
@@ -579,11 +579,11 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
                   <p className="mt-1 text-xs text-text-secondary">
                     Tip: pick a clear name so it is easy to find later.
                   </p>
-                  {errors.name && <p className="mt-1 text-sm text-red-400">{errors.name}</p>}
+                  {errors.name && <p className="mt-1 text-sm text-error-text">{errors.name}</p>}
                 </div>
 
                 {duplicateExercise && (
-                  <div className="rounded-lg border border-red-400/40 bg-red-500/10 p-3 text-sm text-red-300">
+                  <div className="rounded-lg border border-red-400/40 bg-error-bg p-3 text-sm text-error-text">
                     <p className="font-medium">Duplicate detected</p>
                     <p className="mt-1">
                       “{duplicateExercise.name}” already exists in {selectedActivityType}. You can edit it instead of creating a duplicate.
@@ -610,7 +610,7 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
                     onChange={(event) => setExercise((prev) => ({ ...prev, description: event.target.value }))}
                     placeholder="Describe what this activity focuses on."
                   />
-                  {errors.description && <p className="mt-1 text-sm text-red-400">{errors.description}</p>}
+                  {errors.description && <p className="mt-1 text-sm text-error-text">{errors.description}</p>}
                 </div>
 
                 <div>
@@ -641,7 +641,7 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
                       setStep(2);
                     }
                   }}
-                  className="inline-flex w-full justify-center rounded-lg bg-accent-primary px-4 py-2 font-medium text-white hover:bg-accent-primary/90"
+                  className="inline-flex w-full justify-center rounded-lg bg-accent-primary px-4 py-2 font-medium text-text-on-accent hover:bg-accent-primary/90"
                 >
                   Continue to Details
                 </button>
@@ -664,7 +664,7 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
                         type="button"
                         className={`rounded-full px-3 py-1 text-sm transition-colors ${
                           exercise.targetAreas.includes(area)
-                            ? 'bg-accent-primary text-white'
+                            ? 'bg-accent-primary text-text-on-accent'
                             : 'bg-bg-secondary text-text-secondary hover:bg-bg-tertiary'
                         }`}
                         onClick={() => handleTargetAreaToggle(area)}
@@ -673,7 +673,7 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
                       </button>
                     ))}
                   </div>
-                  {errors.targetAreas && <p className="mt-1 text-sm text-red-400">{errors.targetAreas}</p>}
+                  {errors.targetAreas && <p className="mt-1 text-sm text-error-text">{errors.targetAreas}</p>}
                 </div>
 
                 {(selectedActivityType === ActivityType.SPORT ||
@@ -795,7 +795,7 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
                         type="button"
                         className={`rounded-full px-3 py-1 text-sm transition-colors ${
                           exercise.equipment.includes(equipmentItem)
-                            ? 'bg-green-600 text-white'
+                            ? 'bg-success text-on-solid'
                             : 'bg-bg-secondary text-text-secondary hover:bg-bg-tertiary'
                         }`}
                         onClick={() => handleEquipmentToggle(equipmentItem)}
@@ -890,7 +890,7 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
                     onChange={(event) => setExercise((prev) => ({ ...prev, instructions: event.target.value }))}
                     placeholder="Step-by-step instructions for this activity."
                   />
-                  {errors.instructions && <p className="mt-1 text-sm text-red-400">{errors.instructions}</p>}
+                  {errors.instructions && <p className="mt-1 text-sm text-error-text">{errors.instructions}</p>}
                 </div>
 
                 <div>
@@ -922,7 +922,7 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
                         setStep(3);
                       }
                     }}
-                    className="inline-flex w-full justify-center rounded-lg bg-accent-primary px-4 py-2 text-sm font-medium text-white hover:bg-accent-primary/90"
+                    className="inline-flex w-full justify-center rounded-lg bg-accent-primary px-4 py-2 text-sm font-medium text-text-on-accent hover:bg-accent-primary/90"
                   >
                     Review
                   </button>
@@ -980,7 +980,7 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="inline-flex w-full justify-center rounded-lg bg-accent-primary px-4 py-2 text-sm font-medium text-white hover:bg-accent-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex w-full justify-center rounded-lg bg-accent-primary px-4 py-2 text-sm font-medium text-text-on-accent hover:bg-accent-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isSubmitting ? 'Saving...' : isEditMode ? 'Update Activity' : 'Create Activity'}
                   </button>
@@ -1009,7 +1009,7 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
               </div>
               <div className="mt-2 flex flex-wrap gap-1">
                 {previewEquipment.map((item) => (
-                  <span key={item} className="rounded-full bg-green-500/10 px-2 py-0.5 text-xs text-green-400">
+                  <span key={item} className="rounded-full bg-success-bg px-2 py-0.5 text-xs text-success-text">
                     🧰 {item}
                   </span>
                 ))}
@@ -1044,7 +1044,7 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
                       <button
                         type="button"
                         onClick={() => setDeleteCandidate(item)}
-                        className="text-xs font-medium text-red-400 hover:underline"
+                        className="text-xs font-medium text-error-text hover:underline"
                       >
                         Delete
                       </button>
@@ -1058,7 +1058,7 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
       </div>
 
       {deleteCandidate && (
-        <div className="fixed inset-0 z-80 flex items-center justify-center bg-black/70 p-4">
+        <div className="fixed inset-0 z-80 flex items-center justify-center bg-overlay-scrim p-4">
           <div className="w-full max-w-sm rounded-xl border border-border bg-bg-secondary p-4">
             <h5 className="text-base font-semibold text-text-primary">Delete custom activity?</h5>
             <p className="mt-2 text-sm text-text-secondary">
@@ -1076,7 +1076,7 @@ export const CreateUniversalExerciseDialog: React.FC<CreateUniversalExerciseDial
                 type="button"
                 onClick={handleDeleteCustomExercise}
                 disabled={isDeleting}
-                className="rounded-lg bg-red-500 px-3 py-2 text-sm font-medium text-white hover:bg-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="rounded-lg bg-error px-3 py-2 text-sm font-medium text-text-primary hover:bg-error disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {isDeleting ? 'Deleting...' : 'Delete'}
               </button>

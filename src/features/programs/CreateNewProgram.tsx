@@ -144,7 +144,7 @@ const CreateNewProgram: React.FC<CreateNewProgramProps> = ({
           <button 
             onClick={handleSaveProgram}
             disabled={!programName.trim() || isSubmitting}
-            className="px-6 py-3 bg-accent-primary hover:bg-accent-hover text-text-inverse rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            className="px-6 py-3 bg-accent-primary hover:bg-accent-hover text-text-on-accent rounded-lg transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? 'Creating...' : 'Create Program'}
           </button>

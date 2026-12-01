@@ -217,7 +217,7 @@ const ExerciseDatabasePicker: React.FC<ExerciseDatabasePickerProps> = ({
                 onClick={() => setSelectedCategory(category.id)}
                 className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${
                   selectedCategory === category.id
-                    ? 'bg-accent-primary text-text-inverse'
+                    ? 'bg-accent-primary text-text-on-accent'
                     : 'bg-bg-tertiary text-text-secondary hover:bg-bg-quaternary hover:text-text-primary'
                 }`}
               >
@@ -293,7 +293,7 @@ const ExerciseDatabasePicker: React.FC<ExerciseDatabasePickerProps> = ({
               <button 
                 onClick={handleAddSelected}
                 disabled={selectedExercises.size === 0}
-                className="px-6 py-2 bg-accent-primary text-text-inverse rounded-lg hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-2 bg-accent-primary text-text-on-accent rounded-lg hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Add Selected ({selectedExercises.size})
               </button>

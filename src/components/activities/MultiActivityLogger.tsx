@@ -26,7 +26,7 @@ const MultiActivityLogger: React.FC<MultiActivityLoggerProps> = ({
       name: 'Resistance Training',
       description: 'Weight lifting, strength training',
       icon: '🏋️‍♂️',
-      color: 'from-blue-500 to-blue-700',
+      color: 'from-activity-resistance to-info',
       fallback: 'Squats, Deadlifts, Bench Press'
     },
     {
@@ -34,7 +34,7 @@ const MultiActivityLogger: React.FC<MultiActivityLoggerProps> = ({
       name: 'Sports',
       description: 'Team sports, individual competitions',
       icon: '⚽',
-      color: 'from-green-500 to-green-700',
+      color: 'from-activity-sport to-success',
       fallback: 'Football, Basketball, Tennis'
     },
     {
@@ -42,7 +42,7 @@ const MultiActivityLogger: React.FC<MultiActivityLoggerProps> = ({
       name: 'Stretching & Flexibility',
       description: 'Static stretches, yoga, mobility',
       icon: '🧘‍♀️',
-      color: 'from-primary-300 to-primary-500',
+      color: 'from-activity-stretching to-accent-400',
       fallback: 'Yoga, Static Stretches, PNF'
     },
     {
@@ -50,7 +50,7 @@ const MultiActivityLogger: React.FC<MultiActivityLoggerProps> = ({
       name: 'Endurance Training',
       description: 'Cardio, running, cycling',
       icon: '🏃‍♂️',
-      color: 'from-red-500 to-red-700',
+      color: 'from-activity-endurance to-error',
       fallback: 'Running, Cycling, Swimming'
     },
     {
@@ -58,7 +58,7 @@ const MultiActivityLogger: React.FC<MultiActivityLoggerProps> = ({
       name: 'Speed & Agility',
       description: 'Sprint training, agility drills',
       icon: '⚡',
-      color: 'from-yellow-500 to-orange-700',
+      color: 'from-activity-speed to-warning',
       fallback: 'Sprints, Cone Drills, Ladder Drills'
     },
     {
@@ -66,7 +66,7 @@ const MultiActivityLogger: React.FC<MultiActivityLoggerProps> = ({
       name: 'Other Activities',
       description: 'Custom activities, therapy, wellness',
       icon: '🎯',
-      color: 'from-gray-500 to-gray-700',
+      color: 'from-activity-other to-bg-quaternary',
       fallback: 'Meditation, Physiotherapy, Dance'
     }
   ] as const;

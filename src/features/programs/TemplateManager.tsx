@@ -123,7 +123,7 @@ const TemplateManager: React.FC<TemplateManagerProps> = ({
       <div className="fixed inset-0 flex items-center justify-center bg-bg-primary/60 z-50">
         <div className="bg-bg-secondary rounded-lg w-full max-w-4xl h-5/6 flex flex-col shadow-xl">
           {/* Header */}
-          <div className="p-6 border-b border-white/10">
+          <div className="p-6 border-b border-border">
             <div className="flex items-center justify-between">
               <h2 className="text-2xl font-bold text-text-primary">Program Templates</h2>
               <button 
@@ -254,7 +254,7 @@ const TemplateManager: React.FC<TemplateManagerProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="p-6 border-t border-white/10">
+          <div className="p-6 border-t border-border">
             <div className="flex justify-end">
               <button 
                 onClick={onClose}
@@ -272,7 +272,7 @@ const TemplateManager: React.FC<TemplateManagerProps> = ({
         <div className="fixed inset-0 flex items-center justify-center bg-bg-primary/70 z-60">
           <div className="bg-bg-secondary rounded-lg w-full max-w-2xl max-h-5/6 flex flex-col shadow-xl">
             {/* Preview Header */}
-            <div className="p-6 border-b border-white/10">
+            <div className="p-6 border-b border-border">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-xl font-bold text-text-primary">{selectedTemplate.name}</h3>
@@ -325,7 +325,7 @@ const TemplateManager: React.FC<TemplateManagerProps> = ({
             </div>
 
             {/* Preview Footer */}
-            <div className="p-6 border-t border-white/10">
+            <div className="p-6 border-t border-border">
               <div className="flex gap-3">
                 <button
                   onClick={() => setShowPreview(false)}

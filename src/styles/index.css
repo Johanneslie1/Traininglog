@@ -74,7 +74,7 @@ body {
   }
 
   .tooltip {
-    @apply invisible absolute -bottom-8 left-1/2 -translate-x-1/2 px-2 py-1 rounded bg-black/90 text-white text-xs whitespace-nowrap;
+    @apply invisible absolute -bottom-8 left-1/2 -translate-x-1/2 px-2 py-1 rounded bg-overlay-scrim text-text-primary text-xs whitespace-nowrap;
   }
 
   .tooltip-container:hover .tooltip {

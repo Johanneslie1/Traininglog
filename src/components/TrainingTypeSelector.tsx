@@ -17,11 +17,11 @@ export const TrainingTypeSelector: React.FC<Props> = ({ onSelect }) => {
           <button
             key={type}
             onClick={() => onSelect(type as TrainingType)}
-            className="p-4 bg-gray-700 border border-gray-600 rounded-lg hover:border-blue-500 hover:bg-gray-600 transition"
+            className="p-4 bg-bg-tertiary border border-border rounded-lg hover:border-info-border hover:bg-bg-quaternary transition"
           >
             <div className="text-3xl mb-2">{config.icon}</div>
-            <h3 className="text-white font-semibold text-sm mb-1">{config.label}</h3>
-            <p className="text-xs text-gray-400">{config.description}</p>
+            <h3 className="text-text-primary font-semibold text-sm mb-1">{config.label}</h3>
+            <p className="text-xs text-text-tertiary">{config.description}</p>
           </button>
         );
       })}

@@ -28,14 +28,14 @@ const SegmentedPicker: React.FC<SegmentedPickerProps> = ({
 }) => {
   const activeBase =
     colorScheme === 'orange'
-      ? 'bg-orange-500 text-white border-orange-500 shadow-sm'
-      : 'bg-accent-primary text-white border-accent-primary shadow-sm';
+      ? 'bg-warning text-on-solid border-warning shadow-sm'
+      : 'bg-accent-primary text-text-on-accent border-accent-primary shadow-sm';
 
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between min-h-[20px]">
         <div className="flex items-center gap-1.5">
-          <label className="block text-xs font-semibold text-gray-400 uppercase tracking-wide">
+          <label className="block text-xs font-semibold text-text-tertiary uppercase tracking-wide">
             {label}
           </label>
           {info}
@@ -44,7 +44,7 @@ const SegmentedPicker: React.FC<SegmentedPickerProps> = ({
           <button
             type="button"
             onClick={() => onChange(undefined)}
-            className="text-xs text-gray-500 hover:text-gray-300 transition-colors"
+            className="text-xs text-text-muted hover:text-text-secondary transition-colors"
           >
             Clear
           </button>

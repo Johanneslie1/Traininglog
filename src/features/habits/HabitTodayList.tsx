@@ -51,7 +51,7 @@ export function HabitTodayList({
               </span>
               <span
                 className={`grid h-7 w-7 place-items-center rounded-full text-xs ${
-                  selected ? 'bg-accent-primary text-text-inverse' : 'text-text-secondary'
+                  selected ? 'bg-accent-primary text-text-on-accent' : 'text-text-secondary'
                 }`}
               >
                 {date.getDate()}

@@ -200,7 +200,7 @@ const ShareProgramDialog: React.FC<ShareProgramDialogProps> = ({
                               ? deselectAllFromTeam(team.id) 
                               : selectAllFromTeam(team.id)
                           }
-                          className="text-sm text-primary-400 hover:text-primary-300 font-medium"
+                          className="text-sm text-primary-400 hover:text-accent-300 font-medium"
                         >
                           {isTeamFullySelected(team.id) ? 'Deselect All' : 'Select All'}
                         </button>
@@ -262,7 +262,7 @@ const ShareProgramDialog: React.FC<ShareProgramDialogProps> = ({
           <button
             onClick={handleShare}
             disabled={isSharing || selectedAthleteIds.size === 0 || loadingTeams}
-            className="flex-1 px-4 py-3 bg-accent-primary hover:bg-accent-hover text-text-inverse rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+            className="flex-1 px-4 py-3 bg-accent-primary hover:bg-accent-hover text-text-on-accent rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
           >
             {isSharing ? (
               <>

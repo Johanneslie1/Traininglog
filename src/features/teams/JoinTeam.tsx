@@ -118,7 +118,7 @@ const JoinTeam: React.FC = () => {
               <button
                 type="submit"
                 disabled={searchingManual || !manualCode.trim()}
-                className="px-6 py-3 bg-accent-primary hover:bg-accent-hover text-text-inverse rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-3 bg-accent-primary hover:bg-accent-hover text-text-on-accent rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {searchingManual ? 'Searching...' : 'Find'}
               </button>
@@ -131,7 +131,7 @@ const JoinTeam: React.FC = () => {
           <div className="bg-bg-secondary border border-border rounded-lg p-6">
             <div className="text-center mb-6">
               <div className="inline-flex items-center justify-center w-16 h-16 bg-success-bg rounded-full mb-4">
-                <CheckCircleIcon className="h-10 w-10 text-green-500" />
+                <CheckCircleIcon className="h-10 w-10 text-success" />
               </div>
               <h2 className="text-2xl font-bold mb-2">{team.name}</h2>
               {team.description && (
@@ -146,7 +146,7 @@ const JoinTeam: React.FC = () => {
             <button
               onClick={handleJoinTeam}
               disabled={joining}
-              className="w-full px-6 py-3 bg-accent-primary hover:bg-accent-hover text-text-inverse rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+              className="w-full px-6 py-3 bg-accent-primary hover:bg-accent-hover text-text-on-accent rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
             >
               {joining ? (
                 <>
