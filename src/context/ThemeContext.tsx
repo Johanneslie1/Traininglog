@@ -9,9 +9,16 @@ const THEME_META_COLORS: Record<ActualTheme, string> = {
   light: '#f5f7f8',
 };
 
+/** Inline CSS color-scheme (opts light out of browser force-dark). */
 const THEME_COLOR_SCHEMES: Record<ActualTheme, string> = {
   dark: 'dark',
   light: 'only light',
+};
+
+/** Meta color-scheme content — "light only" is required on Samsung/Chrome auto-dark. */
+const THEME_META_COLOR_SCHEMES: Record<ActualTheme, string> = {
+  dark: 'dark',
+  light: 'light only',
 };
 
 const isTheme = (value: string | null): value is Theme =>
@@ -61,6 +68,11 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       const metaThemeColor = document.querySelector('meta[name="theme-color"]');
       if (metaThemeColor) {
         metaThemeColor.setAttribute('content', THEME_META_COLORS[newActualTheme]);
+      }
+
+      const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
+      if (metaColorScheme) {
+        metaColorScheme.setAttribute('content', THEME_META_COLOR_SCHEMES[newActualTheme]);
       }
     };
 

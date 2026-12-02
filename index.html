@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="./favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="dark" />
     <title>TrainingLog</title>
     <!-- Add PWA meta tags -->
     <meta name="theme-color" content="#0f1419" />
@@ -13,6 +13,7 @@
     <script>
       (function () {
         var themeColors = { dark: '#0f1419', light: '#f5f7f8' };
+        var colorSchemes = { dark: 'dark', light: 'light only' };
         var preference = 'dark';
 
         try {
@@ -39,6 +40,11 @@
         var metaThemeColor = document.querySelector('meta[name="theme-color"]');
         if (metaThemeColor) {
           metaThemeColor.setAttribute('content', themeColors[resolvedTheme]);
+        }
+
+        var metaColorScheme = document.querySelector('meta[name="color-scheme"]');
+        if (metaColorScheme) {
+          metaColorScheme.setAttribute('content', colorSchemes[resolvedTheme]);
         }
       })();
     </script>

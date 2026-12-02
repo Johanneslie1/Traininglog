@@ -1,4 +1,5 @@
-:root,
+/* Dark by default, but not while html has .light (avoids :root dark vars sticking under light). */
+:root:not(.light),
 .dark {
   color-scheme: dark;
 
@@ -160,6 +161,7 @@
   --gradient-achievement: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
 }
 
+:root.light,
 .light {
   color-scheme: only light;
 
@@ -321,10 +323,19 @@
   --gradient-achievement: linear-gradient(135deg, #d97706 0%, #b45309 100%);
 }
 
+html.dark,
 html.dark body,
-html.dark #root,
+html.dark #root {
+  color-scheme: dark;
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+html.light,
 html.light body,
 html.light #root {
+  /* only light opts out of Samsung/Chrome auto force-dark on our light UI */
+  color-scheme: only light;
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);
 }

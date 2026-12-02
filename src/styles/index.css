@@ -20,7 +20,7 @@ body {
 }
 
 @layer base {
-  html {
+  html.dark {
     color-scheme: dark;
   }
 
