@@ -12,9 +12,7 @@ import { toast } from 'react-hot-toast';
 import { SwipeableSetRow } from './SwipeableSetRow';
 import { useExerciseHistory } from '@/hooks/useExerciseHistory';
 import { useSettings } from '@/context/SettingsContext';
-import { ExerciseHistorySummary } from './ExerciseHistorySummary';
 import { Prescription } from '@/types/program';
-import { prescriptionToSets } from '@/utils/prescriptionUtils';
 import { resolveActivityTypeFromExerciseLike } from '@/utils/activityTypeResolver';
 import {
   fromMinutesSeconds,
@@ -28,7 +26,7 @@ import {
   formatLoggedDistance,
   stampLoggedUnits,
 } from '@/utils/enduranceLogging';
-import PrescriptionGuideCard from '@/components/exercises/PrescriptionGuideCard';
+import SetLoggerMetaStrip from '@/components/exercises/SetLoggerMetaStrip';
 import { ExercisePrescriptionAssistantData } from '@/types/exercise';
 import { generateExercisePrescriptionAssistant } from '@/services/exercisePrescriptionAssistantService';
 import { useSelector } from 'react-redux';
@@ -223,14 +221,6 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
   const [sets, setSets] = useState<ExerciseSet[]>([]);
   const { user } = useSelector((state: RootState) => state.auth);
   
-  // Prescription state
-  const [followPrescription, setFollowPrescription] = useState<boolean>(true);
-  const [showPrescriptionGuide, setShowPrescriptionGuide] = useState(() => {
-    if (getExerciseType(exercise) !== 'endurance') return false;
-    return Array.isArray(exercise.instructions) && exercise.instructions.some((step) => step.trim().length > 0);
-  });
-  const prescriptionApplied = false;
-  
   // Fetch exercise history for progressive overload context
   const exerciseHistory = useExerciseHistory(exercise.name);
   const [showAdvancedMetricsBySetId, setShowAdvancedMetricsBySetId] = useState<Record<string, boolean>>({});
@@ -238,7 +228,6 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
   const [expandedSetIndex, setExpandedSetIndex] = useState<number | null>(0);
   const [lastAddedIndex, setLastAddedIndex] = useState<number | null>(null);
   const [assistantSuggestion, setAssistantSuggestion] = useState<ExercisePrescriptionAssistantData | undefined>(prescriptionAssistant || exercise.prescriptionAssistant);
-  const [assistantLoading, setAssistantLoading] = useState(false);
   const generatedAssistantRef = useRef(Boolean(prescriptionAssistant || exercise.prescriptionAssistant));
   
   // Track unique IDs for sets to prevent key issues
@@ -271,21 +260,6 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
   const effectiveInstructionMode = instructionMode || exercise.instructionMode;
   const hasPrescription = effectivePrescription && effectiveInstructionMode === 'structured';
 
-  const prescriptionTargetSets = useMemo(() => {
-    if (!hasPrescription || !effectivePrescription) {
-      return [] as ExerciseSet[];
-    }
-
-    try {
-      return prescriptionToSets(
-        effectivePrescription,
-        normalizeActivityType(exercise.activityType)
-      );
-    } catch {
-      return [] as ExerciseSet[];
-    }
-  }, [hasPrescription, effectivePrescription, exercise.activityType]);
-
   useEffect(() => {
     if (prescriptionAssistant || exercise.prescriptionAssistant) {
       setAssistantSuggestion(prescriptionAssistant || exercise.prescriptionAssistant);
@@ -303,7 +277,6 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
 
     const generateSuggestion = async () => {
       try {
-        setAssistantLoading(true);
         const estimatedOneRepMax = estimateOneRepMax(exerciseHistory.history.flatMap((entry) => entry.sets));
         const typicalRPEValues = exerciseHistory.history
           .flatMap((entry) => entry.sets)
@@ -337,10 +310,6 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
         }
       } catch (error) {
         console.warn('Could not generate prescription assistant output:', error);
-      } finally {
-        if (!cancelled) {
-          setAssistantLoading(false);
-        }
       }
     };
 
@@ -471,32 +440,17 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
   }, [sets, setIds]);
 
   // Handle copying last values from exercise history
-  const handleCopyLastHistoryValues = useCallback((historySets: ExerciseSet[]) => {
+  const handleCopyLastHistoryValues = useCallback(() => {
+    const historySets = exerciseHistory.copyLastValues();
     if (historySets.length > 0) {
-      // Replace current sets with history sets
       setSets(historySets);
-      // Generate new IDs for the copied sets
       const newIds = historySets.map((_, index) => `set-${exercise.name}-${index}-${Date.now()}`);
       setSetIds(newIds);
       toast.success(`Copied ${historySets.length} set${historySets.length > 1 ? 's' : ''} from last session`, {
         duration: 2000,
-        icon: '📋',
       });
     }
-  }, [exercise.name]);
-
-  // Toggle prescription pre-filling
-  const handleTogglePrescription = useCallback(() => {
-    const newValue = !followPrescription;
-    setFollowPrescription(newValue);
-
-    if (!newValue) {
-      toast('Prescription mode disabled. Modify sets as needed.', { 
-        duration: 2000,
-        icon: 'ℹ️' 
-      });
-    }
-  }, [followPrescription]);
+  }, [exercise.name, exerciseHistory]);
 
   const handleSave = () => {
     const validSets = sets.filter(set => {
@@ -1032,60 +986,6 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
     exerciseType === 'endurance' && enduranceFields.rest ? 'Interval' : 'Set'
   );
 
-  const getInlineTargetText = (index: number) => {
-    if (!followPrescription) {
-      return null;
-    }
-
-    if (assistantSuggestion?.suggestedPrescription?.length) {
-      const suggestedSet = assistantSuggestion.suggestedPrescription[
-        Math.min(index, assistantSuggestion.suggestedPrescription.length - 1)
-      ];
-
-      if (suggestedSet) {
-        switch (exerciseType) {
-          case 'strength':
-          case 'bodyweight':
-            return `Target ${suggestedSet.targetLoad || 'bodyweight'} × ${suggestedSet.targetReps || 0}`;
-          case 'endurance':
-          case 'sport':
-            return `Target ${suggestedSet.targetDuration || 0} min${suggestedSet.targetDistance ? ` • ${suggestedSet.targetDistance} km` : ''}`;
-          case 'flexibility':
-            return `Target ${suggestedSet.targetDuration || 0}s hold${suggestedSet.targetReps ? ` × ${suggestedSet.targetReps}` : ''}`;
-          case 'speed_agility':
-            return `Target ${suggestedSet.targetReps || 0} reps${suggestedSet.targetDistance ? ` • ${suggestedSet.targetDistance}m` : ''}`;
-          default:
-            return `Target ${suggestedSet.targetDuration || 0} min`;
-        }
-      }
-    }
-
-    if (prescriptionTargetSets.length === 0) {
-      return null;
-    }
-
-    const safeIndex = Math.min(index, prescriptionTargetSets.length - 1);
-    const targetSet = prescriptionTargetSets[safeIndex];
-    if (!targetSet) {
-      return null;
-    }
-
-    switch (exerciseType) {
-      case 'strength':
-      case 'bodyweight':
-        return `Target ${targetSet.weight || 0}kg × ${targetSet.reps || 0}`;
-      case 'endurance':
-      case 'sport':
-        return `Target ${targetSet.duration || 0} min${targetSet.distance ? ` • ${targetSet.distance} km` : ''}`;
-      case 'flexibility':
-        return `Target ${targetSet.holdTime || targetSet.duration || 0}s hold${targetSet.reps ? ` × ${targetSet.reps}` : ''}`;
-      case 'speed_agility':
-        return `Target ${targetSet.reps || 0} reps${targetSet.distance ? ` • ${targetSet.distance}m` : ''}`;
-      default:
-        return `Target ${targetSet.duration || 0} min`;
-    }
-  };
-
   const loggerContent = (
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden bg-bg-primary text-text-primary">
       {/* Header */}
@@ -1098,66 +998,17 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
             {sets.length} {getSetLabel()}{sets.length !== 1 ? 's' : ''}
           </div>
         </div>
-        <div className="text-xs sm:text-sm text-text-tertiary mt-1">
-          {exerciseType.charAt(0).toUpperCase() + exerciseType.slice(1)} Exercise
-        </div>
 
-        <div className="mt-3 sticky top-0 z-20">
-          <button
-            type="button"
-            onClick={() => setShowPrescriptionGuide((current) => !current)}
-            className="w-full flex items-center justify-between px-3 py-2 mb-2 rounded-lg border border-accent-700/40 bg-bg-tertiary/60 text-left"
-            aria-expanded={showPrescriptionGuide}
-            aria-controls="universal-prescription-guide-section"
-          >
-            <span className="text-sm font-semibold text-accent-300">Prescription Guide</span>
-            <span className="text-xs text-text-tertiary flex items-center gap-2">
-              {showPrescriptionGuide ? 'Hide' : 'Show'}
-              <svg
-                className={`w-4 h-4 transition-transform ${showPrescriptionGuide ? 'rotate-180' : ''}`}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </span>
-          </button>
-
-          {showPrescriptionGuide && (
-            <div id="universal-prescription-guide-section">
-              <PrescriptionGuideCard
-                activityType={normalizeActivityType(exercise.activityType)}
-                prescription={effectivePrescription}
-                instructionMode={effectiveInstructionMode}
-                instructionsText={instructionsText}
-                isEditing={isEditing}
-                followPrescription={followPrescription}
-                prescriptionApplied={prescriptionApplied}
-                onToggleFollow={!isEditing && hasPrescription ? handleTogglePrescription : undefined}
-                uiHint={assistantSuggestion?.uiHint}
-                warnings={assistantSuggestion?.warnings}
-                alternatives={assistantSuggestion?.alternatives}
-                progressionNote={assistantSuggestion?.progressionNote}
-              />
-            </div>
-          )}
-        </div>
-
-        {assistantLoading && (
-          <p className="mt-2 text-xs text-accent-300">Generating prescription guidance...</p>
-        )}
-        
-        {/* Always-visible last/best for progressive overload */}
         <div className="mt-3">
-          <ExerciseHistorySummary
-            exerciseName={exercise.name}
+          <SetLoggerMetaStrip
+            activityType={normalizeActivityType(exercise.activityType)}
+            prescription={effectivePrescription}
+            instructionMode={effectiveInstructionMode}
+            instructionsText={instructionsText}
             historyData={exerciseHistory}
-            onCopyLastValues={handleCopyLastHistoryValues}
-            compact
+            onCopyLast={handleCopyLastHistoryValues}
           />
         </div>
-
       </div>
 
       {/* Sets List */}
@@ -1188,18 +1039,13 @@ export const UniversalSetLogger: React.FC<UniversalSetLoggerProps> = ({
                   onClick={() => setExpandedSetIndex(isExpanded ? null : index)}
                 >
                   <div className="flex items-center gap-3 flex-1 min-w-0">
-                    <span className="text-text-tertiary font-medium shrink-0">
+                    <span className="text-text-tertiary font-medium shrink-0 text-sm">
                       {getSetLabel()} {index + 1}
                     </span>
-                    {getInlineTargetText(index) && (
-                      <span className="text-[11px] text-accent-300 bg-accent-900/20 border border-accent-700/40 rounded px-2 py-0.5">
-                        {getInlineTargetText(index)}
-                      </span>
-                    )}
                     
                     {/* Compact set summary based on exercise type */}
                     {!isExpanded && (
-                      <div className="flex items-center gap-2 text-text-primary font-medium truncate">
+                      <div className="flex items-center gap-2 text-text-primary font-semibold text-base truncate">
                         {exerciseType === 'strength' || exerciseType === 'bodyweight' ? (
                           <span>{set.weight || 0}kg × {set.reps || 0}</span>
                         ) : exerciseType === 'endurance' ? (

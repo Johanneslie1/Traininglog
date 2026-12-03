@@ -14,11 +14,26 @@ jest.mock('@/hooks/useExerciseHistory', () => ({
   useExerciseHistory: () => ({
     history: [],
     lastWorkingSets: [],
+    lastHighlight: {
+      weight: 70,
+      reps: 8,
+      timestamp: new Date('2026-03-01T10:00:00'),
+    },
+    lastPerformed: {
+      id: 'log-1',
+      exerciseName: 'Bench Press',
+      sets: [{ weight: 70, reps: 8 }],
+      timestamp: new Date('2026-03-01T10:00:00'),
+      summary: '70kg × 8',
+      activityType: 'resistance',
+    },
     isLoading: false,
     error: null,
-    copyLastValues: () => [],
+    copyLastValues: () => [{ weight: 70, reps: 8, difficulty: 'NORMAL' }],
     trend: 'none',
   }),
+  formatResistanceHighlight: ({ weight, reps }: { weight: number; reps: number }) =>
+    `${weight}kg × ${reps}`,
 }));
 
 jest.mock('@/services/exercisePrescriptionAssistantService', () => ({
@@ -46,10 +61,11 @@ const createExercise = (): Exercise => ({
       value: 70,
     },
   },
+  instructionMode: 'structured',
 });
 
-describe('UniversalSetLogger prescription guide toggle', () => {
-  it('shows prescription card content immediately when toggled open for legacy data', () => {
+describe('UniversalSetLogger meta strip', () => {
+  it('keeps plan collapsed by default and reveals a compact guideline on Show', () => {
     render(
       <SettingsProvider>
         <UniversalSetLogger
@@ -67,17 +83,21 @@ describe('UniversalSetLogger prescription guide toggle', () => {
       </SettingsProvider>
     );
 
-    const toggleButton = document.querySelector('[aria-controls="universal-prescription-guide-section"]') as HTMLButtonElement;
-    expect(toggleButton).toBeTruthy();
-    expect(toggleButton.getAttribute('aria-expanded')).toBe('false');
+    const planButton = screen.getByRole('button', { name: 'Plan' });
+    expect(planButton).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Last 70kg × 8/i })).toBeTruthy();
+    expect(screen.queryByText('3×8 @ 70kg')).toBeNull();
+    expect(planButton.getAttribute('aria-expanded')).toBe('false');
 
-    fireEvent.click(toggleButton);
+    fireEvent.click(planButton);
 
-    expect(toggleButton.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByRole('button', { name: /Show details/i })).toBeTruthy();
+    expect(planButton.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByText('3×8 @ 70kg')).toBeTruthy();
+    expect(screen.queryByText(/Prescription Guide/i)).toBeNull();
+    expect(screen.queryByRole('button', { name: /Show details/i })).toBeNull();
 
-    fireEvent.click(toggleButton);
-    expect(toggleButton.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(planButton);
+    expect(screen.queryByText('3×8 @ 70kg')).toBeNull();
   });
 
   it('saves a typed mean velocity and drops it when the field is cleared', () => {
@@ -99,7 +119,7 @@ describe('UniversalSetLogger prescription guide toggle', () => {
       </SettingsProvider>
     );
 
-    fireEvent.click(screen.getByText('Set 1'));
+    // First set starts expanded; clicking the header would collapse it.
     const velocity = screen.getByLabelText('Mean velocity (m/s)');
     fireEvent.change(velocity, { target: { value: '0.625' } });
     fireEvent.blur(velocity);
