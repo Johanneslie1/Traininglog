@@ -1,6 +1,6 @@
 import { Program } from '@/types/program';
 
-/** Keep one card per program name so starter seeds do not flood athletes. */
+/** Keep one card per program name so duplicate copies with the same name do not flood athletes. */
 export function uniqueProgramsByName(programs: Program[]): Program[] {
   const byName = new Map<string, Program>();
   for (const program of programs) {

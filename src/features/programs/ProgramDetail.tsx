@@ -14,12 +14,10 @@ import { useNavigate } from 'react-router-dom';
 import SideMenu from '@/components/SideMenu';
 import { ActivityBadge, Button, EmptyState, MetricChip, StickyBottomActions } from '@/components/ui';
 import toast from 'react-hot-toast';
-import { isShoulderRehabProgram } from '@/data/programs/shoulderRehab3Week';
-import { isShoulderSlingRehabProgram } from '@/data/programs/shoulderSlingRehab';
 import { importProgramSessionToDate } from '@/services/programSessionImport';
 import { RehabRulesNotice, RehabSessionExtras, SymmetryPanel } from '@/features/programs/rehab/ShoulderRehabPanels';
 import { useRehabProgress } from '@/features/programs/rehab/useRehabProgress';
-import { rehabSessionKey } from '@/utils/shoulderRehab';
+import { isShoulderRehabProgram, isShoulderSlingRehabProgram, rehabSessionKey } from '@/utils/shoulderRehab';
 import { RehabSessionNotice } from '@/types/rehabProgress';
 import { useWorkspace } from '@/features/coach-shell/useWorkspace';
 

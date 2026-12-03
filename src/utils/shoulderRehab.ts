@@ -1,4 +1,4 @@
-import { ProgramSession, ProgramSessionKind } from '@/types/program';
+import { Program, ProgramSession, ProgramSessionKind } from '@/types/program';
 import {
   RehabPainLog,
   RehabPainLogInput,
@@ -8,8 +8,18 @@ import {
 } from '@/types/rehabProgress';
 
 export const SHOULDER_REHAB_PROGRAM_KEY = 'shoulder-rehab-3-week';
+export const SHOULDER_SLING_PROGRAM_KEY = 'shoulder-sling-rehab';
 export const PAIN_DURING_LIMIT = 3;
 export const SYMMETRY_TARGET_PERCENT = 90;
+
+/** Rehab programs are recognised by their stored tag, so renaming them keeps the rehab tools. */
+export const isShoulderRehabProgram = (program: Pick<Program, 'name' | 'tags'>): boolean =>
+  program.name === 'Shoulder Rehab – 3 Weeks' ||
+  Boolean(program.tags?.includes(SHOULDER_REHAB_PROGRAM_KEY));
+
+export const isShoulderSlingRehabProgram = (program: Pick<Program, 'name' | 'tags'>): boolean =>
+  program.name === 'Shoulder Sling Rehab' ||
+  Boolean(program.tags?.includes(SHOULDER_SLING_PROGRAM_KEY));
 
 export const symmetryPercent = (injuredReps: number, healthyReps: number): number => {
   if (!Number.isFinite(healthyReps) || healthyReps <= 0) return 0;

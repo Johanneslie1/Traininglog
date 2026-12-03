@@ -29,7 +29,6 @@ export const ProgramsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [error, setError] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(auth.currentUser);
   const isFetchingRef = useRef(false);
-  const starterSeedUserRef = useRef<string | null>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -60,20 +59,8 @@ export const ProgramsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     try {
       logger.debug('[ProgramsContext] Fetching programs for user:', user.uid);
       // Load programs with their sessions
-      let loadedPrograms = await programService.getPrograms();
+      const loadedPrograms = await programService.getPrograms();
       logger.debug('[ProgramsContext] Fetched programs:', loadedPrograms.length);
-
-      try {
-        const { ensureStarterPrograms } = await import('@/services/starterProgramService');
-        const seedResult = await ensureStarterPrograms(loadedPrograms);
-        if (seedResult.created || seedResult.updated) {
-          loadedPrograms = await programService.getPrograms();
-        }
-        starterSeedUserRef.current = user.uid;
-      } catch (seedError) {
-        logger.debug('[ProgramsContext] Could not seed starter programs:', seedError);
-      }
-
       setPrograms(loadedPrograms);
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Failed to fetch programs';
@@ -92,7 +79,6 @@ export const ProgramsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       setPrograms([]);
       setIsLoading(false);
       isFetchingRef.current = false;
-      starterSeedUserRef.current = null;
     }
   }, [user]); // Remove fetchPrograms from dependencies to prevent infinite loops
 

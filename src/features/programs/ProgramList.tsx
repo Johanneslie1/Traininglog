@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getAuth } from 'firebase/auth';
 import { usePrograms } from '@/context/ProgramsContext';
 import CreateNewProgram from './CreateNewProgram';
 import { Program } from '@/types/program';
@@ -8,12 +7,6 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { TrashIcon, PlusIcon, DuplicateIcon } from '@heroicons/react/outline';
 import { Button, ConfirmDialog, EmptyState, ViewToggle } from '@/components/ui';
 import { formatRelativeDate } from '@/utils/displayFormatters';
-import {
-  createHelesTrainingProgram,
-  createSpeedStrengthBlock1Program,
-  findHelesTrainingProgram,
-  findSpeedStrengthBlock1Program,
-} from '@/services/starterProgramService';
 import { useWorkspace } from '@/features/coach-shell/useWorkspace';
 import { uniqueProgramsByName } from '@/utils/programListUtils';
 
@@ -33,14 +26,11 @@ const ProgramListContent: React.FC<{
   const [duplicatingProgramId, setDuplicatingProgramId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<{ id: string; name: string } | null>(null);
   const [viewMode, setViewMode] = useState<ProgramViewMode>('compact');
-  const [creatingStarter, setCreatingStarter] = useState<'speed' | 'heles' | null>(null);
 
   const visiblePrograms = useMemo(
     () => (athleteMode ? uniqueProgramsByName(programs) : programs),
     [athleteMode, programs]
   );
-  const existingSpeedStrengthProgram = findSpeedStrengthBlock1Program(programs);
-  const existingHelesProgram = findHelesTrainingProgram(programs);
 
   // No need for useEffect to refresh - ProgramsContext handles this automatically
 
@@ -76,38 +66,6 @@ const ProgramListContent: React.FC<{
       const errorMessage = err instanceof Error ? err.message : 'Failed to create program';
       console.error('Error creating program:', err);
       setError(errorMessage);
-    }
-  };
-
-  const handleCreateStarterProgram = async (
-    kind: 'speed' | 'heles',
-    existing: Program | undefined,
-    createProgram: (userId: string) => Promise<string>
-  ) => {
-    if (existing) {
-      openProgram(existing.id);
-      return;
-    }
-
-    const user = getAuth().currentUser;
-    if (!user) {
-      setError('You must be logged in to create a program');
-      return;
-    }
-
-    setCreatingStarter(kind);
-    setError(null);
-
-    try {
-      const programId = await createProgram(user.uid);
-      await refresh();
-      openProgram(programId, true);
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Failed to create program';
-      console.error('[ProgramList] Error creating starter program:', err);
-      setError(errorMessage);
-    } finally {
-      setCreatingStarter(null);
     }
   };
 
@@ -181,28 +139,6 @@ const ProgramListContent: React.FC<{
               Assigned
             </Button>
           )}
-          {!athleteMode && !existingHelesProgram && (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                void handleCreateStarterProgram('heles', existingHelesProgram, createHelesTrainingProgram);
-              }}
-              disabled={creatingStarter !== null}
-            >
-              {creatingStarter === 'heles' ? 'Adding program…' : "Add Hele's Training Program"}
-            </Button>
-          )}
-          {!athleteMode && !existingSpeedStrengthProgram && (
-            <Button
-              variant="secondary"
-              onClick={() => {
-                void handleCreateStarterProgram('speed', existingSpeedStrengthProgram, createSpeedStrengthBlock1Program);
-              }}
-              disabled={creatingStarter !== null}
-            >
-              {creatingStarter === 'speed' ? 'Adding block…' : 'Add Speed + Strength Block 1'}
-            </Button>
-          )}
           {!athleteMode && (
             <Button
               leftIcon={<PlusIcon className="h-4 w-4" />}
@@ -231,12 +167,6 @@ const ProgramListContent: React.FC<{
             } : {
               label: 'Create Program',
               onClick: () => setShowCreateNew(true)
-            }}
-            secondaryAction={athleteMode ? undefined : {
-              label: creatingStarter === 'heles' ? 'Adding program…' : "Add Hele's Training Program",
-              onClick: () => {
-                void handleCreateStarterProgram('heles', existingHelesProgram, createHelesTrainingProgram);
-              }
             }}
           />
         </div>
