@@ -92,12 +92,13 @@ export const ExerciseSetLogger: React.FC<ExerciseSetLoggerProps> = ({
   const exerciseHistory = useExerciseHistory(exercise.name);
 
   const instructionsText = useMemo(() => {
-    if (!exercise.instructions) return null;
-    if (Array.isArray(exercise.instructions)) {
-      const steps = exercise.instructions.map((step) => step.trim()).filter(Boolean);
+    const raw = exercise.instructions as string | string[] | undefined;
+    if (!raw) return null;
+    if (Array.isArray(raw)) {
+      const steps = raw.map((step) => step.trim()).filter(Boolean);
       return steps.length > 0 ? steps.join('\n') : null;
     }
-    return exercise.instructions.trim() || null;
+    return raw.trim() || null;
   }, [exercise.instructions]);
 
   // Keep a single editable first set; do not auto-prefill multiple sets
