@@ -353,6 +353,44 @@ export const updateSharedSessionStatus = async (
   }
 };
 
+const getOwnSessionAssignment = async (assignmentId: string) => {
+  const user = await ensureAuth();
+  const assignmentRef = doc(db, 'sharedSessionAssignments', assignmentId);
+  const assignmentSnap = await getDoc(assignmentRef);
+
+  if (!assignmentSnap.exists()) {
+    throw new Error('Assignment not found');
+  }
+  if (assignmentSnap.data().userId !== user.uid) {
+    throw new Error('You can only update your own assignments');
+  }
+
+  return { assignmentRef, assignmentData: assignmentSnap.data() };
+};
+
+/**
+ * Mark a shared session as logged once the athlete has added it to their log.
+ */
+export const markSharedSessionLogged = async (assignmentId: string): Promise<void> => {
+  const { assignmentRef, assignmentData } = await getOwnSessionAssignment(assignmentId);
+  const now = new Date().toISOString();
+
+  await updateDoc(assignmentRef, {
+    loggedAt: now,
+    lastViewedAt: now,
+    ...(assignmentData.status === 'not-started' ? { status: 'in-progress' } : {}),
+  });
+};
+
+/**
+ * Athlete hides an assigned session they will not do. The coach still sees the assignment.
+ */
+export const dismissSharedSession = async (assignmentId: string): Promise<void> => {
+  const { assignmentRef } = await getOwnSessionAssignment(assignmentId);
+  const now = new Date().toISOString();
+  await updateDoc(assignmentRef, { dismissedAt: now, lastViewedAt: now });
+};
+
 /**
  * Delete a shared session (coach only)
  */

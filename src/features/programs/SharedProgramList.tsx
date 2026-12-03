@@ -1,18 +1,31 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getSharedPrograms, copySharedProgram, updateAssignmentStatus } from '@/services/programService';
+import {
+  getSharedPrograms,
+  copySharedProgram,
+  dismissSharedProgram,
+} from '@/services/programService';
 import { usePrograms } from '@/context/ProgramsContext';
 import { Program } from '@/types/program';
-import { 
-  DocumentDuplicateIcon, 
-  CalendarIcon, 
-  CheckCircleIcon,
-  PlayIcon,
-  ChatAltIcon
+import {
+  DocumentDuplicateIcon,
+  CalendarIcon,
+  ChatAltIcon,
+  ExternalLinkIcon,
+  XIcon,
 } from '@heroicons/react/outline';
 import toast from 'react-hot-toast';
-import { EmptyState, InlineErrorState, MetricChip, SectionDivider, Skeleton, StatusBadge, ViewToggle } from '@/components/ui';
+import {
+  EmptyState,
+  InlineErrorState,
+  MetricChip,
+  SectionDivider,
+  Skeleton,
+  StatusBadge,
+  ViewToggle,
+} from '@/components/ui';
 import { formatRelativeDate, formatRelativeWithAbsolute } from '@/utils/displayFormatters';
+import { splitAssignmentsByProgress } from '@/utils/assignmentProgress';
 
 interface SharedProgramData {
   id: string;
@@ -25,6 +38,9 @@ interface SharedProgramData {
   assignmentStatus: string;
   assignedAt: string;
   coachMessage?: string;
+  copiedAt?: string;
+  copiedProgramId?: string;
+  dismissedAt?: string;
 }
 
 interface SharedProgramListProps {
@@ -38,8 +54,9 @@ const SharedProgramList: React.FC<SharedProgramListProps> = ({ embedded = false 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copyingProgramId, setCopyingProgramId] = useState<string | null>(null);
-  const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
+  const [dismissingId, setDismissingId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'compact' | 'detailed'>('compact');
+  const [doneExpanded, setDoneExpanded] = useState(false);
 
   const loadSharedPrograms = useCallback(async () => {
     try {
@@ -80,70 +97,68 @@ const SharedProgramList: React.FC<SharedProgramListProps> = ({ embedded = false 
     };
   }, [loadSharedPrograms]);
 
+  const programsWithProgress = useMemo(
+    () =>
+      sharedPrograms.map((program) => ({
+        ...program,
+        status: program.assignmentStatus,
+      })),
+    [sharedPrograms]
+  );
+
+  const { active: activePrograms, done: donePrograms } = useMemo(
+    () => splitAssignmentsByProgress(programsWithProgress),
+    [programsWithProgress]
+  );
+
   const handleCopyProgram = async (sharedProgramId: string, programName: string) => {
-    if (window.confirm(`Copy "${programName}" to your programs? You'll be able to edit your copy.`)) {
-      setCopyingProgramId(sharedProgramId);
-      
-      try {
-        const newProgramId = await copySharedProgram(sharedProgramId);
-        toast.success(`Program copied successfully!`);
-
-        await refreshPrograms();
-        
-        // Refresh the list to update status
-        await loadSharedPrograms();
-        
-        // Navigate to the new program
-        navigate(`/programs/${newProgramId}`);
-      } catch (err) {
-        console.error('Error copying program:', err);
-        toast.error(err instanceof Error ? err.message : 'Failed to copy program');
-      } finally {
-        setCopyingProgramId(null);
-      }
+    if (!window.confirm(`Copy "${programName}" to your programs? You'll be able to edit your copy.`)) {
+      return;
     }
-  };
 
-  const handleUpdateStatus = async (
-    assignmentId: string, 
-    newStatus: 'in-progress' | 'completed',
-    programName: string
-  ) => {
-    setUpdatingStatusId(assignmentId);
-    
+    setCopyingProgramId(sharedProgramId);
+
     try {
-      await updateAssignmentStatus(assignmentId, newStatus);
-      toast.success(
-        newStatus === 'in-progress' 
-          ? `Marked "${programName}" as started` 
-          : `Marked "${programName}" as completed`
-      );
-      
-      // Refresh the list
+      const newProgramId = await copySharedProgram(sharedProgramId);
+      toast.success('Program copied successfully!');
+      await refreshPrograms();
       await loadSharedPrograms();
+      navigate(`/programs/${newProgramId}`);
     } catch (err) {
-      console.error('Error updating status:', err);
-      toast.error(err instanceof Error ? err.message : 'Failed to update status');
+      console.error('Error copying program:', err);
+      toast.error(err instanceof Error ? err.message : 'Failed to copy program');
     } finally {
-      setUpdatingStatusId(null);
+      setCopyingProgramId(null);
     }
   };
 
-  const groupedPrograms = useMemo(() => {
-    const groups = [
-      { status: 'not-started', label: 'Assigned' },
-      { status: 'in-progress', label: 'In Progress' },
-      { status: 'completed', label: 'Completed' },
-      { status: 'copied', label: 'Copied' },
-    ];
+  const handleDismiss = async (sharedProgram: SharedProgramData) => {
+    if (
+      !window.confirm(
+        `Dismiss "${sharedProgram.originalProgram.name}"? You can still find it under Done.`
+      )
+    ) {
+      return;
+    }
 
-    return groups
-      .map((group) => ({
-        ...group,
-        items: sharedPrograms.filter((program) => program.assignmentStatus === group.status),
-      }))
-      .filter((group) => group.items.length > 0);
-  }, [sharedPrograms]);
+    try {
+      setDismissingId(sharedProgram.assignmentId);
+      await dismissSharedProgram(sharedProgram.assignmentId);
+      setSharedPrograms((prev) =>
+        prev.map((item) =>
+          item.assignmentId === sharedProgram.assignmentId
+            ? { ...item, dismissedAt: new Date().toISOString() }
+            : item
+        )
+      );
+      toast.success('Program dismissed');
+    } catch (err) {
+      console.error('Error dismissing program:', err);
+      toast.error(err instanceof Error ? err.message : 'Failed to dismiss program');
+    } finally {
+      setDismissingId(null);
+    }
+  };
 
   const getCoachDisplayName = (program: SharedProgramData) => {
     const rawName = program.sharedByName?.trim();
@@ -156,6 +171,154 @@ const SharedProgramList: React.FC<SharedProgramListProps> = ({ embedded = false 
     }
 
     return rawName;
+  };
+
+  const renderProgramCard = (sharedProgram: SharedProgramData, options?: { isDone?: boolean }) => {
+    const program = sharedProgram.originalProgram;
+    const isDone = options?.isDone === true;
+    const guidedExercises = (program.sessions || []).reduce((count, session) => {
+      const sessionGuided = (session.exercises || []).filter((exercise) => {
+        const hasStructured = !!exercise.prescription && exercise.instructionMode === 'structured';
+        const hasFreeform = !!exercise.instructions && exercise.instructionMode === 'freeform';
+        return hasStructured || hasFreeform;
+      }).length;
+      return count + sessionGuided;
+    }, 0);
+
+    return (
+      <div
+        key={sharedProgram.id}
+        className="overflow-hidden rounded-2xl border border-border bg-bg-secondary transition-colors hover:border-accent-primary"
+      >
+        {sharedProgram.coachMessage && (
+          <div className="bg-info-bg border-b border-info-border p-4">
+            <div className="flex items-start gap-3">
+              <ChatAltIcon className="h-5 w-5 text-info-text mt-0.5 flex-shrink-0" />
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-info-text mb-1">Message from your coach:</p>
+                <p className="text-text-secondary whitespace-pre-wrap">{sharedProgram.coachMessage}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="p-5 sm:p-6">
+          <div className="flex justify-between items-start mb-4">
+            <div className="flex-1">
+              <h2 className="text-2xl font-bold mb-2">{program.name}</h2>
+              {program.description && (
+                <p className="text-text-tertiary mb-3">{program.description}</p>
+              )}
+
+              <div className="flex flex-wrap gap-2 text-sm text-text-muted">
+                <div className="flex items-center gap-2">
+                  <div className="w-6 h-6 bg-primary-900/30 rounded-full flex items-center justify-center">
+                    <span className="text-primary-400 text-xs font-semibold">
+                      {getCoachDisplayName(sharedProgram)[0] || 'C'}
+                    </span>
+                  </div>
+                  <span>Coach: {getCoachDisplayName(sharedProgram)}</span>
+                </div>
+                <div className="flex items-center">
+                  <CalendarIcon className="h-4 w-4 mr-1" />
+                  Assigned{' '}
+                  {viewMode === 'detailed'
+                    ? formatRelativeWithAbsolute(sharedProgram.assignedAt)
+                    : formatRelativeDate(sharedProgram.assignedAt)}
+                </div>
+                <MetricChip label="Sessions" value={program.sessions?.length || 0} />
+                {viewMode === 'detailed' && (
+                  <MetricChip label="Coach" value={getCoachDisplayName(sharedProgram)} />
+                )}
+                {guidedExercises > 0 && (
+                  <MetricChip label="Guided" value={guidedExercises} tone="accent" />
+                )}
+              </div>
+            </div>
+
+            <div className="ml-4">
+              <StatusBadge status={sharedProgram.assignmentStatus} />
+            </div>
+          </div>
+
+          {program.sessions && program.sessions.length > 0 && (
+            <div className="mb-4">
+              <h3 className="text-sm font-semibold text-text-tertiary mb-2">Sessions:</h3>
+              <div className="space-y-1">
+                {program.sessions.slice(0, 3).map((session, index) => (
+                  <div
+                    key={session.id}
+                    className="rounded-xl border border-border bg-bg-tertiary/60 px-3 py-2 text-sm text-text-secondary"
+                  >
+                    {index + 1}. {session.name} ({session.exercises?.length || 0} exercises)
+                  </div>
+                ))}
+                {program.sessions.length > 3 && (
+                  <div className="text-sm text-text-muted">
+                    +{program.sessions.length - 3} more session
+                    {program.sessions.length - 3 !== 1 ? 's' : ''}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-3">
+            {!isDone && (
+              <button
+                onClick={() => handleCopyProgram(sharedProgram.id, program.name)}
+                disabled={copyingProgramId === sharedProgram.id}
+                className="flex min-h-[44px] items-center rounded-xl bg-accent-primary px-4 py-2 font-semibold text-text-on-accent transition-all hover:bg-accent-hover disabled:opacity-50"
+              >
+                {copyingProgramId === sharedProgram.id ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-text-on-accent mr-2" />
+                    Copying...
+                  </>
+                ) : (
+                  <>
+                    <DocumentDuplicateIcon className="h-5 w-5 mr-2" />
+                    Copy to My Programs
+                  </>
+                )}
+              </button>
+            )}
+
+            {isDone && sharedProgram.copiedProgramId && (
+              <button
+                onClick={() => navigate(`/programs/${sharedProgram.copiedProgramId}`)}
+                className="flex min-h-[44px] items-center rounded-xl bg-accent-primary px-4 py-2 font-semibold text-text-on-accent transition-colors hover:bg-accent-hover"
+              >
+                <ExternalLinkIcon className="h-5 w-5 mr-2" />
+                Open my copy
+              </button>
+            )}
+
+            {isDone && !sharedProgram.copiedProgramId && (
+              <button
+                onClick={() => handleCopyProgram(sharedProgram.id, program.name)}
+                disabled={copyingProgramId === sharedProgram.id}
+                className="flex min-h-[44px] items-center rounded-xl border border-border bg-bg-tertiary px-4 py-2 font-semibold text-text-primary transition-colors hover:bg-bg-quaternary disabled:opacity-50"
+              >
+                <DocumentDuplicateIcon className="h-5 w-5 mr-2" />
+                Copy again
+              </button>
+            )}
+
+            {!isDone && (
+              <button
+                onClick={() => handleDismiss(sharedProgram)}
+                disabled={dismissingId === sharedProgram.assignmentId}
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border px-4 py-2 font-semibold text-text-tertiary transition-colors hover:bg-bg-tertiary disabled:opacity-50"
+              >
+                <XIcon className="h-4 w-4" />
+                {dismissingId === sharedProgram.assignmentId ? 'Dismissing...' : 'Dismiss'}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
   };
 
   if (loading) {
@@ -172,7 +335,6 @@ const SharedProgramList: React.FC<SharedProgramListProps> = ({ embedded = false 
   return (
     <div className={`${embedded ? '' : 'min-h-screen bg-bg-primary p-4 text-text-primary'}`}>
       <div className="max-w-4xl mx-auto">
-        {/* Header */}
         <div className="mb-6">
           {!embedded && (
             <button
@@ -187,7 +349,7 @@ const SharedProgramList: React.FC<SharedProgramListProps> = ({ embedded = false 
           ) : (
             <h1 className="text-3xl font-bold">Assigned Programs</h1>
           )}
-          {sharedPrograms.length > 0 && (
+          {activePrograms.length > 0 && (
             <ViewToggle
               value={viewMode}
               onChange={setViewMode}
@@ -200,13 +362,15 @@ const SharedProgramList: React.FC<SharedProgramListProps> = ({ embedded = false 
           )}
         </div>
 
-        {/* Error Message */}
         {error && (
-          <InlineErrorState className="mb-6" title="Could not load assigned programs" message={error} />
+          <InlineErrorState
+            className="mb-6"
+            title="Could not load assigned programs"
+            message={error}
+          />
         )}
 
-        {/* Programs List */}
-        {sharedPrograms.length === 0 ? (
+        {activePrograms.length === 0 && donePrograms.length === 0 ? (
           <div className="rounded-2xl border border-border bg-bg-secondary">
             <EmptyState
               icon={<CalendarIcon className="h-8 w-8" />}
@@ -215,183 +379,33 @@ const SharedProgramList: React.FC<SharedProgramListProps> = ({ embedded = false 
           </div>
         ) : (
           <div className="space-y-4">
-            {groupedPrograms.map((group) => (
-              <div key={group.status} className="space-y-4">
-                <SectionDivider label={group.label} count={group.items.length} />
-                {group.items.map((sharedProgram) => {
-              const program = sharedProgram.originalProgram;
-              const isCopied = sharedProgram.assignmentStatus === 'copied';
-              const isInProgress = sharedProgram.assignmentStatus === 'in-progress';
-              const isNotStarted = sharedProgram.assignmentStatus === 'not-started';
-              const guidedExercises = (program.sessions || []).reduce((count, session) => {
-                const sessionGuided = (session.exercises || []).filter((exercise) => {
-                  const hasStructured = !!exercise.prescription && exercise.instructionMode === 'structured';
-                  const hasFreeform = !!exercise.instructions && exercise.instructionMode === 'freeform';
-                  return hasStructured || hasFreeform;
-                }).length;
-                return count + sessionGuided;
-              }, 0);
-              
-              return (
-                <div
-                  key={sharedProgram.id}
-                  className="overflow-hidden rounded-2xl border border-border bg-bg-secondary transition-colors hover:border-accent-primary"
-                >
-                  {/* Coach Message (if exists) */}
-                  {sharedProgram.coachMessage && (
-                    <div className="bg-info-bg border-b border-info-border p-4">
-                      <div className="flex items-start gap-3">
-                        <ChatAltIcon className="h-5 w-5 text-info-text mt-0.5 flex-shrink-0" />
-                        <div className="flex-1">
-                          <p className="text-sm font-semibold text-info-text mb-1">
-                            Message from your coach:
-                          </p>
-                          <p className="text-text-secondary whitespace-pre-wrap">
-                            {sharedProgram.coachMessage}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="p-5 sm:p-6">
-                    {/* Program Header */}
-                    <div className="flex justify-between items-start mb-4">
-                      <div className="flex-1">
-                        <h2 className="text-2xl font-bold mb-2">{program.name}</h2>
-                        {program.description && (
-                          <p className="text-text-tertiary mb-3">{program.description}</p>
-                        )}
-                        
-                        {/* Meta Info */}
-                        <div className="flex flex-wrap gap-2 text-sm text-text-muted">
-                          <div className="flex items-center gap-2">
-                            <div className="w-6 h-6 bg-primary-900/30 rounded-full flex items-center justify-center">
-                              <span className="text-primary-400 text-xs font-semibold">
-                                {getCoachDisplayName(sharedProgram)[0] || 'C'}
-                              </span>
-                            </div>
-                            <span>
-                              Coach: {getCoachDisplayName(sharedProgram)}
-                            </span>
-                          </div>
-                          <div className="flex items-center">
-                            <CalendarIcon className="h-4 w-4 mr-1" />
-                            Assigned {viewMode === 'detailed'
-                              ? formatRelativeWithAbsolute(sharedProgram.assignedAt)
-                              : formatRelativeDate(sharedProgram.assignedAt)}
-                          </div>
-                          <MetricChip label="Sessions" value={program.sessions?.length || 0} />
-                          {viewMode === 'detailed' && (
-                            <MetricChip
-                              label="Coach"
-                              value={getCoachDisplayName(sharedProgram)}
-                            />
-                          )}
-                          {guidedExercises > 0 && (
-                            <MetricChip label="Guided" value={guidedExercises} tone="accent" />
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Status Badge */}
-                      <div className="ml-4">
-                        <StatusBadge status={sharedProgram.assignmentStatus} />
-                      </div>
-                    </div>
-
-                    {/* Sessions Preview */}
-                    {program.sessions && program.sessions.length > 0 && (
-                      <div className="mb-4">
-                        <h3 className="text-sm font-semibold text-text-tertiary mb-2">Sessions:</h3>
-                        <div className="space-y-1">
-                          {program.sessions.slice(0, 3).map((session, index) => (
-                            <div key={session.id} className="rounded-xl border border-border bg-bg-tertiary/60 px-3 py-2 text-sm text-text-secondary">
-                              {index + 1}. {session.name} ({session.exercises?.length || 0} exercises)
-                            </div>
-                          ))}
-                          {program.sessions.length > 3 && (
-                            <div className="text-sm text-text-muted">
-                              +{program.sessions.length - 3} more session{program.sessions.length - 3 !== 1 ? 's' : ''}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Actions */}
-                    <div className="flex flex-wrap gap-3">
-                      {/* Copy Button */}
-                      <button
-                        onClick={() => handleCopyProgram(sharedProgram.id, program.name)}
-                        disabled={copyingProgramId === sharedProgram.id}
-                        className={`flex min-h-[44px] items-center rounded-xl px-4 py-2 font-semibold transition-all ${
-                          isCopied
-                            ? 'bg-bg-tertiary text-text-muted cursor-not-allowed'
-                            : 'bg-accent-primary text-text-on-accent hover:bg-accent-hover'
-                        }`}
-                      >
-                        {copyingProgramId === sharedProgram.id ? (
-                          <>
-                            <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-text-on-accent mr-2"></div>
-                            Copying...
-                          </>
-                        ) : (
-                          <>
-                            <DocumentDuplicateIcon className="h-5 w-5 mr-2" />
-                            {isCopied ? 'Already Copied' : 'Copy to My Programs'}
-                          </>
-                        )}
-                      </button>
-
-                      {/* Mark as Started Button */}
-                      {isNotStarted && (
-                        <button
-                          onClick={() => handleUpdateStatus(sharedProgram.assignmentId, 'in-progress', program.name)}
-                          disabled={updatingStatusId === sharedProgram.assignmentId}
-                          className="flex min-h-[44px] items-center rounded-xl border border-warning-border bg-warning-bg px-4 py-2 font-semibold text-warning-text transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          {updatingStatusId === sharedProgram.assignmentId ? (
-                            <>
-                              <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-warning-text mr-2"></div>
-                              Updating...
-                            </>
-                          ) : (
-                            <>
-                              <PlayIcon className="h-5 w-5 mr-2" />
-                              Mark as Started
-                            </>
-                          )}
-                        </button>
-                      )}
-
-                      {/* Mark as Completed Button */}
-                      {isInProgress && (
-                        <button
-                          onClick={() => handleUpdateStatus(sharedProgram.assignmentId, 'completed', program.name)}
-                          disabled={updatingStatusId === sharedProgram.assignmentId}
-                          className="flex min-h-[44px] items-center rounded-xl border border-success-border bg-success-bg px-4 py-2 font-semibold text-success-text transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                          {updatingStatusId === sharedProgram.assignmentId ? (
-                            <>
-                              <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-success-text mr-2"></div>
-                              Updating...
-                            </>
-                          ) : (
-                            <>
-                              <CheckCircleIcon className="h-5 w-5 mr-2" />
-                              Mark as Completed
-                            </>
-                          )}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              );
-              })}
+            {activePrograms.length === 0 ? (
+              <div className="rounded-2xl border border-border bg-bg-secondary">
+                <EmptyState
+                  icon={<CalendarIcon className="h-8 w-8" />}
+                  title="You're caught up"
+                />
               </div>
-            ))}
+            ) : (
+              activePrograms.map((program) => renderProgramCard(program))
+            )}
+
+            {donePrograms.length > 0 && (
+              <div className="space-y-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setDoneExpanded((prev) => !prev)}
+                  className="w-full text-left"
+                >
+                  <SectionDivider
+                    label={doneExpanded ? 'Done' : 'Done (tap to show)'}
+                    count={donePrograms.length}
+                  />
+                </button>
+                {doneExpanded &&
+                  donePrograms.map((program) => renderProgramCard(program, { isDone: true }))}
+              </div>
+            )}
           </div>
         )}
       </div>

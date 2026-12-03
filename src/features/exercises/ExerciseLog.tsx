@@ -34,6 +34,7 @@ import {
   declinePlannedSession,
   getSharedSessionAssignment,
   getSharedSessionsForAthlete,
+  markSharedSessionLogged,
   updateSharedSessionStatus,
 } from '@/services/sessionService';
 import { createNewSessionForDate, getSessionsForDate, SessionInfo, deleteSession, renameSession } from '@/services/firebase/sessionTrackingService';
@@ -84,7 +85,7 @@ const ExerciseLogContent: React.FC<ExerciseLogProps> = () => {
   const { user } = useSelector((state: RootState) => state.auth);
   const [showGettingStarted, setShowGettingStarted] = useState(() => isAthleteOnboardingPending());
   const { state, removeExerciseFromSuperset, loadSupersetsForDate, saveSupersetsForDate, updateExerciseOrder } = useSupersets();
-  const { selectedDate, normalizeDate } = useDate();
+  const { selectedDate, setSelectedDate, normalizeDate } = useDate();
   const { setIsExerciseLogMainView, refreshExerciseLogCalendar } = useExerciseLogCalendar();
   
   // Date utility functions
@@ -938,18 +939,25 @@ const ExerciseLogContent: React.FC<ExerciseLogProps> = () => {
     };
   }, [user?.id, selectedDate]);
 
-  const runAssignedSessionImport = useCallback(async (assignment: SharedSessionAssignment) => {
+  const runAssignedSessionImport = useCallback(async (
+    assignment: SharedSessionAssignment,
+    options?: { date?: Date }
+  ) => {
     if (!user?.id) return;
-    const dateKey = getDateKey(selectedDate);
+    const targetDate = options?.date ? normalizeDate(options.date) : selectedDate;
+    const dateKey = getDateKey(targetDate);
     const result = await startAssignedSession({
       assignment,
       userId: user.id,
-      date: selectedDate,
+      date: targetDate,
       dateKey,
     });
     if (result.alreadyStarted) {
       toast.success('This session is already in your log');
-      await loadExercises(selectedDate);
+      await markSharedSessionLogged(assignment.id).catch((error) => {
+        console.warn('Could not mark shared session as logged:', error);
+      });
+      await loadExercises(targetDate);
       return;
     }
     if (result.imported.length > 0) {
@@ -970,8 +978,9 @@ const ExerciseLogContent: React.FC<ExerciseLogProps> = () => {
         updateExerciseOrder(ui.exerciseOrder);
       }
     }
+    await markSharedSessionLogged(assignment.id);
     await syncSharedAssignmentCompletion(assignment, user.id, dateKey);
-    await loadExercises(selectedDate);
+    await loadExercises(targetDate);
     refreshExerciseLogCalendar();
     toast.success('Assigned session added to your log');
   }, [
@@ -980,6 +989,7 @@ const ExerciseLogContent: React.FC<ExerciseLogProps> = () => {
     getPersistedSupersetStateForDate,
     loadExercises,
     loadSupersetsForDate,
+    normalizeDate,
     refreshExerciseLogCalendar,
     selectedDate,
     syncSharedAssignmentCompletion,
@@ -991,6 +1001,7 @@ const ExerciseLogContent: React.FC<ExerciseLogProps> = () => {
     const routeState = location.state as {
       sharedSessionAssignment?: SharedSessionAssignment;
       sharedSessionImportRequestId?: string;
+      logDateKey?: string;
     } | null;
     const sharedSessionAssignment = routeState?.sharedSessionAssignment;
 
@@ -1010,11 +1021,20 @@ const ExerciseLogContent: React.FC<ExerciseLogProps> = () => {
 
     processedSharedImportRequestsRef.current.add(importRequestId);
     sharedImportInFlightRef.current = importRequestId;
+
+    const logDateKey = routeState?.logDateKey;
+    let targetDate = selectedDate;
+    if (logDateKey && /^\d{4}-\d{2}-\d{2}$/.test(logDateKey)) {
+      const [year, month, day] = logDateKey.split('-').map(Number);
+      targetDate = normalizeDate(new Date(year, month - 1, day));
+      setSelectedDate(targetDate);
+    }
+
     navigate(location.pathname, { replace: true, state: null });
 
     const addAssignedSessionToLog = async () => {
       try {
-        await runAssignedSessionImport(sharedSessionAssignment);
+        await runAssignedSessionImport(sharedSessionAssignment, { date: targetDate });
       } catch (error) {
         console.error('Error adding assigned session to log:', error);
         const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -1025,7 +1045,17 @@ const ExerciseLogContent: React.FC<ExerciseLogProps> = () => {
     };
 
     addAssignedSessionToLog();
-  }, [location.state, location.pathname, location.key, navigate, user?.id, runAssignedSessionImport]);
+  }, [
+    location.state,
+    location.pathname,
+    location.key,
+    navigate,
+    normalizeDate,
+    runAssignedSessionImport,
+    selectedDate,
+    setSelectedDate,
+    user?.id,
+  ]);
 
   const rehabSessionNotice = (location.state as { rehabSessionNotice?: RehabSessionNotice } | null)?.rehabSessionNotice;
   const selectedDateKey = getDateKey(selectedDate);

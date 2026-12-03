@@ -46,4 +46,13 @@ describe('assigned session cards', () => {
     };
     expect(openAssignmentsForDate([declined], '2026-11-06', [])).toEqual([]);
   });
+
+  it('hides dismissed assignments from the daily open list', () => {
+    const dismissed = {
+      ...assignment('upper', '2026-11-06', 'Upper'),
+      dismissedAt: '2026-11-06T09:00:00.000Z',
+    };
+    expect(openAssignmentsForDate([dismissed], '2026-11-06', [])).toEqual([]);
+  });
 });
+

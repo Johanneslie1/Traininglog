@@ -68,6 +68,7 @@ jest.mock('@/services/sessionService', () => ({
   getSharedSessionAssignment: jest.fn(),
   getSharedSessionsForAthlete: jest.fn(async () => []),
   declinePlannedSession: jest.fn(async () => undefined),
+  markSharedSessionLogged: jest.fn(async () => undefined),
   updateSharedSessionStatus: jest.fn(),
 }));
 

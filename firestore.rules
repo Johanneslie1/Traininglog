@@ -31,6 +31,14 @@ service cloud.firestore {
         get(/databases/$(database)/documents/teams/$(get(/databases/$(database)/documents/coachAthleteAccess/$(request.auth.uid + '_' + athleteId)).data.teamId)/members/$(athleteId)).data.status == 'active';
     }
 
+    function isValidAthleteAssignmentUpdate(allowedKeys) {
+      return request.resource.data.userId == resource.data.userId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedKeys) &&
+        request.resource.data.status in ['not-started', 'in-progress', 'completed', 'copied', 'archived'] &&
+        (!('copiedProgramId' in request.resource.data) ||
+          (request.resource.data.copiedProgramId is string && request.resource.data.copiedProgramId.size() <= 128));
+    }
+
     function hasValidSrpeMetadata() {
       return (!('sportType' in request.resource.data) ||
           (request.resource.data.sportType is string && request.resource.data.sportType.size() <= 80)) &&
@@ -554,9 +562,10 @@ service cloud.firestore {
         isCoach() &&
         request.resource.data.sharedBy == request.auth.uid;
       
-      // Allow update by assigned user (to change status) or by coach
+      // Assigned athlete may only change progress fields; the coach may update anything.
       allow update: if isAuthenticated() && (
-        resource.data.userId == request.auth.uid ||
+        (resource.data.userId == request.auth.uid &&
+          isValidAthleteAssignmentUpdate(['status', 'lastViewedAt', 'completedAt', 'copiedAt', 'copiedProgramId', 'dismissedAt'])) ||
         (resource.data.sharedBy == request.auth.uid && isCoach())
       );
       
@@ -603,9 +612,10 @@ service cloud.firestore {
         isCoach() &&
         request.resource.data.sharedBy == request.auth.uid;
       
-      // Allow update by assigned user (to change status) or by coach
+      // Assigned athlete may only change progress fields; the coach may update anything.
       allow update: if isAuthenticated() && (
-        resource.data.userId == request.auth.uid ||
+        (resource.data.userId == request.auth.uid &&
+          isValidAthleteAssignmentUpdate(['status', 'lastViewedAt', 'completedAt', 'plannedDates', 'loggedAt', 'dismissedAt'])) ||
         (resource.data.sharedBy == request.auth.uid && isCoach())
       );
       
@@ -635,6 +645,33 @@ service cloud.firestore {
         resource.data.createdBy == request.auth.uid;
     }
 
+    // Invite code lookup: teamInvites/{inviteCode}. Readable one code at a time, never listable.
+    match /teamInvites/{inviteCode} {
+      allow get: if isAuthenticated();
+      allow list: if false;
+
+      allow create, update: if isAuthenticated() &&
+        isCoach() &&
+        (resource == null || resource.data.coachId == request.auth.uid) &&
+        request.resource.data.keys().hasOnly(['inviteCode', 'teamId', 'coachId', 'coachName', 'teamName', 'description', 'isActive']) &&
+        request.resource.data.inviteCode == inviteCode &&
+        request.resource.data.coachId == request.auth.uid &&
+        request.resource.data.isActive is bool &&
+        request.resource.data.teamName is string && request.resource.data.teamName.size() <= 200 &&
+        request.resource.data.coachName is string && request.resource.data.coachName.size() <= 200 &&
+        request.resource.data.description is string && request.resource.data.description.size() <= 2000 &&
+        exists(/databases/$(database)/documents/teams/$(request.resource.data.teamId)) &&
+        get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.coachId == request.auth.uid &&
+        get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.inviteCode == inviteCode;
+
+      allow delete: if isAuthenticated() && isCoach() && resource.data.coachId == request.auth.uid;
+    }
+
+    // Collection-group lookup of the signed-in athlete's own team memberships.
+    match /{path=**}/members/{memberId} {
+      allow read: if isAuthenticated() && resource.data.userId == request.auth.uid;
+    }
+
     // Teams collection
     match /teams/{teamId} {
       // Helper function to check if user is a team member
@@ -642,15 +679,12 @@ service cloud.firestore {
         return exists(/databases/$(database)/documents/teams/$(teamId)/members/$(request.auth.uid));
       }
 
-      // Allow querying/listing teams when authenticated (for invite code lookup)
-      // The invite code itself acts as an authentication token
-allow list: if isAuthenticated();
+      // Coaches list their own teams. Invite lookups go through teamInvites, never a team list.
+      allow list: if isAuthenticated() && resource.data.coachId == request.auth.uid;
       
-      // Allow reading specific team if user is coach, member, or team is active
       allow get: if isAuthenticated() && (
         resource.data.coachId == request.auth.uid ||
-        isTeamMember(teamId) ||
-        resource.data.isActive == true
+        isTeamMember(teamId)
       );
       
       // Allow create if authenticated and is setting self as coach
@@ -677,16 +711,31 @@ allow list: if isAuthenticated();
           exists(/databases/$(database)/documents/teams/$(teamId)/members/$(request.auth.uid))
         );
         
-        // Allow create by the coach or by the user themselves (when joining)
+        // Coach can add anyone. An athlete can only add themselves to an active team
+        // and must present the team's current invite code.
         allow create: if isAuthenticated() && (
           (get(/databases/$(database)/documents/teams/$(teamId)).data.coachId == request.auth.uid && isCoach()) ||
-          memberId == request.auth.uid
+          (memberId == request.auth.uid &&
+            request.resource.data.keys().hasOnly(['teamId', 'userId', 'inviteCode', 'email', 'firstName', 'lastName', 'joinedAt', 'status']) &&
+            request.resource.data.userId == request.auth.uid &&
+            request.resource.data.teamId == teamId &&
+            request.resource.data.status == 'active' &&
+            request.resource.data.email is string && request.resource.data.email.size() <= 254 &&
+            request.resource.data.firstName is string && request.resource.data.firstName.size() <= 100 &&
+            request.resource.data.lastName is string && request.resource.data.lastName.size() <= 100 &&
+            request.resource.data.joinedAt is string && request.resource.data.joinedAt.size() <= 40 &&
+            get(/databases/$(database)/documents/teams/$(teamId)).data.isActive == true &&
+            request.resource.data.inviteCode == get(/databases/$(database)/documents/teams/$(teamId)).data.inviteCode)
         );
         
-        // Allow update by the coach
-        allow update: if isAuthenticated() && 
-          isCoach() &&
-          get(/databases/$(database)/documents/teams/$(teamId)).data.coachId == request.auth.uid;
+        // Coach can update members. An athlete may only add their own userId to a legacy member doc.
+        allow update: if isAuthenticated() && (
+          (isCoach() &&
+            get(/databases/$(database)/documents/teams/$(teamId)).data.coachId == request.auth.uid) ||
+          (memberId == request.auth.uid &&
+            request.resource.data.userId == request.auth.uid &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['userId', 'updatedAt']))
+        );
         
         // Allow delete by the coach or by the member themselves (when leaving)
         allow delete: if isAuthenticated() && (

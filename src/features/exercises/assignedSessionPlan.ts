@@ -30,6 +30,7 @@ export function openAssignmentsForDate(
   logs: AssignedLogLink[]
 ): SharedSessionAssignment[] {
   return assignments
+    .filter((assignment) => !assignment.dismissedAt)
     .filter((assignment) => (assignment.plannedDates ?? []).includes(dateKey))
     .filter((assignment) => !assignmentStartedOnDate(assignment, dateKey, logs))
     .sort((a, b) => a.assignedAt.localeCompare(b.assignedAt) || a.sessionData.name.localeCompare(b.sessionData.name));

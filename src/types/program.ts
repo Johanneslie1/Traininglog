@@ -118,6 +118,9 @@ export interface SharedProgramAssignment {
   lastViewedAt?: string;
   completedAt?: string;
   coachMessage?: string; // Optional message/instructions from coach
+  copiedAt?: string;
+  copiedProgramId?: string;
+  dismissedAt?: string;
 }
 
 // Shared Session Types (for individual session sharing)
@@ -154,4 +157,7 @@ export interface SharedSessionAssignment {
   plannedDates?: string[];
   sourceProgramId?: string;
   sourceProgramName?: string;
+  /** Set when the athlete adds the session to their log from the team view. */
+  loggedAt?: string;
+  dismissedAt?: string;
 }

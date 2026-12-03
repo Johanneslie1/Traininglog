@@ -1358,7 +1358,10 @@ export const getSharedPrograms = async (): Promise<any[]> => {
           assignmentId: assignmentDoc.id,
           assignmentStatus: assignment.status,
           assignedAt: assignment.assignedAt,
-          coachMessage: assignment.coachMessage
+          coachMessage: assignment.coachMessage,
+          copiedAt: assignment.copiedAt,
+          copiedProgramId: assignment.copiedProgramId,
+          dismissedAt: assignment.dismissedAt
         };
       })
     );
@@ -1397,7 +1400,7 @@ export const copySharedProgram = async (sharedProgramId: string): Promise<string
       id: undefined, // Remove ID so a new one is created
       userId: user.uid,
       createdBy: user.uid,
-      name: `${originalProgram.name} (Copy)`,
+      name: originalProgram.name,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       sessions: originalProgram.sessions.map((session: any) => ({
@@ -1418,9 +1421,10 @@ export const copySharedProgram = async (sharedProgramId: string): Promise<string
     );
     const assignmentsSnap = await getDocs(q);
     
+    const copiedAt = new Date().toISOString();
     const batch = writeBatch(db);
     assignmentsSnap.docs.forEach(doc => {
-      batch.update(doc.ref, { status: 'copied' });
+      batch.update(doc.ref, { status: 'copied', copiedAt, copiedProgramId: newProgramId });
     });
     await batch.commit();
     
@@ -1577,5 +1581,24 @@ export const updateAssignmentStatus = async (
     console.error('[programService] Error updating assignment status:', error);
     throw error;
   }
+};
+
+/**
+ * Athlete hides an assigned program they will not use. The coach still sees the assignment.
+ */
+export const dismissSharedProgram = async (assignmentId: string): Promise<void> => {
+  const user = await ensureAuth();
+  const assignmentRef = doc(db, 'sharedProgramAssignments', assignmentId);
+  const assignmentSnap = await getDoc(assignmentRef);
+
+  if (!assignmentSnap.exists()) {
+    throw new Error('Assignment not found');
+  }
+  if (assignmentSnap.data().userId !== user.uid) {
+    throw new Error('You can only update your own assignments');
+  }
+
+  const now = new Date().toISOString();
+  await updateDoc(assignmentRef, { dismissedAt: now, lastViewedAt: now });
 };
 

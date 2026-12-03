@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getTeamByInviteCode, joinTeam, Team } from '@/services/teamService';
+import { getTeamByInviteCode, joinTeam, TeamInvite } from '@/services/teamService';
 import { UsersIcon, CheckCircleIcon } from '@heroicons/react/outline';
 import toast from 'react-hot-toast';
 import { useSafeBackNavigation } from '@/hooks/useSafeBackNavigation';
@@ -9,7 +9,7 @@ const JoinTeam: React.FC = () => {
   const { inviteCode } = useParams<{ inviteCode: string }>();
   const navigate = useNavigate();
   const handleBack = useSafeBackNavigation('/');
-  const [team, setTeam] = useState<Team | null>(null);
+  const [team, setTeam] = useState<TeamInvite | null>(null);
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
   const [manualCode, setManualCode] = useState('');
@@ -60,10 +60,12 @@ const JoinTeam: React.FC = () => {
 
     setJoining(true);
     try {
-      await joinTeam(team.inviteCode);
-      toast.success(`Successfully joined ${team.name}!`);
-      
-      // Navigate to home or teams page
+      const result = await joinTeam(team.inviteCode);
+      toast.success(
+        result.alreadyMember
+          ? `You're already on ${team.teamName}`
+          : `Successfully joined ${team.teamName}!`
+      );
       navigate('/teams?tab=teams');
     } catch (error) {
       console.error('Error joining team:', error);
@@ -133,7 +135,7 @@ const JoinTeam: React.FC = () => {
               <div className="inline-flex items-center justify-center w-16 h-16 bg-success-bg rounded-full mb-4">
                 <CheckCircleIcon className="h-10 w-10 text-success" />
               </div>
-              <h2 className="text-2xl font-bold mb-2">{team.name}</h2>
+              <h2 className="text-2xl font-bold mb-2">{team.teamName}</h2>
               {team.description && (
                 <p className="text-text-tertiary mb-4">{team.description}</p>
               )}

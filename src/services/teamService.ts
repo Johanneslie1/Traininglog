@@ -1,5 +1,6 @@
 import { 
   collection, 
+  collectionGroup,
   doc, 
   getDoc, 
   getDocs, 
@@ -27,12 +28,39 @@ export interface Team {
 export interface TeamMember {
   id: string; // userId
   teamId: string;
+  userId?: string;
+  inviteCode?: string;
   email: string;
   firstName: string;
   lastName: string;
   joinedAt: string;
   status: 'active' | 'inactive';
 }
+
+/** Public lookup doc at teamInvites/{inviteCode}. Lets athletes preview a team before joining. */
+export interface TeamInvite {
+  inviteCode: string;
+  teamId: string;
+  coachId: string;
+  coachName: string;
+  teamName: string;
+  description: string;
+  isActive: boolean;
+}
+
+const TEAM_INVITES_COLLECTION = 'teamInvites';
+
+const buildTeamInvite = (team: Team): TeamInvite => ({
+  inviteCode: team.inviteCode.toUpperCase(),
+  teamId: team.id,
+  coachId: team.coachId,
+  coachName: team.coachName || '',
+  teamName: team.name,
+  description: team.description || '',
+  isActive: team.isActive !== false,
+});
+
+const getCurrentUid = (): string | null => getAuth().currentUser?.uid ?? null;
 
 const resolveTeamMemberUserId = (
   memberDocId: string,
@@ -52,10 +80,98 @@ const resolveTeamMemberUserId = (
 
 const buildCoachAthleteAccessId = (coachId: string, athleteId: string): string => `${coachId}_${athleteId}`;
 
+/**
+ * Team ids the athlete belongs to. Uses the members collection group (userId field) and
+ * falls back to coachAthleteAccess for legacy member docs that were written without userId.
+ */
+const getAthleteMembershipTeamIds = async (athleteId: string): Promise<string[]> => {
+  const teamIds = new Set<string>();
+
+  try {
+    const membershipsSnapshot = await getDocs(
+      query(collectionGroup(db, 'members'), where('userId', '==', athleteId))
+    );
+    membershipsSnapshot.docs.forEach((memberDoc) => {
+      const teamId = memberDoc.ref.parent.parent?.id;
+      if (teamId && memberDoc.data().status !== 'inactive') {
+        teamIds.add(teamId);
+      }
+    });
+  } catch (error) {
+    console.warn('[teamService] Team membership lookup failed, using access fallback', error);
+  }
+
+  try {
+    const accessSnapshot = await getDocs(
+      query(collection(db, 'coachAthleteAccess'), where('athleteId', '==', athleteId))
+    );
+    accessSnapshot.docs.forEach((accessDoc) => {
+      const data = accessDoc.data() as Record<string, unknown>;
+      const ids = Array.isArray(data.sharedTeamIds) ? data.sharedTeamIds : [data.teamId];
+      ids.forEach((id) => {
+        if (typeof id === 'string' && id.length > 0) {
+          teamIds.add(id);
+        }
+      });
+    });
+  } catch (error) {
+    console.warn('[teamService] Could not read coach access fallback for teams', error);
+  }
+
+  return Array.from(teamIds);
+};
+
+/** Reads the athlete's own member doc and active team. Returns null when the athlete is not an active member. */
+const getActiveTeamForAthlete = async (teamId: string, athleteId: string): Promise<Team | null> => {
+  const memberRef = doc(db, 'teams', teamId, 'members', athleteId);
+  const memberSnap = await getDoc(memberRef);
+  if (!memberSnap.exists()) {
+    return null;
+  }
+
+  const memberData = memberSnap.data() as Record<string, unknown>;
+  if (memberData.status === 'inactive') {
+    return null;
+  }
+
+  if (memberData.userId !== athleteId && getCurrentUid() === athleteId) {
+    try {
+      await updateDoc(memberRef, { userId: athleteId, updatedAt: new Date().toISOString() });
+    } catch (error) {
+      console.warn('[teamService] Could not add userId to legacy member doc', { teamId, error });
+    }
+  }
+
+  const teamSnap = await getDoc(doc(db, 'teams', teamId));
+  if (!teamSnap.exists()) {
+    return null;
+  }
+
+  const team = { id: teamSnap.id, ...teamSnap.data() } as Team;
+  return team.isActive ? team : null;
+};
+
+const getSharedTeamIdsForAthleteSide = async (
+  coachId: string,
+  athleteId: string
+): Promise<string[]> => {
+  const teamIds = await getAthleteMembershipTeamIds(athleteId);
+  const teams = await Promise.all(
+    teamIds.map((teamId) => getActiveTeamForAthlete(teamId, athleteId).catch(() => null))
+  );
+  return teams
+    .filter((team): team is Team => !!team && team.coachId === coachId)
+    .map((team) => team.id);
+};
+
 const getSharedTeamIdsForCoachAthlete = async (
   coachId: string,
   athleteId: string
 ): Promise<string[]> => {
+  if (getCurrentUid() !== coachId) {
+    return getSharedTeamIdsForAthleteSide(coachId, athleteId);
+  }
+
   const teamsRef = collection(db, 'teams');
   const teamsQuery = query(
     teamsRef,
@@ -89,6 +205,7 @@ const getSharedTeamIdsForCoachAthlete = async (
           doc(db, 'teams', teamDoc.id, 'members', athleteId),
           removeUndefinedFields({
             ...legacyData,
+            userId: athleteId,
             teamId: typeof legacyData.teamId === 'string' ? legacyData.teamId : teamDoc.id,
             status: typeof legacyData.status === 'string' ? legacyData.status : 'active',
             updatedAt: new Date().toISOString(),
@@ -133,8 +250,9 @@ export const syncCoachAthleteAccess = async (
     const accessRef = doc(db, 'coachAthleteAccess', buildCoachAthleteAccessId(coachId, athleteId));
 
     if (sharedTeamIds.length === 0) {
-      const existingAccess = await getDoc(accessRef);
-      if (existingAccess.exists()) {
+      // Reading a missing access doc is denied by the rules, so treat a failed read as "nothing to delete".
+      const existingAccess = await getDoc(accessRef).catch(() => null);
+      if (existingAccess?.exists()) {
         await deleteDoc(accessRef);
       }
 
@@ -179,6 +297,12 @@ export const getTeamMember = async (teamId: string, userId: string): Promise<Tea
         ...(memberData as Omit<TeamMember, 'id'>),
         id: resolvedUserId,
       } as TeamMember;
+    }
+
+    // Only the coach may list all members; athletes can only read their own member doc.
+    const teamSnap = await getDoc(doc(db, 'teams', teamId)).catch(() => null);
+    if (!teamSnap?.exists() || teamSnap.data().coachId !== getCurrentUid()) {
+      return null;
     }
 
     const membersSnapshot = await getDocs(collection(db, 'teams', teamId, 'members'));
@@ -310,13 +434,13 @@ export const createTeam = async (name: string, description: string): Promise<Tea
     
     console.log('[teamService] Attempting to write team document...');
     await setDoc(teamRef, teamData);
+
+    const createdTeam: Team = { id: teamRef.id, ...teamData };
+    await setDoc(doc(db, TEAM_INVITES_COLLECTION, inviteCode), buildTeamInvite(createdTeam));
     
     console.log('[teamService] Team created successfully:', teamRef.id);
     
-    return {
-     id: teamRef.id,
-      ...teamData
-    };
+    return createdTeam;
   } catch (error) {
     console.error('[teamService] Error creating team:', error);
     if (error instanceof Error) {
@@ -345,13 +469,81 @@ export const getCoachTeams = async (): Promise<Team[]> => {
     );
     const snapshot = await getDocs(q);
     
-    return snapshot.docs.map(doc => ({
+    const teams = snapshot.docs.map(doc => ({
       id: doc.id,
       ...doc.data()
     })) as Team[];
+
+    if (!backfilledCoachIds.has(user.uid)) {
+      backfilledCoachIds.add(user.uid);
+      void ensureTeamInvitesAndMemberIds(teams);
+    }
+
+    return teams;
   } catch (error) {
     console.error('[teamService] Error fetching coach teams:', error);
     throw error;
+  }
+};
+
+const backfilledCoachIds = new Set<string>();
+
+/**
+ * One-time coach-side migration: creates missing teamInvites docs and adds userId to
+ * member docs written before membership lookups used the members collection group.
+ */
+export const ensureTeamInvitesAndMemberIds = async (teams: Team[]): Promise<void> => {
+  for (const team of teams) {
+    try {
+      if (team.inviteCode) {
+        const inviteRef = doc(db, TEAM_INVITES_COLLECTION, team.inviteCode.toUpperCase());
+        const inviteSnap = await getDoc(inviteRef);
+        if (!inviteSnap.exists()) {
+          await setDoc(inviteRef, buildTeamInvite(team));
+        }
+      }
+
+      const membersSnapshot = await getDocs(collection(db, 'teams', team.id, 'members'));
+      await Promise.all(
+        membersSnapshot.docs.map(async (memberDoc) => {
+          const data = memberDoc.data() as Record<string, unknown>;
+          const resolvedUserId = resolveTeamMemberUserId(memberDoc.id, data);
+          const now = new Date().toISOString();
+
+          if (memberDoc.id !== resolvedUserId) {
+            const canonicalRef = doc(db, 'teams', team.id, 'members', resolvedUserId);
+            const canonicalSnap = await getDoc(canonicalRef);
+            if (!canonicalSnap.exists()) {
+              await setDoc(
+                canonicalRef,
+                removeUndefinedFields({
+                  ...data,
+                  userId: resolvedUserId,
+                  teamId: typeof data.teamId === 'string' ? data.teamId : team.id,
+                  status: typeof data.status === 'string' ? data.status : 'active',
+                  updatedAt: now,
+                }),
+                { merge: true }
+              );
+            } else if (canonicalSnap.data()?.userId !== resolvedUserId) {
+              await updateDoc(canonicalRef, { userId: resolvedUserId, updatedAt: now });
+            }
+            return;
+          }
+
+          if (data.userId === resolvedUserId) {
+            return;
+          }
+
+          await updateDoc(memberDoc.ref, {
+            userId: resolvedUserId,
+            updatedAt: now,
+          });
+        })
+      );
+    } catch (error) {
+      console.warn('[teamService] Team backfill failed', { teamId: team.id, error });
+    }
   }
 };
 
@@ -380,25 +572,20 @@ export const getTeam = async (teamId: string): Promise<Team | null> => {
 /**
  * Get a team by invite code
  */
-export const getTeamByInviteCode = async (inviteCode: string): Promise<Team | null> => {
+export const getTeamByInviteCode = async (inviteCode: string): Promise<TeamInvite | null> => {
   try {
-    const teamsRef = collection(db, 'teams');
-    const q = query(
-      teamsRef, 
-      where('inviteCode', '==', inviteCode.toUpperCase()),
-      where('isActive', '==', true)
-    );
-    const snapshot = await getDocs(q);
-    
-    if (snapshot.empty) {
+    const code = inviteCode.trim().toUpperCase();
+    if (!code) {
       return null;
     }
-    
-    const teamDoc = snapshot.docs[0];
-    return {
-      id: teamDoc.id,
-      ...teamDoc.data()
-    } as Team;
+
+    const inviteSnap = await getDoc(doc(db, TEAM_INVITES_COLLECTION, code));
+    if (!inviteSnap.exists()) {
+      return null;
+    }
+
+    const invite = { ...(inviteSnap.data() as Omit<TeamInvite, 'inviteCode'>), inviteCode: code };
+    return invite.isActive ? invite : null;
   } catch (error) {
     console.error('[teamService] Error fetching team by invite code:', error);
     throw error;
@@ -428,6 +615,14 @@ export const updateTeam = async (
     });
     
     await updateDoc(teamRef, updateData);
+
+    if (team.inviteCode) {
+      await setDoc(
+        doc(db, TEAM_INVITES_COLLECTION, team.inviteCode.toUpperCase()),
+        buildTeamInvite({ ...team, ...updates }),
+        { merge: true }
+      );
+    }
     
     console.log('[teamService] Team updated successfully');
   } catch (error) {
@@ -456,6 +651,14 @@ export const deleteTeam = async (teamId: string): Promise<void> => {
       isActive: false,
       updatedAt: new Date().toISOString()
     });
+
+    if (team.inviteCode) {
+      await setDoc(
+        doc(db, TEAM_INVITES_COLLECTION, team.inviteCode.toUpperCase()),
+        { ...buildTeamInvite(team), isActive: false },
+        { merge: true }
+      );
+    }
 
     await Promise.all(
       existingMembers.map((member) => syncCoachAthleteAccess(team.coachId, member.id))
@@ -494,6 +697,35 @@ export const getTeamMembers = async (teamId: string): Promise<TeamMember[]> => {
 /**
  * Add a member to a team
  */
+const writeTeamMember = async (
+  teamId: string,
+  userId: string,
+  inviteCode?: string
+): Promise<void> => {
+  const userDoc = await getDoc(doc(db, 'users', userId));
+  if (!userDoc.exists()) {
+    throw new Error('User not found');
+  }
+
+  const userData = userDoc.data();
+  const memberRef = doc(db, 'teams', teamId, 'members', userId);
+  const memberData = removeUndefinedFields({
+    teamId,
+    userId,
+    inviteCode,
+    email: userData.email || '',
+    firstName: userData.firstName || '',
+    lastName: userData.lastName || '',
+    joinedAt: new Date().toISOString(),
+    status: 'active' as const
+  });
+
+  await setDoc(memberRef, memberData);
+};
+
+/**
+ * Add a member to a team (coach only)
+ */
 export const addTeamMember = async (teamId: string, userId: string): Promise<void> => {
   try {
     const team = await getTeam(teamId);
@@ -501,25 +733,7 @@ export const addTeamMember = async (teamId: string, userId: string): Promise<voi
       throw new Error('Team not found or inactive');
     }
 
-    // Get user data
-    const userDoc = await getDoc(doc(db, 'users', userId));
-    if (!userDoc.exists()) {
-      throw new Error('User not found');
-    }
-    
-    const userData = userDoc.data();
-    
-    const memberRef = doc(db, 'teams', teamId, 'members', userId);
-    const memberData = removeUndefinedFields({
-      teamId,
-      email: userData.email || '',
-      firstName: userData.firstName || '',
-      lastName: userData.lastName || '',
-      joinedAt: new Date().toISOString(),
-      status: 'active' as const
-    });
-    
-    await setDoc(memberRef, memberData);
+    await writeTeamMember(teamId, userId);
     await syncCoachAthleteAccess(team.coachId, userId);
     
     console.log('[teamService] Team member added successfully');
@@ -556,29 +770,35 @@ export const removeTeamMember = async (teamId: string, userId: string): Promise<
 /**
  * Join a team using an invite code
  */
-export const joinTeam = async (inviteCode: string): Promise<string> => {
+export interface JoinTeamResult {
+  teamId: string;
+  alreadyMember: boolean;
+}
+
+export const joinTeam = async (inviteCode: string): Promise<JoinTeamResult> => {
   try {
     const user = await ensureAuth();
     
-    // Find team by invite code
-    const team = await getTeamByInviteCode(inviteCode);
-    if (!team) {
+    const invite = await getTeamByInviteCode(inviteCode);
+    if (!invite) {
       throw new Error('Invalid invite code');
     }
     
-    // Check if user is already a member
-    const memberRef = doc(db, 'teams', team.id, 'members', user.uid);
+    const memberRef = doc(db, 'teams', invite.teamId, 'members', user.uid);
     const memberSnap = await getDoc(memberRef);
     
-    if (memberSnap.exists()) {
-      throw new Error('You are already a member of this team');
+    if (memberSnap.exists() && memberSnap.data().status !== 'inactive') {
+      await syncCoachAthleteAccess(invite.coachId, user.uid).catch((error) => {
+        console.warn('[teamService] Could not refresh coach access for existing member', error);
+      });
+      return { teamId: invite.teamId, alreadyMember: true };
     }
     
-    // Add user as member
-    await addTeamMember(team.id, user.uid);
+    await writeTeamMember(invite.teamId, user.uid, invite.inviteCode);
+    await syncCoachAthleteAccess(invite.coachId, user.uid);
     
     console.log('[teamService] Successfully joined team');
-    return team.id;
+    return { teamId: invite.teamId, alreadyMember: false };
   } catch (error) {
     console.error('[teamService] Error joining team:', error);
     throw error;
@@ -591,26 +811,18 @@ export const joinTeam = async (inviteCode: string): Promise<string> => {
 export const getAthleteTeams = async (): Promise<Team[]> => {
   try {
     const user = await ensureAuth();
-    
-    // Query all teams
-    const teamsRef = collection(db, 'teams');
-    const teamsSnapshot = await getDocs(query(teamsRef, where('isActive', '==', true)));
-    
-    // Filter teams where user is a member
-    const userTeams: Team[] = [];
-    
-    for (const teamDoc of teamsSnapshot.docs) {
-      const memberSnap = await getTeamMember(teamDoc.id, user.uid);
-      
-      if (memberSnap) {
-        userTeams.push({
-          id: teamDoc.id,
-          ...teamDoc.data()
-        } as Team);
-      }
-    }
-    
-    return userTeams;
+    const teamIds = await getAthleteMembershipTeamIds(user.uid);
+
+    const teams = await Promise.all(
+      teamIds.map((teamId) =>
+        getActiveTeamForAthlete(teamId, user.uid).catch((error) => {
+          console.warn('[teamService] Skipping team the athlete cannot read', { teamId, error });
+          return null;
+        })
+      )
+    );
+
+    return teams.filter((team): team is Team => team !== null);
   } catch (error) {
     console.error('[teamService] Error fetching athlete teams:', error);
     throw error;
