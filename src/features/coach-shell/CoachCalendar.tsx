@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import Button from '@/components/ui/Button';
-import { InfoTip } from '@/components/ui';
 import type { Program } from '@/types/program';
 import type { TeamMember } from '@/services/teamService';
 import {
@@ -43,6 +42,7 @@ interface CoachCalendarProps {
   today: string;
   loading: boolean;
   loadError: string | null;
+  readOnly?: boolean;
   onChanged: () => Promise<void>;
   onOpenOverview: (date: string) => void;
 }
@@ -119,6 +119,7 @@ const CoachCalendar: React.FC<CoachCalendarProps> = ({
   today,
   loading,
   loadError,
+  readOnly = false,
   onChanged,
   onOpenOverview,
 }) => {
@@ -268,12 +269,7 @@ const CoachCalendar: React.FC<CoachCalendarProps> = ({
       <header className="border-b border-border px-4 py-4 md:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-1.5">
-              <h2 className="text-xl font-bold">Calendar</h2>
-              <InfoTip label="How calendar selection works">
-                Click cells to toggle. Athlete names select that row; day headers select that column. Place program needs one start day.
-              </InfoTip>
-            </div>
+            <h2 className="text-xl font-bold">Calendar</h2>
             <p className="mt-1 text-sm text-text-secondary">{title}</p>
             {teamName && (
               <p className="mt-1 text-sm font-medium text-text-secondary">{teamName}</p>
@@ -339,7 +335,7 @@ const CoachCalendar: React.FC<CoachCalendarProps> = ({
         {loadError && (
           <p className="mt-3 text-sm text-text-primary" role="alert">{loadError}</p>
         )}
-        {programs.length > 0 && (
+        {!readOnly && programs.length > 0 && (
           <div className="mt-3 space-y-3">
             <div className="flex flex-wrap items-end gap-3">
               <label className="text-sm text-text-secondary">
@@ -383,25 +379,23 @@ const CoachCalendar: React.FC<CoachCalendarProps> = ({
               </Button>
             </div>
             <label className="block max-w-xl text-sm text-text-secondary" htmlFor="coach-desk-note">
-              Note for athletes (optional)
+              Note
               <textarea
                 id="coach-desk-note"
                 className="mt-1 block w-full rounded-xl border border-border bg-bg-primary px-3 py-2 text-sm text-text-primary"
                 rows={2}
                 value={coachNote}
                 onChange={(event) => setCoachNote(event.target.value.slice(0, COACH_NOTE_MAX))}
-                placeholder="Optional message shown with the assigned session"
               />
-              <span className="mt-1 block text-xs text-text-tertiary">{coachNote.length}/{COACH_NOTE_MAX}</span>
             </label>
           </div>
         )}
         <div className="mt-3">
           <Button type="button" variant="ghost" size="sm" onClick={() => onOpenOverview(overviewDate)}>
-            Open session overview
+            Overview
           </Button>
         </div>
-        {cellPlacements.length > 0 && (
+        {!readOnly && cellPlacements.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2">
             {cellPlacements.map((placement) => (
               <Button
@@ -423,11 +417,9 @@ const CoachCalendar: React.FC<CoachCalendarProps> = ({
         {loading ? (
           <p className="text-sm text-text-secondary">Loading your team…</p>
         ) : !teamName ? (
-          <p className="max-w-xl text-sm text-text-secondary">No team yet. Create one in the phone app, then assign work here.</p>
+          <p className="text-sm text-text-secondary">No team — create one in Admin.</p>
         ) : members.length === 0 ? (
-          <p className="text-sm text-text-secondary">
-            {teamName} has no athletes yet. Choose another team in the left menu, or add athletes in the phone app.
-          </p>
+          <p className="text-sm text-text-secondary">No athletes on this team.</p>
         ) : (
           <div className="space-y-6">
             {weeks.map((week) => (

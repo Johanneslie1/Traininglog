@@ -7,11 +7,15 @@ jest.mock('@/context/ProgramsContext', () => ({
 
 jest.mock('@/services/teamService', () => ({
   getCoachTeams: jest.fn(async () => []),
+  getSpectatorTeams: jest.fn(async () => []),
   getTeamMembers: jest.fn(async () => []),
+  isAthleteMember: (member: { role?: string; status?: string }) =>
+    member.status !== 'inactive' && (member.role ?? 'athlete') !== 'spectator',
 }));
 
 jest.mock('@/services/coachPlacementService', () => ({
   listCoachPlacements: jest.fn(async () => []),
+  listPlacementsForAthletes: jest.fn(async () => []),
   placeSessionOnDate: jest.fn(async () => undefined),
   placeSessionOnDates: jest.fn(async () => 0),
   clearPlannedDate: jest.fn(async () => undefined),
@@ -147,14 +151,12 @@ describe('coach shell gate', () => {
     expect(screen.queryByText('Phone shell')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Calendar' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Programs' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Admin' })).toBeInTheDocument();
     expect(screen.getByText('Team')).toBeInTheDocument();
     expect(await screen.findByText(/no team yet/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Session overview' }));
     expect(screen.getByRole('heading', { name: 'Session overview' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'How session overview works' }));
-    expect(screen.getByText(/today only/i)).toBeInTheDocument();
-    expect(screen.getByText(/choose the team in the left menu/i)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Programs' }));
     expect(screen.getByRole('button', { name: 'New session' })).toBeInTheDocument();

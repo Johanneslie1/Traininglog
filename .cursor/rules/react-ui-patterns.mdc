@@ -14,5 +14,6 @@ alwaysApply: false
 - Prefer responsive, mobile-friendly layouts and safe viewport units already used in the app, such as `min-h-[100dvh]`.
 - Include accessible affordances for interactive non-button elements: `role`, `tabIndex`, keyboard handlers, `aria-label`, and visible focus rings.
 - Keep loading, empty, and error states explicit. Reuse shared patterns like `EmptyState`, skeletons, toast notifications, and route suspense fallbacks.
+- Keep on-screen helper text minimal (see always-on `ui-copy-human` rule): no subtitles that restate the title, no "How X works" tips for standard controls, short empty states only.
 - Avoid verbose render logging in components. Log only actionable diagnostics, preferably at service boundaries or exceptional paths.
 - Keep comments rare and useful. Explain non-obvious domain behavior, compatibility needs, or browser/mobile workarounds.

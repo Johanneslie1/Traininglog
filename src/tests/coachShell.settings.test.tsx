@@ -43,6 +43,7 @@ jest.mock('@/services/onedriveService', () => ({
 
 jest.mock('@/services/teamService', () => ({
   getCoachTeams: jest.fn(async () => []),
+  getSpectatorTeams: jest.fn(async () => []),
 }));
 
 jest.mock('@/services/coachService', () => ({

@@ -1,20 +1,17 @@
 import React from 'react';
 import { setCoachShellEnabled } from '@/features/coach-shell/coachShellPreference';
 import { useCoachShellEnabled } from '@/features/coach-shell/useCoachShellEnabled';
-import { InfoTip } from '@/components/ui';
 
 const CoachWorkspaceSetting: React.FC = () => {
   const enabled = useCoachShellEnabled();
 
   return (
     <div className="flex items-center justify-between py-2">
-      <div className="flex flex-1 items-center gap-1.5 pr-4">
+      <div className="flex-1 pr-4">
         <div id="coach-workspace-label" className="font-medium text-text-primary">
           Coach workspace
         </div>
-        <InfoTip label="About coach workspace">
-          Saved on this device. Opens a separate workspace for programs, sessions, assignment, and athlete review.
-        </InfoTip>
+        <p className="text-xs text-text-tertiary">This device only</p>
       </div>
       <button
         type="button"

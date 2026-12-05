@@ -37,6 +37,32 @@ export async function listCoachPlacements(coachId = requireCoachUid()): Promise<
     .filter((item): item is CoachPlacement => item !== null);
 }
 
+/** Spectator-safe placement load: query by athlete ids (rules: canViewAthlete). */
+export async function listPlacementsForAthletes(athleteIds: string[]): Promise<CoachPlacement[]> {
+  const unique = [...new Set(athleteIds.filter(Boolean))];
+  if (unique.length === 0) return [];
+
+  const chunks: string[][] = [];
+  for (let i = 0; i < unique.length; i += 10) {
+    chunks.push(unique.slice(i, i + 10));
+  }
+
+  const snaps = await Promise.all(
+    chunks.map((ids) =>
+      getDocs(query(collection(db, 'sharedSessionAssignments'), where('userId', 'in', ids)))
+    )
+  );
+
+  const byId = new Map<string, CoachPlacement>();
+  snaps.forEach((snap) => {
+    snap.docs.forEach((item) => {
+      const placement = toCoachPlacement(item.id, item.data() as Record<string, unknown>);
+      if (placement) byId.set(placement.id, placement);
+    });
+  });
+  return [...byId.values()];
+}
+
 export async function placeSessionOnDate(input: {
   session: ProgramSession;
   athleteId: string;

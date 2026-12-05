@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import InfoTip from '@/components/ui/InfoTip';
 import { InlineErrorState, LoadingState } from '@/components/ui';
 import { memberLabel } from '@/features/coach-shell/deskPlan';
 import { loadGarminStats } from '@/services/firebase/garminStats';
@@ -99,12 +98,7 @@ const CoachSquadStrip: React.FC<CoachSquadStripProps> = ({ members, membersLoadi
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <h1 className="text-2xl font-semibold">Squad</h1>
-          <InfoTip label="How squad flags and wellness scores work">
-            The flag uses that athlete’s own HRV average for the window. Ease: sleep under 75, HRV 10 ms under the average, or wake recovery under 40. Clear: sleep 85 or higher, HRV within 2 ms, and wake recovery 60 or higher. Day is that 1–5 check-in. A longer window is the average. Sleep, mood, and readiness rise when they feel better. Fatigue, soreness, and stress rise when they feel worse. Wake is Body Battery at waking. Bed is the reading before sleep.
-          </InfoTip>
-        </div>
+        <h1 className="text-2xl font-semibold">Squad</h1>
         <div className="flex gap-1" role="group" aria-label="Time window">
           {MONITOR_SPANS.map((item) => (
             <button

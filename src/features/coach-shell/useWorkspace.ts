@@ -1,17 +1,19 @@
 import { useCoachShellEnabled } from '@/features/coach-shell/useCoachShellEnabled';
 import type { WorkspaceId } from '@/config/workspaces';
+import { useCanAccessCoachWorkspace } from '@/hooks/useSpectatorAccess';
 import { useUserRole } from '@/hooks/useUserRole';
 
 /**
- * Athlete accounts always use the athlete workspace.
- * A coach account uses the coach desk only after this device turns it on.
+ * Coach or spectator with the desk toggled on → coach workspace.
+ * Plain athletes stay in the athlete workspace.
  * Everyone else, including a signed-out visitor, stays in the personal app.
  */
 export function useWorkspace(): WorkspaceId {
   const role = useUserRole();
   const coachShellEnabled = useCoachShellEnabled();
+  const canAccessCoachWorkspace = useCanAccessCoachWorkspace();
 
+  if (canAccessCoachWorkspace && coachShellEnabled) return 'coach';
   if (role === 'athlete') return 'athlete';
-  if (role === 'coach' && coachShellEnabled) return 'coach';
   return 'personal';
 }

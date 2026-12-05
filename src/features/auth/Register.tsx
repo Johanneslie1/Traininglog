@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -23,7 +23,12 @@ const Register = () => {
   const [error, setError] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
+  const returnTo =
+    typeof (location.state as { from?: unknown } | null)?.from === 'string'
+      ? (location.state as { from: string }).from
+      : '/';
 
   const {
     register,
@@ -40,7 +45,7 @@ const Register = () => {
       const user = await registerUser(data);
       dispatch(setUser(user));
       markAthleteOnboardingPending();
-      navigate('/');
+      navigate(returnTo);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Unable to create your account. Please try again.');
     } finally {

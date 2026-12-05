@@ -1,0 +1,28 @@
+---
+description: Keep helper text minimal across all UI — default to no explanatory copy
+alwaysApply: true
+---
+
+# Minimal Helper Text (Always)
+
+This applies to **every** UI change in the project — screens, modals, settings, empty states, toasts, tips.
+
+## Default
+**No helper text.** Labels, icons, placement, and standard controls carry the meaning. If removing a sentence does not make the screen harder to use, delete it.
+
+## Say it once
+- Never restating a clear heading/button in a subtitle ("Admin" + "Manage teams…").
+- Never "How X works" / InfoTip for obvious interactions (click, select, copy, delete, toggle).
+- Empty states: short status + action only ("No team" / "New team") — not onboarding paragraphs.
+
+## Only keep text that adds new information
+Keep: irreversible consequence, format/constraint, permission, delay, recovery path.
+Cut: enthusiasm, buzzwords, "please/click/get started", botsplaining, product tours, future-feature notes.
+
+## Microcopy
+- Buttons: few words naming the outcome (Create, Delete, Code, Link).
+- Toasts: Saved / Copied / Removed — not full sentences.
+- Prefer quiet layout (space, dividers) over nested cards filled with explanation.
+
+## Check before shipping UI
+Ask: "Would a coach who uses this daily need this sentence?" If no, remove it.

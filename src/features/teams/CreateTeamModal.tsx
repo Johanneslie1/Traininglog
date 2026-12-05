@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { XIcon, UsersIcon } from '@heroicons/react/outline';
-import { createTeam } from '@/services/teamService';
+import { XIcon } from '@heroicons/react/outline';
+import { createTeam, type Team } from '@/services/teamService';
 import toast from 'react-hot-toast';
 import AppOverlay from '@/components/ui/AppOverlay';
 
 interface CreateTeamModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (team: Team) => void;
 }
 
 const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClose, onSuccess }) => {
@@ -17,24 +17,24 @@ const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClose, onSu
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!name.trim()) {
-      toast.error('Team name is required');
+      toast.error('Name required');
       return;
     }
 
     setIsCreating(true);
 
     try {
-      await createTeam(name, description);
-      toast.success('Team created successfully!');
+      const team = await createTeam(name, description);
+      toast.success('Created');
       setName('');
       setDescription('');
-      onSuccess();
+      onSuccess(team);
       onClose();
     } catch (error) {
       console.error('Error creating team:', error);
-      toast.error(error instanceof Error ? error.message : 'Failed to create team');
+      toast.error(error instanceof Error ? error.message : 'Could not create team');
     } finally {
       setIsCreating(false);
     }
@@ -49,82 +49,68 @@ const CreateTeamModal: React.FC<CreateTeamModalProps> = ({ isOpen, onClose, onSu
       className="z-50 flex items-center justify-center p-4"
       ariaLabel="Create team"
     >
-      <div className="bg-bg-secondary rounded-lg max-w-md w-full shadow-2xl border border-border" onMouseDown={(event) => event.stopPropagation()}>
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border">
-          <div className="flex items-center gap-3">
-            <UsersIcon className="h-6 w-6 text-primary-500" />
-            <h2 className="text-xl font-bold text-text-primary">Create Team</h2>
-          </div>
+      <div
+        className="w-full max-w-md rounded-lg border border-border bg-bg-secondary shadow-2xl"
+        onMouseDown={(event) => event.stopPropagation()}
+      >
+        <div className="flex items-center justify-between border-b border-border px-5 py-4">
+          <h2 className="text-lg font-semibold text-text-primary">New team</h2>
           <button
+            type="button"
             onClick={onClose}
-            className="text-text-tertiary hover:text-text-primary transition-colors"
+            className="text-text-tertiary hover:text-text-primary"
             aria-label="Close"
           >
-            <XIcon className="h-6 w-6" />
+            <XIcon className="h-5 w-5" />
           </button>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6">
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="teamName" className="block text-sm font-medium text-text-secondary mb-2">
-                Team Name *
-              </label>
-              <input
-                type="text"
-                id="teamName"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full bg-bg-tertiary border border-border rounded-lg px-4 py-3 text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent-primary focus:border-transparent"
-                placeholder="e.g., Elite Training Squad"
-                maxLength={50}
-                required
-              />
-            </div>
-
-            <div>
-              <label htmlFor="teamDescription" className="block text-sm font-medium text-text-secondary mb-2">
-                Description
-              </label>
-              <textarea
-                id="teamDescription"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={3}
-                className="w-full bg-bg-tertiary border border-border rounded-lg px-4 py-3 text-text-primary placeholder-text-muted focus:outline-none focus:ring-2 focus:ring-accent-primary focus:border-transparent"
-                placeholder="Brief description of your team..."
-                maxLength={200}
-              />
-              <p className="text-xs text-text-tertiary mt-1">
-                {description.length}/200 characters
-              </p>
-            </div>
+        <form onSubmit={handleSubmit} className="space-y-4 p-5">
+          <div>
+            <label htmlFor="teamName" className="mb-1.5 block text-sm text-text-secondary">
+              Name
+            </label>
+            <input
+              type="text"
+              id="teamName"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full rounded-lg border border-border bg-bg-tertiary px-3 py-2.5 text-text-primary placeholder-text-muted focus:border-transparent focus:outline-none focus:ring-2 focus:ring-accent-primary"
+              placeholder="U19"
+              maxLength={50}
+              required
+              autoFocus
+            />
           </div>
 
-          {/* Actions */}
-          <div className="flex gap-3 mt-6">
+          <div>
+            <label htmlFor="teamDescription" className="mb-1.5 block text-sm text-text-secondary">
+              Description
+            </label>
+            <textarea
+              id="teamDescription"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              rows={2}
+              className="w-full rounded-lg border border-border bg-bg-tertiary px-3 py-2.5 text-text-primary placeholder-text-muted focus:border-transparent focus:outline-none focus:ring-2 focus:ring-accent-primary"
+              maxLength={200}
+            />
+          </div>
+
+          <div className="flex gap-2 pt-1">
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 px-4 py-2 bg-bg-tertiary hover:bg-bg-quaternary text-text-primary rounded-lg font-medium transition-colors"
+              className="flex-1 rounded-lg bg-bg-tertiary px-4 py-2.5 font-medium text-text-primary hover:bg-bg-quaternary"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isCreating || !name.trim()}
-              className="flex-1 px-4 py-2 bg-accent-primary hover:bg-accent-hover text-text-on-accent rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+              className="flex flex-1 items-center justify-center rounded-lg bg-accent-primary px-4 py-2.5 font-medium text-text-on-accent hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isCreating ? (
-                <>
-                  <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-b-2 border-text-inverse mr-2"></div>
-                  Creating...
-                </>
-              ) : (
-                'Create Team'
-              )}
+              {isCreating ? 'Creating…' : 'Create'}
             </button>
           </div>
         </form>

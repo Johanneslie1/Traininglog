@@ -19,6 +19,7 @@ const ProgramDetail = lazy(() => import('@/features/programs/ProgramDetail'));
 const AthleteTeamsHub = lazy(() => import('@/features/teams/AthleteTeamsHub'));
 const TeamDetail = lazy(() => import('@/features/teams/TeamDetail'));
 const JoinTeam = lazy(() => import('@/features/teams/JoinTeam'));
+const AcceptEmailInvite = lazy(() => import('@/features/teams/AcceptEmailInvite'));
 const CoachDashboard = lazy(() => import('@/features/coach/CoachDashboard'));
 const AthleteOverview = lazy(() => import('@/features/coach/AthleteOverview'));
 const AthleteStatsPage = lazy(() => import('@/features/stats/AthleteStatsPage'));
@@ -158,6 +159,7 @@ const AppRoutes: React.FC = () => {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/invite/:token" element={<AcceptEmailInvite />} />
         <Route
           path="/"
           element={

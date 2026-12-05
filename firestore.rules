@@ -31,6 +31,25 @@ service cloud.firestore {
         get(/databases/$(database)/documents/teams/$(get(/databases/$(database)/documents/coachAthleteAccess/$(request.auth.uid + '_' + athleteId)).data.teamId)/members/$(athleteId)).data.status == 'active';
     }
 
+    // Spectator view access (teamEmailInvites → member role spectator + spectatorAthleteAccess docs).
+    function hasSpectatorAthleteAccess(athleteId) {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/spectatorAthleteAccess/$(request.auth.uid + '_' + athleteId)) &&
+        get(/databases/$(database)/documents/spectatorAthleteAccess/$(request.auth.uid + '_' + athleteId)).data.spectatorId == request.auth.uid &&
+        get(/databases/$(database)/documents/spectatorAthleteAccess/$(request.auth.uid + '_' + athleteId)).data.athleteId == athleteId &&
+        exists(/databases/$(database)/documents/teams/$(get(/databases/$(database)/documents/spectatorAthleteAccess/$(request.auth.uid + '_' + athleteId)).data.teamId)) &&
+        get(/databases/$(database)/documents/teams/$(get(/databases/$(database)/documents/spectatorAthleteAccess/$(request.auth.uid + '_' + athleteId)).data.teamId)).data.isActive == true &&
+        exists(/databases/$(database)/documents/teams/$(get(/databases/$(database)/documents/spectatorAthleteAccess/$(request.auth.uid + '_' + athleteId)).data.teamId)/members/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/teams/$(get(/databases/$(database)/documents/spectatorAthleteAccess/$(request.auth.uid + '_' + athleteId)).data.teamId)/members/$(request.auth.uid)).data.status == 'active' &&
+        get(/databases/$(database)/documents/teams/$(get(/databases/$(database)/documents/spectatorAthleteAccess/$(request.auth.uid + '_' + athleteId)).data.teamId)/members/$(request.auth.uid)).data.role == 'spectator' &&
+        exists(/databases/$(database)/documents/teams/$(get(/databases/$(database)/documents/spectatorAthleteAccess/$(request.auth.uid + '_' + athleteId)).data.teamId)/members/$(athleteId)) &&
+        get(/databases/$(database)/documents/teams/$(get(/databases/$(database)/documents/spectatorAthleteAccess/$(request.auth.uid + '_' + athleteId)).data.teamId)/members/$(athleteId)).data.status == 'active';
+    }
+
+    function canViewAthlete(athleteId) {
+      return hasCoachAthleteAccess(athleteId) || hasSpectatorAthleteAccess(athleteId);
+    }
+
     function isValidAthleteAssignmentUpdate(allowedKeys) {
       return request.resource.data.userId == resource.data.userId &&
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedKeys) &&
@@ -174,7 +193,7 @@ service cloud.firestore {
       // Firestore rules allow authenticated reads for this collection to support coach views.
       match /exercises/{exerciseId} {
         // Owner or authorized coach can read athlete logs
-        allow read: if isAuthenticated() && (isOwner(userId) || hasCoachAthleteAccess(userId));
+        allow read: if isAuthenticated() && (isOwner(userId) || canViewAthlete(userId));
         
         // Allow create if authenticated and document belongs to user
         allow create: if isAuthenticated() && 
@@ -196,7 +215,7 @@ service cloud.firestore {
       // Nested exerciseLogs collection under users
       // NOTE: Same coach access pattern as exercises collection above
       match /exerciseLogs/{logId} {
-        allow read: if isAuthenticated() && (isOwner(userId) || hasCoachAthleteAccess(userId));
+        allow read: if isAuthenticated() && (isOwner(userId) || canViewAthlete(userId));
         allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
         allow update: if isAuthenticated() && isOwner(userId) && resource.data.userId == request.auth.uid;
         allow delete: if isAuthenticated() && isOwner(userId) && resource.data.userId == request.auth.uid;
@@ -206,7 +225,7 @@ service cloud.firestore {
       // Stores non-resistance logs (sport/endurance/stretching/speed-agility/other)
       match /activities/{activityId} {
         // Owner or authorized coach can read athlete activity logs
-        allow read: if isAuthenticated() && (isOwner(userId) || hasCoachAthleteAccess(userId));
+        allow read: if isAuthenticated() && (isOwner(userId) || canViewAthlete(userId));
 
         // Owner can create activity documents for themselves
         allow create: if isAuthenticated() &&
@@ -291,19 +310,19 @@ service cloud.firestore {
       }
 
       match /garminActivities/{activityId} {
-        allow read: if isAuthenticated() && (isOwner(userId) || hasCoachAthleteAccess(userId));
+        allow read: if isAuthenticated() && (isOwner(userId) || canViewAthlete(userId));
         allow create, update: if isAuthenticated() && isOwner(userId) && isValidGarminActivity();
         allow delete: if isAuthenticated() && isOwner(userId);
       }
 
       match /garminDays/{dateKey} {
-        allow read: if isAuthenticated() && (isOwner(userId) || hasCoachAthleteAccess(userId));
+        allow read: if isAuthenticated() && (isOwner(userId) || canViewAthlete(userId));
         allow create, update: if isAuthenticated() && isOwner(userId) && isValidGarminDay();
         allow delete: if isAuthenticated() && isOwner(userId);
       }
 
       match /garminConnection/{connectionId} {
-        allow read: if isAuthenticated() && (isOwner(userId) || hasCoachAthleteAccess(userId));
+        allow read: if isAuthenticated() && (isOwner(userId) || canViewAthlete(userId));
         allow create, update: if isAuthenticated() && isOwner(userId) && isValidGarminConnection();
         allow delete: if isAuthenticated() && isOwner(userId);
       }
@@ -312,7 +331,7 @@ service cloud.firestore {
       // Supports legacy/alternative resistance logging path
       match /strengthExercises/{exerciseId} {
         // Owner or authorized coach can read athlete strength logs
-        allow read: if isAuthenticated() && (isOwner(userId) || hasCoachAthleteAccess(userId));
+        allow read: if isAuthenticated() && (isOwner(userId) || canViewAthlete(userId));
 
         // Owner can create/update/delete their own strength exercise logs
         allow create: if isAuthenticated() &&
@@ -330,7 +349,7 @@ service cloud.firestore {
       // Nested sessions collection under users
       // Stores normalized workout session grouping metadata for daily/weekly counters
       match /sessions/{sessionId} {
-        allow read: if isAuthenticated() && (isOwner(userId) || hasCoachAthleteAccess(userId));
+        allow read: if isAuthenticated() && (isOwner(userId) || canViewAthlete(userId));
         allow create: if isAuthenticated() &&
           isOwner(userId) &&
           request.resource.data.userId == request.auth.uid;
@@ -345,7 +364,7 @@ service cloud.firestore {
 
       // Body composition and VO2max results. One document per kind per day.
       match /assessments/{assessmentId} {
-        allow read: if isAuthenticated() && (isOwner(userId) || hasCoachAthleteAccess(userId));
+        allow read: if isAuthenticated() && (isOwner(userId) || canViewAthlete(userId));
         allow create: if isAuthenticated() &&
           isOwner(userId) &&
           hasValidAssessment();
@@ -360,7 +379,7 @@ service cloud.firestore {
 
       // Daily wellness check-in logs (sleep quality, fatigue, soreness, stress, mood)
       match /wellnessLogs/{logId} {
-        allow read: if isAuthenticated() && (isOwner(userId) || hasCoachAthleteAccess(userId));
+        allow read: if isAuthenticated() && (isOwner(userId) || canViewAthlete(userId));
         allow create: if isAuthenticated() &&
           isOwner(userId) &&
           request.resource.data.userId == request.auth.uid &&
@@ -399,7 +418,7 @@ service cloud.firestore {
 
       // Criteria-based rehab progress: checkpoints, session pain, and symmetry tests.
       match /rehabProgress/{progressId} {
-        allow read: if isAuthenticated() && (isOwner(userId) || hasCoachAthleteAccess(userId));
+        allow read: if isAuthenticated() && (isOwner(userId) || canViewAthlete(userId));
         allow create, update: if isAuthenticated() &&
           isOwner(userId) &&
           request.resource.data.userId == request.auth.uid;
@@ -410,7 +429,7 @@ service cloud.firestore {
 
       // Football session RPE logs (RPE, duration, computed session load)
       match /srpeLogs/{logId} {
-        allow read: if isAuthenticated() && (isOwner(userId) || hasCoachAthleteAccess(userId));
+        allow read: if isAuthenticated() && (isOwner(userId) || canViewAthlete(userId));
         allow create: if isAuthenticated() &&
           isOwner(userId) &&
           hasValidSportsLoadCore();
@@ -425,7 +444,7 @@ service cloud.firestore {
 
       // Canonical per-session sports load logs. Daily views aggregate these rows.
       match /sportsLoadSessions/{sessionId} {
-        allow read: if isAuthenticated() && (isOwner(userId) || hasCoachAthleteAccess(userId));
+        allow read: if isAuthenticated() && (isOwner(userId) || canViewAthlete(userId));
         allow create: if isAuthenticated() &&
           isOwner(userId) &&
           hasValidSportsLoadCore();
@@ -464,13 +483,75 @@ service cloud.firestore {
       );
     }
 
+    // Spectator → athlete read mapping for view-only workspace
+    match /spectatorAthleteAccess/{accessId} {
+      allow read: if isAuthenticated() && (
+        resource.data.spectatorId == request.auth.uid ||
+        resource.data.athleteId == request.auth.uid ||
+        (isCoach() && resource.data.coachId == request.auth.uid)
+      );
+
+      allow create, update: if isAuthenticated() &&
+        accessId == request.resource.data.spectatorId + '_' + request.resource.data.athleteId &&
+        (
+          request.auth.uid == request.resource.data.spectatorId ||
+          request.auth.uid == request.resource.data.athleteId ||
+          (isCoach() && request.auth.uid == request.resource.data.coachId)
+        ) &&
+        exists(/databases/$(database)/documents/teams/$(request.resource.data.teamId)) &&
+        get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.isActive == true &&
+        get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.coachId == request.resource.data.coachId &&
+        exists(/databases/$(database)/documents/teams/$(request.resource.data.teamId)/members/$(request.resource.data.spectatorId)) &&
+        get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)/members/$(request.resource.data.spectatorId)).data.role == 'spectator' &&
+        get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)/members/$(request.resource.data.spectatorId)).data.status == 'active' &&
+        exists(/databases/$(database)/documents/teams/$(request.resource.data.teamId)/members/$(request.resource.data.athleteId)) &&
+        get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)/members/$(request.resource.data.athleteId)).data.status == 'active';
+
+      allow delete: if isAuthenticated() && (
+        resource.data.spectatorId == request.auth.uid ||
+        resource.data.athleteId == request.auth.uid ||
+        (isCoach() && resource.data.coachId == request.auth.uid)
+      );
+    }
+
+    // Email invites: teamEmailInvites/{token}
+    match /teamEmailInvites/{token} {
+      // Token is the secret; pending invites are readable so the accept page can render before login.
+      allow get: if resource.data.status == 'pending' || isAuthenticated();
+      allow list: if isAuthenticated() && isCoach() && resource.data.coachId == request.auth.uid;
+
+      allow create: if isAuthenticated() &&
+        isCoach() &&
+        request.resource.data.coachId == request.auth.uid &&
+        request.resource.data.token == token &&
+        request.resource.data.status == 'pending' &&
+        request.resource.data.role in ['athlete', 'spectator'] &&
+        request.resource.data.email is string &&
+        request.resource.data.email.size() > 3 &&
+        request.resource.data.email.size() <= 254 &&
+        exists(/databases/$(database)/documents/teams/$(request.resource.data.teamId)) &&
+        get(/databases/$(database)/documents/teams/$(request.resource.data.teamId)).data.coachId == request.auth.uid;
+
+      allow update: if isAuthenticated() && (
+        (isCoach() && resource.data.coachId == request.auth.uid) ||
+        (
+          resource.data.status == 'pending' &&
+          request.resource.data.status == 'accepted' &&
+          request.auth.token.email != null &&
+          resource.data.email == request.auth.token.email.lower()
+        )
+      );
+
+      allow delete: if isAuthenticated() && isCoach() && resource.data.coachId == request.auth.uid;
+    }
+
     // Top-level exerciseLogs collection (if still in use)
     match /exerciseLogs/{logId} {
       // Allow read for owner or authorized coach-athlete relationship
       allow read: if isAuthenticated() && (
         resource == null ||
         resource.data.userId == request.auth.uid ||
-        hasCoachAthleteAccess(resource.data.userId)
+        canViewAthlete(resource.data.userId)
       );
       
       // Allow create if authenticated and setting correct userId
@@ -518,7 +599,7 @@ service cloud.firestore {
     match /trainingSessions/{sessionId} {
       allow read: if isAuthenticated() && (
         resource.data.userId == request.auth.uid ||
-        hasCoachAthleteAccess(resource.data.userId)
+        canViewAthlete(resource.data.userId)
       );
       allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid;
       allow update: if isAuthenticated() && resource.data.userId == request.auth.uid;
@@ -601,10 +682,11 @@ service cloud.firestore {
 
     // Shared Session Assignments collection
     match /sharedSessionAssignments/{assignmentId} {
-      // Allow read if user is the assigned user or the one who shared
+      // Allow read if user is the assigned user, the sharer, or a viewer for that athlete
       allow read: if isAuthenticated() && (
         resource.data.userId == request.auth.uid ||
-        resource.data.sharedBy == request.auth.uid
+        resource.data.sharedBy == request.auth.uid ||
+        canViewAthlete(resource.data.userId)
       );
       
       // Allow create by the coach who is sharing (sharedBy field must match authenticated user)
@@ -711,12 +793,10 @@ service cloud.firestore {
           exists(/databases/$(database)/documents/teams/$(teamId)/members/$(request.auth.uid))
         );
         
-        // Coach can add anyone. An athlete can only add themselves to an active team
-        // and must present the team's current invite code.
+        // Coach can add anyone. Members can self-join via invite code (athlete) or pending email invite token.
         allow create: if isAuthenticated() && (
           (get(/databases/$(database)/documents/teams/$(teamId)).data.coachId == request.auth.uid && isCoach()) ||
           (memberId == request.auth.uid &&
-            request.resource.data.keys().hasOnly(['teamId', 'userId', 'inviteCode', 'email', 'firstName', 'lastName', 'joinedAt', 'status']) &&
             request.resource.data.userId == request.auth.uid &&
             request.resource.data.teamId == teamId &&
             request.resource.data.status == 'active' &&
@@ -724,8 +804,26 @@ service cloud.firestore {
             request.resource.data.firstName is string && request.resource.data.firstName.size() <= 100 &&
             request.resource.data.lastName is string && request.resource.data.lastName.size() <= 100 &&
             request.resource.data.joinedAt is string && request.resource.data.joinedAt.size() <= 40 &&
+            request.resource.data.role in ['athlete', 'spectator'] &&
             get(/databases/$(database)/documents/teams/$(teamId)).data.isActive == true &&
-            request.resource.data.inviteCode == get(/databases/$(database)/documents/teams/$(teamId)).data.inviteCode)
+            (
+              (
+                request.resource.data.role == 'athlete' &&
+                request.resource.data.keys().hasOnly(['teamId', 'userId', 'inviteCode', 'email', 'firstName', 'lastName', 'joinedAt', 'status', 'role']) &&
+                request.resource.data.inviteCode == get(/databases/$(database)/documents/teams/$(teamId)).data.inviteCode
+              ) ||
+              (
+                request.resource.data.keys().hasOnly(['teamId', 'userId', 'email', 'firstName', 'lastName', 'joinedAt', 'status', 'role', 'emailInviteToken']) &&
+                request.auth.token.email != null &&
+                request.resource.data.email == request.auth.token.email.lower() &&
+                exists(/databases/$(database)/documents/teamEmailInvites/$(request.resource.data.emailInviteToken)) &&
+                get(/databases/$(database)/documents/teamEmailInvites/$(request.resource.data.emailInviteToken)).data.status == 'pending' &&
+                get(/databases/$(database)/documents/teamEmailInvites/$(request.resource.data.emailInviteToken)).data.teamId == teamId &&
+                get(/databases/$(database)/documents/teamEmailInvites/$(request.resource.data.emailInviteToken)).data.email == request.auth.token.email.lower() &&
+                get(/databases/$(database)/documents/teamEmailInvites/$(request.resource.data.emailInviteToken)).data.role == request.resource.data.role
+              )
+            )
+          )
         );
         
         // Coach can update members. An athlete may only add their own userId to a legacy member doc.

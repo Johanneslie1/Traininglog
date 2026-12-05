@@ -7,8 +7,6 @@ import { downloadPowerBiZip } from '@/services/powerBiExportService';
 import { getCoachTeams, type Team } from '@/services/teamService';
 import type { RootState } from '@/store/store';
 import type { PowerBiExportScope } from '@/types/powerBiExport';
-import { InfoTip } from '@/components/ui';
-
 type ExportPreset = 'last7days' | 'last30days' | 'thisMonth' | 'lastMonth' | 'allTime' | 'custom';
 
 const SCOPES: Array<{ key: PowerBiExportScope; label: string }> = [
@@ -144,12 +142,7 @@ const CoachAthleteExport: React.FC = () => {
 
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-auto px-4 py-5 md:px-8">
-      <div className="flex max-w-3xl items-center gap-1.5">
-        <h2 className="text-2xl font-bold">Export</h2>
-        <InfoTip label="What export includes">
-          Downloads training for athletes you coach. Saved sets are included; empty unfilled sets are left out.
-        </InfoTip>
-      </div>
+      <h2 className="text-2xl font-bold">Export</h2>
 
       <div className="mt-6 max-w-3xl space-y-5">
         <div className="space-y-2">
@@ -311,9 +304,6 @@ const CoachAthleteExport: React.FC = () => {
           >
             Export data
           </Button>
-          <InfoTip label="About export file">
-            Same Power BI file as Settings: sessions, saved gym sets, activities, wellness, and sports load for athletes you coach.
-          </InfoTip>
         </div>
       </div>
     </section>

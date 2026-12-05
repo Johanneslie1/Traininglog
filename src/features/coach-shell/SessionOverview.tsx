@@ -17,8 +17,6 @@ import {
 import { useTodayTrainingLogs } from '@/features/coach-shell/useTodayTrainingLogs';
 import type { SportsLoadSession } from '@/types/srpe';
 import { dateKeyToLocalDate } from '@/utils/dateUtils';
-import { InfoTip } from '@/components/ui';
-
 const STACK_LIMIT = 10;
 
 function progressBadgeClass(status: SessionProgressStatus): string {
@@ -98,7 +96,7 @@ const SessionOverview: React.FC<SessionOverviewProps> = ({
   members,
   placements,
   today,
-  linkedDate,
+  linkedDate: _linkedDate,
   loading,
   loadError,
 }) => {
@@ -143,8 +141,6 @@ const SessionOverview: React.FC<SessionOverviewProps> = ({
   const [limitNote, setLimitNote] = useState<string | null>(null);
   const columnRefs = useRef(new Map<string, HTMLElement>());
   const pendingScroll = useRef<string | null>(null);
-  const openedFromAnotherDay = Boolean(linkedDate && linkedDate !== today);
-
   useEffect(() => {
     setOpenIds([]);
     setSessionChoice({});
@@ -211,13 +207,7 @@ const SessionOverview: React.FC<SessionOverviewProps> = ({
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-text-tertiary">{formatToday(today)}</p>
-            <div className="mt-1 flex items-center gap-1.5">
-              <h2 className="text-2xl font-bold">Session overview</h2>
-              <InfoTip label="How session overview works">
-                Today only. Click an athlete to open a column. Drag a column header to reorder. Choose the team in the left menu.
-                {openedFromAnotherDay ? ' This screen follows today; past days stay on the calendar.' : ''}
-              </InfoTip>
-            </div>
+            <h2 className="mt-1 text-2xl font-bold">Session overview</h2>
             {teamName && <p className="mt-1 text-sm font-medium text-text-secondary">{teamName}</p>}
           </div>
           {athleteIds.length > 0 && (

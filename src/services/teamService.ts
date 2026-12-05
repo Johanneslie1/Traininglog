@@ -25,6 +25,8 @@ export interface Team {
   isActive: boolean;
 }
 
+export type TeamMemberRole = 'athlete' | 'spectator';
+
 export interface TeamMember {
   id: string; // userId
   teamId: string;
@@ -35,7 +37,46 @@ export interface TeamMember {
   lastName: string;
   joinedAt: string;
   status: 'active' | 'inactive';
+  /** Missing on legacy docs — treat as athlete. */
+  role?: TeamMemberRole;
 }
+
+export type TeamEmailInviteStatus = 'pending' | 'accepted' | 'revoked';
+
+/** Email invite at teamEmailInvites/{token}. */
+export interface TeamEmailInvite {
+  id: string;
+  token: string;
+  teamId: string;
+  coachId: string;
+  teamName: string;
+  email: string;
+  role: TeamMemberRole;
+  status: TeamEmailInviteStatus;
+  createdAt: string;
+  acceptedAt?: string;
+}
+
+export const isAthleteMember = (member: Pick<TeamMember, 'role' | 'status'>): boolean =>
+  member.status !== 'inactive' && (member.role ?? 'athlete') !== 'spectator';
+
+export const isSpectatorMember = (member: Pick<TeamMember, 'role' | 'status'>): boolean =>
+  member.status !== 'inactive' && member.role === 'spectator';
+
+const TEAM_EMAIL_INVITES_COLLECTION = 'teamEmailInvites';
+const SPECTATOR_ATHLETE_ACCESS_COLLECTION = 'spectatorAthleteAccess';
+
+const buildSpectatorAthleteAccessId = (spectatorId: string, athleteId: string): string =>
+  `${spectatorId}_${athleteId}`;
+
+const normalizeInviteEmail = (email: string): string => email.trim().toLowerCase();
+
+const generateEmailInviteToken = (): string => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID().replace(/-/g, '');
+  }
+  return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 12)}`;
+};
 
 /** Public lookup doc at teamInvites/{inviteCode}. Lets athletes preview a team before joining. */
 export interface TeamInvite {
@@ -230,11 +271,85 @@ const getSharedTeamIdsForCoachAthlete = async (
     if (memberData?.status && memberData.status !== 'active') {
       continue;
     }
+    if (memberData?.role === 'spectator') {
+      continue;
+    }
 
     sharedTeamIds.push(teamDoc.id);
   }
 
   return sharedTeamIds;
+};
+
+const syncSpectatorAthleteAccess = async (
+  spectatorId: string,
+  athleteId: string,
+  teamId: string,
+  coachId: string
+): Promise<void> => {
+  if (!spectatorId || !athleteId || spectatorId === athleteId) return;
+
+  const accessRef = doc(
+    db,
+    SPECTATOR_ATHLETE_ACCESS_COLLECTION,
+    buildSpectatorAthleteAccessId(spectatorId, athleteId)
+  );
+
+  await setDoc(
+    accessRef,
+    removeUndefinedFields({
+      spectatorId,
+      athleteId,
+      teamId,
+      coachId,
+      updatedAt: new Date().toISOString(),
+    }),
+    { merge: true }
+  );
+};
+
+const clearSpectatorAthleteAccess = async (spectatorId: string, athleteId: string): Promise<void> => {
+  const accessRef = doc(
+    db,
+    SPECTATOR_ATHLETE_ACCESS_COLLECTION,
+    buildSpectatorAthleteAccessId(spectatorId, athleteId)
+  );
+  const existing = await getDoc(accessRef).catch(() => null);
+  if (existing?.exists()) {
+    await deleteDoc(accessRef);
+  }
+};
+
+/** Grant the spectator read access to every athlete currently on the team. */
+export const syncSpectatorAccessForTeam = async (teamId: string, spectatorId: string): Promise<void> => {
+  const team = await getTeam(teamId);
+  if (!team) return;
+
+  const members = await getTeamMembers(teamId);
+  const athletes = members.filter(isAthleteMember);
+  await Promise.all(
+    athletes.map((athlete) =>
+      syncSpectatorAthleteAccess(spectatorId, athlete.id, teamId, team.coachId)
+    )
+  );
+};
+
+/** When an athlete joins/leaves, refresh every spectator's access to that athlete. */
+export const syncSpectatorsForAthlete = async (teamId: string, athleteId: string): Promise<void> => {
+  const team = await getTeam(teamId);
+  if (!team) return;
+
+  const members = await getTeamMembers(teamId);
+  const spectators = members.filter(isSpectatorMember);
+  const athleteStillOnTeam = members.some((member) => member.id === athleteId && isAthleteMember(member));
+
+  await Promise.all(
+    spectators.map((spectator) =>
+      athleteStillOnTeam
+        ? syncSpectatorAthleteAccess(spectator.id, athleteId, teamId, team.coachId)
+        : clearSpectatorAthleteAccess(spectator.id, athleteId)
+    )
+  );
 };
 
 export const syncCoachAthleteAccess = async (
@@ -700,7 +815,7 @@ export const getTeamMembers = async (teamId: string): Promise<TeamMember[]> => {
 const writeTeamMember = async (
   teamId: string,
   userId: string,
-  inviteCode?: string
+  options?: { inviteCode?: string; role?: TeamMemberRole; emailInviteToken?: string }
 ): Promise<void> => {
   const userDoc = await getDoc(doc(db, 'users', userId));
   if (!userDoc.exists()) {
@@ -708,16 +823,19 @@ const writeTeamMember = async (
   }
 
   const userData = userDoc.data();
+  const role: TeamMemberRole = options?.role ?? 'athlete';
   const memberRef = doc(db, 'teams', teamId, 'members', userId);
   const memberData = removeUndefinedFields({
     teamId,
     userId,
-    inviteCode,
-    email: userData.email || '',
+    inviteCode: options?.inviteCode,
+    emailInviteToken: options?.emailInviteToken,
+    email: normalizeInviteEmail(String(userData.email || '')),
     firstName: userData.firstName || '',
     lastName: userData.lastName || '',
     joinedAt: new Date().toISOString(),
-    status: 'active' as const
+    status: 'active' as const,
+    role,
   });
 
   await setDoc(memberRef, memberData);
@@ -733,8 +851,9 @@ export const addTeamMember = async (teamId: string, userId: string): Promise<voi
       throw new Error('Team not found or inactive');
     }
 
-    await writeTeamMember(teamId, userId);
+    await writeTeamMember(teamId, userId, { role: 'athlete' });
     await syncCoachAthleteAccess(team.coachId, userId);
+    await syncSpectatorsForAthlete(teamId, userId);
     
     console.log('[teamService] Team member added successfully');
   } catch (error) {
@@ -756,9 +875,21 @@ export const removeTeamMember = async (teamId: string, userId: string): Promise<
       throw new Error('You can only remove members from teams you own');
     }
     
+    const existing = await getTeamMember(teamId, userId);
     const memberRef = doc(db, 'teams', teamId, 'members', userId);
     await deleteDoc(memberRef);
-    await syncCoachAthleteAccess(team.coachId, userId);
+
+    if (existing && isSpectatorMember(existing)) {
+      const remaining = await getTeamMembers(teamId);
+      await Promise.all(
+        remaining.filter(isAthleteMember).map((athlete) =>
+          clearSpectatorAthleteAccess(userId, athlete.id)
+        )
+      );
+    } else {
+      await syncCoachAthleteAccess(team.coachId, userId);
+      await syncSpectatorsForAthlete(teamId, userId);
+    }
     
     console.log('[teamService] Team member removed successfully');
   } catch (error) {
@@ -794,8 +925,12 @@ export const joinTeam = async (inviteCode: string): Promise<JoinTeamResult> => {
       return { teamId: invite.teamId, alreadyMember: true };
     }
     
-    await writeTeamMember(invite.teamId, user.uid, invite.inviteCode);
+    await writeTeamMember(invite.teamId, user.uid, {
+      inviteCode: invite.inviteCode,
+      role: 'athlete',
+    });
     await syncCoachAthleteAccess(invite.coachId, user.uid);
+    await syncSpectatorsForAthlete(invite.teamId, user.uid);
     
     console.log('[teamService] Successfully joined team');
     return { teamId: invite.teamId, alreadyMember: false };
@@ -803,6 +938,174 @@ export const joinTeam = async (inviteCode: string): Promise<JoinTeamResult> => {
     console.error('[teamService] Error joining team:', error);
     throw error;
   }
+};
+
+/**
+ * Teams where the signed-in user is an active spectator.
+ */
+export const getSpectatorTeams = async (): Promise<Team[]> => {
+  const user = await ensureAuth();
+  const membershipsSnapshot = await getDocs(
+    query(collectionGroup(db, 'members'), where('userId', '==', user.uid))
+  );
+
+  const teamIds = new Set<string>();
+  membershipsSnapshot.docs.forEach((memberDoc) => {
+    const data = memberDoc.data();
+    if (data.status === 'inactive' || data.role !== 'spectator') return;
+    const teamId = memberDoc.ref.parent.parent?.id;
+    if (teamId) teamIds.add(teamId);
+  });
+
+  const teams = await Promise.all(
+    [...teamIds].map(async (teamId) => {
+      const team = await getTeam(teamId);
+      return team && team.isActive !== false ? team : null;
+    })
+  );
+
+  return teams.filter((team): team is Team => Boolean(team));
+};
+
+export const createTeamEmailInvite = async (
+  teamId: string,
+  email: string,
+  role: TeamMemberRole
+): Promise<TeamEmailInvite> => {
+  const user = await ensureAuth();
+  const team = await getTeam(teamId);
+  if (!team || team.coachId !== user.uid) {
+    throw new Error('You can only invite to teams you own');
+  }
+
+  const normalizedEmail = normalizeInviteEmail(email);
+  if (!normalizedEmail || !normalizedEmail.includes('@')) {
+    throw new Error('Enter a valid email');
+  }
+
+  const token = generateEmailInviteToken();
+  const invite: TeamEmailInvite = {
+    id: token,
+    token,
+    teamId,
+    coachId: team.coachId,
+    teamName: team.name,
+    email: normalizedEmail,
+    role,
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+  };
+
+  await setDoc(doc(db, TEAM_EMAIL_INVITES_COLLECTION, token), removeUndefinedFields(invite));
+  return invite;
+};
+
+export const listTeamEmailInvites = async (teamId: string): Promise<TeamEmailInvite[]> => {
+  const user = await ensureAuth();
+  const team = await getTeam(teamId);
+  if (!team || team.coachId !== user.uid) {
+    throw new Error('You can only view invites for teams you own');
+  }
+
+  const snapshot = await getDocs(
+    query(collection(db, TEAM_EMAIL_INVITES_COLLECTION), where('teamId', '==', teamId))
+  );
+
+  return snapshot.docs
+    .map((inviteDoc) => {
+      const data = inviteDoc.data() as Omit<TeamEmailInvite, 'id'>;
+      return { ...data, id: inviteDoc.id, token: data.token || inviteDoc.id };
+    })
+    .filter((invite) => invite.status === 'pending')
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+};
+
+export const revokeTeamEmailInvite = async (token: string): Promise<void> => {
+  const user = await ensureAuth();
+  const inviteRef = doc(db, TEAM_EMAIL_INVITES_COLLECTION, token);
+  const inviteSnap = await getDoc(inviteRef);
+  if (!inviteSnap.exists()) {
+    throw new Error('Invite not found');
+  }
+  const invite = inviteSnap.data() as TeamEmailInvite;
+  if (invite.coachId !== user.uid) {
+    throw new Error('You can only revoke your own invites');
+  }
+  await updateDoc(inviteRef, { status: 'revoked' });
+};
+
+export const getTeamEmailInvite = async (token: string): Promise<TeamEmailInvite | null> => {
+  const inviteSnap = await getDoc(doc(db, TEAM_EMAIL_INVITES_COLLECTION, token));
+  if (!inviteSnap.exists()) return null;
+  const data = inviteSnap.data() as Omit<TeamEmailInvite, 'id'>;
+  return { ...data, id: inviteSnap.id, token: data.token || inviteSnap.id };
+};
+
+export const acceptTeamEmailInvite = async (
+  token: string
+): Promise<{ teamId: string; role: TeamMemberRole; alreadyMember: boolean }> => {
+  const auth = getAuth();
+  const user = await ensureAuth();
+  const authEmail = normalizeInviteEmail(auth.currentUser?.email || '');
+  if (!authEmail) {
+    throw new Error('Your account needs an email to accept this invite');
+  }
+
+  const invite = await getTeamEmailInvite(token);
+  if (!invite || invite.status !== 'pending') {
+    throw new Error('Invite is invalid or expired');
+  }
+  if (normalizeInviteEmail(invite.email) !== authEmail) {
+    throw new Error('Sign in with the invited email to accept');
+  }
+
+  const team = await getTeam(invite.teamId);
+  if (!team || team.isActive === false) {
+    throw new Error('Team not found');
+  }
+
+  const memberRef = doc(db, 'teams', invite.teamId, 'members', user.uid);
+  const memberSnap = await getDoc(memberRef);
+  if (memberSnap.exists() && memberSnap.data().status !== 'inactive') {
+    await updateDoc(doc(db, TEAM_EMAIL_INVITES_COLLECTION, token), {
+      status: 'accepted',
+      acceptedAt: new Date().toISOString(),
+    });
+    return { teamId: invite.teamId, role: invite.role, alreadyMember: true };
+  }
+
+  await writeTeamMember(invite.teamId, user.uid, {
+    role: invite.role,
+    emailInviteToken: token,
+  });
+
+  if (invite.role === 'spectator') {
+    await syncSpectatorAccessForTeam(invite.teamId, user.uid);
+  } else {
+    await syncCoachAthleteAccess(invite.coachId, user.uid);
+    await syncSpectatorsForAthlete(invite.teamId, user.uid);
+  }
+
+  await updateDoc(doc(db, TEAM_EMAIL_INVITES_COLLECTION, token), {
+    status: 'accepted',
+    acceptedAt: new Date().toISOString(),
+  });
+
+  return { teamId: invite.teamId, role: invite.role, alreadyMember: false };
+};
+
+export const buildEmailInviteLink = (token: string): string =>
+  `${window.location.origin}/#/invite/${token}`;
+
+export const buildEmailInviteMailto = (invite: TeamEmailInvite): string => {
+  const link = buildEmailInviteLink(invite.token);
+  const subject = encodeURIComponent(`Join ${invite.teamName} on TrainingLog`);
+  const body = encodeURIComponent(
+    invite.role === 'spectator'
+      ? `You're invited to view ${invite.teamName} in TrainingLog.\n\n${link}`
+      : `You're invited to join ${invite.teamName} on TrainingLog.\n\n${link}`
+  );
+  return `mailto:${invite.email}?subject=${subject}&body=${body}`;
 };
 
 /**
@@ -848,7 +1151,18 @@ export const leaveTeam = async (teamId: string): Promise<void> => {
 
     const memberRef = doc(db, 'teams', teamId, 'members', user.uid);
     await deleteDoc(memberRef);
-    await syncCoachAthleteAccess(team.coachId, user.uid);
+
+    if (isSpectatorMember(existingMembership)) {
+      const remaining = await getTeamMembers(teamId);
+      await Promise.all(
+        remaining.filter(isAthleteMember).map((athlete) =>
+          clearSpectatorAthleteAccess(user.uid, athlete.id)
+        )
+      );
+    } else {
+      await syncCoachAthleteAccess(team.coachId, user.uid);
+      await syncSpectatorsForAthlete(teamId, user.uid);
+    }
 
     console.log('[teamService] Athlete left team successfully');
   } catch (error) {

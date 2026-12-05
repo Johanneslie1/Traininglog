@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Button from '@/components/ui/Button';
@@ -11,22 +11,36 @@ import {
   setCoachShellTeamId,
 } from '@/features/coach-shell/coachShellPreference';
 import { memberLabel } from '@/features/coach-shell/deskPlan';
+import CoachAdmin from '@/features/coach-shell/CoachAdmin';
 import CoachAthleteExport from '@/features/coach-shell/CoachAthleteExport';
 import CoachCalendar from '@/features/coach-shell/CoachCalendar';
 import CoachPrograms from '@/features/coach-shell/CoachPrograms';
 import CoachSquadStrip from '@/features/coach-shell/CoachSquadStrip';
 import SessionOverview from '@/features/coach-shell/SessionOverview';
-import { listCoachPlacements, type CoachPlacement } from '@/services/coachPlacementService';
-import { getCoachTeams, getTeamMembers, type Team, type TeamMember } from '@/services/teamService';
+import { useCanEditCoachWorkspace } from '@/hooks/useSpectatorAccess';
+import {
+  listCoachPlacements,
+  listPlacementsForAthletes,
+  type CoachPlacement,
+} from '@/services/coachPlacementService';
+import {
+  getCoachTeams,
+  getSpectatorTeams,
+  getTeamMembers,
+  isAthleteMember,
+  type Team,
+  type TeamMember,
+} from '@/services/teamService';
 import type { RootState } from '@/store/store';
 import { toLocalDateString } from '@/utils/dateUtils';
 
-type DeskScreen = 'calendar' | 'overview' | 'programs' | 'export' | 'garmin';
+type DeskScreen = 'calendar' | 'overview' | 'programs' | 'export' | 'garmin' | 'admin';
 
 const CoachShell: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const coachId = useSelector((state: RootState) => state.auth.user?.id ?? '');
+  const canEdit = useCanEditCoachWorkspace();
   const { programs } = usePrograms();
   const [screen, setScreen] = useState<DeskScreen>('calendar');
   const [linkedDate, setLinkedDate] = useState<string | null>(null);
@@ -34,11 +48,13 @@ const CoachShell: React.FC = () => {
   const [teamId, setTeamId] = useState<string | null>(() => readCoachShellTeamId());
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [membersLoading, setMembersLoading] = useState(false);
+  const [membersReloadKey, setMembersReloadKey] = useState(0);
   const [placements, setPlacements] = useState<CoachPlacement[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const today = toLocalDateString(new Date());
   const selectedTeam = teams.find((team) => team.id === teamId) ?? null;
+  const athletes = useMemo(() => members.filter(isAthleteMember), [members]);
 
   useEffect(() => {
     if (location.pathname !== COACH_SHELL_PATH) {
@@ -47,28 +63,53 @@ const CoachShell: React.FC = () => {
   }, [location.pathname, navigate]);
 
   useEffect(() => {
-    let cancelled = false;
+    if (!canEdit && (screen === 'admin' || screen === 'programs' || screen === 'export')) {
+      setScreen('calendar');
+    }
+  }, [canEdit, screen]);
+
+  const loadPlacements = useCallback(
+    async (nextAthletes: TeamMember[], ownerCoachId: string | null) => {
+      if (canEdit && ownerCoachId) {
+        return listCoachPlacements(ownerCoachId);
+      }
+      return listPlacementsForAthletes(nextAthletes.map((member) => member.id));
+    },
+    [canEdit]
+  );
+
+  const reloadTeamsAndPlacements = useCallback(async (preferredTeamId?: string | null) => {
     setLoading(true);
-    Promise.all([getCoachTeams(), listCoachPlacements(coachId)])
-      .then(([nextTeams, nextPlacements]) => {
-        if (cancelled) return;
-        setTeams(nextTeams);
-        setPlacements(nextPlacements);
-        const nextTeamId = resolveCoachShellTeamId(nextTeams);
-        setTeamId(nextTeamId);
-        if (nextTeamId) setCoachShellTeamId(nextTeamId);
-        setLoadError(null);
-      })
-      .catch(() => {
-        if (!cancelled) setLoadError('Could not load the team. Check your connection and try again.');
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [coachId]);
+    try {
+      const nextTeams = canEdit ? await getCoachTeams() : await getSpectatorTeams();
+      setTeams(nextTeams);
+      const nextTeamId = resolveCoachShellTeamId(
+        nextTeams,
+        preferredTeamId === undefined ? undefined : preferredTeamId
+      );
+      setTeamId(nextTeamId);
+      setCoachShellTeamId(nextTeamId);
+
+      const team = nextTeams.find((item) => item.id === nextTeamId) ?? null;
+      let nextAthletes: TeamMember[] = [];
+      if (nextTeamId) {
+        const nextMembers = await getTeamMembers(nextTeamId);
+        nextAthletes = nextMembers.filter(isAthleteMember);
+      }
+      const ownerId = canEdit ? coachId : team?.coachId ?? null;
+      const nextPlacements = await loadPlacements(nextAthletes, ownerId);
+      setPlacements(nextPlacements);
+      setLoadError(null);
+    } catch {
+      setLoadError('Could not load the team. Check your connection and try again.');
+    } finally {
+      setLoading(false);
+    }
+  }, [canEdit, coachId, loadPlacements]);
+
+  useEffect(() => {
+    void reloadTeamsAndPlacements();
+  }, [reloadTeamsAndPlacements]);
 
   useEffect(() => {
     if (!teamId) {
@@ -98,21 +139,26 @@ const CoachShell: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [teamId]);
+  }, [teamId, membersReloadKey]);
 
   const reloadPlacements = useCallback(async () => {
-    const next = await listCoachPlacements(coachId);
+    const ownerId = canEdit ? coachId : selectedTeam?.coachId ?? null;
+    const next = await loadPlacements(athletes, ownerId);
     setPlacements(next);
-  }, [coachId]);
+  }, [athletes, canEdit, coachId, loadPlacements, selectedTeam?.coachId]);
+
+  const reloadMembers = useCallback(async () => {
+    setMembersReloadKey((key) => key + 1);
+  }, []);
 
   const selectTeam = (nextTeamId: string) => {
     setTeamId(nextTeamId);
     setCoachShellTeamId(nextTeamId);
   };
 
-  const teamPlacements = members.length === 0
+  const teamPlacements = athletes.length === 0
     ? []
-    : placements.filter((placement) => members.some((member) => member.id === placement.athleteId));
+    : placements.filter((placement) => athletes.some((member) => member.id === placement.athleteId));
 
   const openOverview = (date: string) => {
     setLinkedDate(date);
@@ -139,6 +185,9 @@ const CoachShell: React.FC = () => {
         <div className="mr-auto md:mr-0">
           <p className="text-xs font-medium text-text-tertiary">TrainingLog</p>
           <h1 className="text-lg font-semibold">Coach workspace</h1>
+          {!canEdit ? (
+            <p className="text-xs text-text-tertiary">View only</p>
+          ) : null}
         </div>
         <label className="w-full min-w-40 text-sm text-text-secondary md:mt-6">
           Team
@@ -161,9 +210,10 @@ const CoachShell: React.FC = () => {
         <nav className="flex gap-1 md:mt-4 md:flex-col" aria-label="Coach workspace">
           {navButton('calendar', 'Calendar')}
           {navButton('overview', 'Session overview')}
-          {navButton('programs', 'Programs')}
-          {navButton('export', 'Export')}
+          {canEdit ? navButton('programs', 'Programs') : null}
+          {canEdit ? navButton('export', 'Export') : null}
           {navButton('garmin', 'Squad')}
+          {canEdit ? navButton('admin', 'Admin') : null}
         </nav>
         <div className="md:mt-auto">
           <Button type="button" variant="secondary" size="sm" onClick={() => setCoachShellEnabled(false)}>
@@ -174,31 +224,44 @@ const CoachShell: React.FC = () => {
       <div className={screen === 'calendar' ? 'contents' : 'hidden'}>
         <CoachCalendar
           teamName={selectedTeam?.name ?? null}
-          members={members}
+          members={athletes}
           placements={teamPlacements}
           programs={programs}
           today={today}
           loading={loading || membersLoading}
           loadError={loadError}
+          readOnly={!canEdit}
           onChanged={reloadPlacements}
           onOpenOverview={openOverview}
         />
       </div>
-      {screen === 'export' && <CoachAthleteExport />}
+      {screen === 'export' && canEdit ? <CoachAthleteExport /> : null}
       {screen === 'garmin' && (
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 md:px-8">
           <CoachSquadStrip
-            members={members}
+            members={athletes}
             membersLoading={loading || membersLoading}
             loadError={loadError}
           />
         </div>
       )}
-      {screen === 'programs' && <CoachPrograms />}
+      {screen === 'programs' && canEdit ? <CoachPrograms /> : null}
+      {screen === 'admin' && canEdit ? (
+        <CoachAdmin
+          teams={teams}
+          selectedTeam={selectedTeam}
+          members={members}
+          membersLoading={loading || membersLoading}
+          loadError={loadError}
+          onSelectTeam={selectTeam}
+          onTeamsChanged={reloadTeamsAndPlacements}
+          onMembersChanged={reloadMembers}
+        />
+      ) : null}
       {screen === 'overview' && (
         <SessionOverview
           teamName={selectedTeam?.name ?? null}
-          members={members}
+          members={athletes}
           placements={teamPlacements}
           today={today}
           linkedDate={linkedDate}

@@ -6,6 +6,7 @@ import { downloadPowerBiZip, buildPowerBiFiles } from '@/services/powerBiExportS
 import { getAllAthletes } from '@/services/coachService';
 import { getCoachTeams, type Team } from '@/services/teamService';
 import CoachWorkspaceSetting from '@/features/coach-shell/CoachWorkspaceSetting';
+import { useCanAccessCoachWorkspace } from '@/hooks/useSpectatorAccess';
 import { useIsCoach } from '@/hooks/useUserRole';
 import type { PowerBiExportScope } from '@/types/powerBiExport';
 import { exportFullBackup, downloadBackupJson } from '@/services/backupService';
@@ -106,6 +107,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
   const [oneDriveSignedIn, setOneDriveSignedIn] = useState(false);
   const [showClientIdInput, setShowClientIdInput] = useState(false);
   const isCoach = useIsCoach();
+  const canAccessCoachWorkspace = useCanAccessCoachWorkspace();
 
   // Check OneDrive sign-in state when settings panel opens
   useEffect(() => {
@@ -426,7 +428,7 @@ const Settings: React.FC<SettingsProps> = ({ isOpen, onClose }) => {
                 </span>
               </div>
 
-              {isCoach && <CoachWorkspaceSetting />}
+              {canAccessCoachWorkspace && <CoachWorkspaceSetting />}
 
               {/* Progressive Overload Auto-fill Toggle */}
               <div className="flex items-center justify-between py-2">
