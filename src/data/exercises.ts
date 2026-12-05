@@ -795,6 +795,23 @@ export const legExercises: ExerciseTemplate[] = [
     defaultUnit: 'kg'
   },
   {
+    name: 'Standing Cable Hip Flexion',
+    description: 'A standing cable drill that flexes the hip against the stack, used as a sprint-step pattern.',
+    type: 'strength',
+    category: 'isolation',
+    primaryMuscles: ['hip_flexors'],
+    secondaryMuscles: ['quadriceps', 'core'],
+    equipment: ['cable'],
+    instructions: [
+      'Attach the cable to the ankle of the working leg',
+      'Stand tall facing away from the stack and hold the machine for balance',
+      'Drive the knee forward and up',
+      'Return the leg under control and switch sides'
+    ],
+    metrics: defaultMetrics,
+    defaultUnit: 'kg'
+  },
+  {
     name: 'Goblet Squat',
     description: 'A front-loaded squat variation using a single dumbbell or kettlebell.',
     type: 'strength',
