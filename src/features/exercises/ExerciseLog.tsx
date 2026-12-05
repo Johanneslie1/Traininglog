@@ -1303,11 +1303,11 @@ const ExerciseLogContent: React.FC<ExerciseLogProps> = () => {
         </div>
       </main>
 
-      {/* Floating Action Button */}
+      {/* Keep athlete FAB off the Sports bottom-nav tab */}
       <FloatingActionButton
         onClick={() => openLogOptions()}
         label="Add Exercise"
-        position="bottom-right"
+        position={workspace === 'athlete' ? 'bottom-left' : 'bottom-right'}
       />
       {/* Program Modal */}
       {uiState.showProgramModal && (
