@@ -1,11 +1,11 @@
 {
-  "name": "Training Log App",
+  "name": "TrainingLog",
   "short_name": "TrainingLog",
   "description": "A professional strength training logging application",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#23272F",
-  "theme_color": "#23272F",
+  "background_color": "#0f1419",
+  "theme_color": "#0f1419",
   "icons": [
     {
       "src": "./logo/app-logo-16.png",
@@ -38,6 +38,5 @@
       "purpose": "any"
     }
   ],
-  "orientation": "portrait",
   "categories": ["fitness", "health", "lifestyle"]
 }

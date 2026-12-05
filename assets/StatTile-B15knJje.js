@@ -1,0 +1,2 @@
+import{j as t}from"./react-vendor-BNAUrd1x.js";const a=({label:r,value:s,helper:e})=>t.jsxs("div",{className:"bg-bg-secondary border border-border rounded-lg px-4 py-4",children:[t.jsx("p",{className:"text-xs text-text-tertiary uppercase tracking-wide",children:r}),t.jsx("p",{className:"mt-2 text-3xl font-semibold text-text-primary",children:s}),e?t.jsx("p",{className:"mt-1 text-xs text-text-tertiary",children:e}):null]});export{a as S};
+//# sourceMappingURL=StatTile-B15knJje.js.map

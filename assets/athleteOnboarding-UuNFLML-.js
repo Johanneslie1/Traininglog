@@ -1,0 +1,2 @@
+const t="athlete_onboarding_dismissed",e="athlete_onboarding_pending";function n(){if(!(typeof window>"u"))try{window.localStorage.setItem(e,"true")}catch{}}function o(){if(typeof window>"u")return!1;try{return window.localStorage.getItem(t)==="true"?!1:window.localStorage.getItem(e)==="true"}catch{return!1}}function i(){if(!(typeof window>"u"))try{window.localStorage.setItem(t,"true"),window.localStorage.removeItem(e)}catch{}}export{i as d,o as i,n as m};
+//# sourceMappingURL=athleteOnboarding-UuNFLML-.js.map

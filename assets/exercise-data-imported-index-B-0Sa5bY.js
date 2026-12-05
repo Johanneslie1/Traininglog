@@ -1,0 +1,2 @@
+import{p as r}from"./exercise-data-imported-0-DsDLlnBM.js";import{p}from"./exercise-data-imported-1-BR-WdFci.js";import{p as o}from"./exercise-data-imported-2-BAGxZu11.js";import{p as t}from"./exercise-data-imported-3-BJq2Zq5b.js";import{p as m}from"./exercise-data-imported-4-Dqjnzw_Q.js";const c=[...r,...p,...o,...t,...m];export{c as importedExercises};
+//# sourceMappingURL=exercise-data-imported-index-B-0Sa5bY.js.map
