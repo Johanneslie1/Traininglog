@@ -201,6 +201,10 @@ export default defineConfig(({ mode }) => {
               return 'firebase-core-vendor';
             }
 
+            if (normalizedId.includes('/src/services/programService.ts')) {
+              return 'program-service';
+            }
+
             if (normalizedId.includes('/src/services/exerciseDatabaseService.ts')) {
               return 'exercise-db-core';
             }

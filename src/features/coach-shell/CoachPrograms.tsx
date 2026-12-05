@@ -1,16 +1,21 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import toast from 'react-hot-toast';
 import { getAuth } from 'firebase/auth';
 import Button from '@/components/ui/Button';
 import { usePrograms } from '@/context/ProgramsContext';
-import ProgramList from '@/features/programs/ProgramList';
-import ProgramDetail from '@/features/programs/ProgramDetail';
-import SessionBuilder from '@/features/programs/SessionBuilder';
 import { createSession } from '@/services/programService';
 import { ensureQuickSessionsProgram } from '@/services/quickSessionsProgram';
 import type { ProgramSession } from '@/types/program';
 
+const ProgramList = React.lazy(() => import('@/features/programs/ProgramList'));
+const ProgramDetail = React.lazy(() => import('@/features/programs/ProgramDetail'));
+const SessionBuilder = React.lazy(() => import('@/features/programs/SessionBuilder'));
+
 type ProgramsView = 'list' | 'detail' | 'quickSession';
+
+const ProgramsFallback = () => (
+  <p className="px-4 py-6 text-sm text-text-secondary">Loading…</p>
+);
 
 const CoachPrograms: React.FC = () => {
   const { programs, updateProgram, refresh } = usePrograms();
@@ -69,14 +74,16 @@ const CoachPrograms: React.FC = () => {
         {savingQuick && (
           <p className="border-b border-border px-4 py-2 text-sm text-text-secondary">Saving session…</p>
         )}
-        <SessionBuilder
-          onClose={() => {
-            if (!savingQuick) setView('list');
-          }}
-          onSave={(session) => {
-            void handleQuickSessionSave(session);
-          }}
-        />
+        <Suspense fallback={<ProgramsFallback />}>
+          <SessionBuilder
+            onClose={() => {
+              if (!savingQuick) setView('list');
+            }}
+            onSave={(session) => {
+              void handleQuickSessionSave(session);
+            }}
+          />
+        </Suspense>
       </section>
     );
   }
@@ -84,13 +91,15 @@ const CoachPrograms: React.FC = () => {
   if (view === 'detail' && selectedProgram) {
     return (
       <section className="min-h-0 min-w-0 flex-1 overflow-auto px-4 py-4 md:px-6">
-        <ProgramDetail
-          program={selectedProgram}
-          onBack={backToList}
-          onUpdate={(updated) => {
-            void updateProgram(selectedProgram.id, updated);
-          }}
-        />
+        <Suspense fallback={<ProgramsFallback />}>
+          <ProgramDetail
+            program={selectedProgram}
+            onBack={backToList}
+            onUpdate={(updated) => {
+              void updateProgram(selectedProgram.id, updated);
+            }}
+          />
+        </Suspense>
       </section>
     );
   }
@@ -102,7 +111,9 @@ const CoachPrograms: React.FC = () => {
           New session
         </Button>
       </div>
-      <ProgramList onSelect={openProgram} onCreated={openProgram} />
+      <Suspense fallback={<ProgramsFallback />}>
+        <ProgramList onSelect={openProgram} onCreated={openProgram} />
+      </Suspense>
     </section>
   );
 };

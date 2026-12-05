@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
-import { getSpectatorTeams, type Team } from '@/services/teamService';
+import type { Team } from '@/services/teamService';
 import { useIsCoach } from '@/hooks/useUserRole';
 import type { RootState } from '@/store/store';
 
@@ -27,7 +27,8 @@ export function useSpectatorAccess(): {
 
     let cancelled = false;
     setLoading(true);
-    getSpectatorTeams()
+    import('@/services/teamService')
+      .then(({ getSpectatorTeams }) => getSpectatorTeams())
       .then((next) => {
         if (!cancelled) setTeams(next);
       })

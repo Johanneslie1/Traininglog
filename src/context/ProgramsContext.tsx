@@ -2,7 +2,6 @@ import React, { createContext, useState, useEffect, useContext, useCallback, use
 import { auth } from '@/services/firebase/config';
 import { Program } from '@/types/program';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import * as programService from '@/services/programService';
 import { logger } from '@/utils/logger';
 
 interface ProgramsContextType {
@@ -22,6 +21,8 @@ interface ProgramsContextType {
 export type ProgramsContextValue = ProgramsContextType;
 
 const ProgramsContext = createContext<ProgramsContextType | undefined>(undefined);
+
+const loadProgramService = () => import('@/services/programService');
 
 export const ProgramsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [programs, setPrograms] = useState<Program[]>([]);
@@ -58,7 +59,7 @@ export const ProgramsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     try {
       logger.debug('[ProgramsContext] Fetching programs for user:', user.uid);
-      // Load programs with their sessions
+      const programService = await loadProgramService();
       const loadedPrograms = await programService.getPrograms();
       logger.debug('[ProgramsContext] Fetched programs:', loadedPrograms.length);
       setPrograms(loadedPrograms);
@@ -90,6 +91,7 @@ export const ProgramsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setError(null);
     
     try {
+      const programService = await loadProgramService();
       const programId = await programService.createProgram({ ...program, userId: user.uid });
       await fetchPrograms(true); // Force refresh after creating
       return programId;
@@ -115,6 +117,7 @@ export const ProgramsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const updateProgram = async (id: string, updated: Partial<Program>) => {
+    const programService = await loadProgramService();
     await programService.replaceProgram(id, updated as Program);
     fetchPrograms(true);
   };
@@ -124,11 +127,13 @@ export const ProgramsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     sessionId: string,
     sessionData: Partial<Program['sessions'][number]> & { exercises: any[] }
   ) => {
+    const programService = await loadProgramService();
     await programService.updateSession(programId, sessionId, sessionData);
     fetchPrograms(true);
   };
 
   const deleteProgram = async (id: string) => {
+    const programService = await loadProgramService();
     await programService.deleteProgram(id);
     fetchPrograms(true);
   };
@@ -139,6 +144,7 @@ export const ProgramsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     
     try {
       logger.debug('[ProgramsContext] Duplicating program:', id);
+      const programService = await loadProgramService();
       const duplicatedProgram = await programService.duplicateProgram(id);
       logger.debug('[ProgramsContext] Program duplicated successfully:', duplicatedProgram.id);
       await fetchPrograms(true); // Refresh to show the new program
@@ -159,6 +165,7 @@ export const ProgramsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     
     try {
       logger.debug('[ProgramsContext] Duplicating session:', { programId, sessionId });
+      const programService = await loadProgramService();
       await programService.duplicateSession(programId, sessionId);
       logger.debug('[ProgramsContext] Session duplicated successfully');
       await fetchPrograms(true); // Refresh to show the new session

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useLocation, useNavigate } from 'react-router-dom';
 import Button from '@/components/ui/Button';
@@ -11,12 +11,6 @@ import {
   setCoachShellTeamId,
 } from '@/features/coach-shell/coachShellPreference';
 import { memberLabel } from '@/features/coach-shell/deskPlan';
-import CoachAdmin from '@/features/coach-shell/CoachAdmin';
-import CoachAthleteExport from '@/features/coach-shell/CoachAthleteExport';
-import CoachCalendar from '@/features/coach-shell/CoachCalendar';
-import CoachPrograms from '@/features/coach-shell/CoachPrograms';
-import CoachSquadStrip from '@/features/coach-shell/CoachSquadStrip';
-import SessionOverview from '@/features/coach-shell/SessionOverview';
 import { useCanEditCoachWorkspace } from '@/hooks/useSpectatorAccess';
 import {
   listCoachPlacements,
@@ -34,7 +28,18 @@ import {
 import type { RootState } from '@/store/store';
 import { toLocalDateString } from '@/utils/dateUtils';
 
+const CoachAdmin = React.lazy(() => import('@/features/coach-shell/CoachAdmin'));
+const CoachAthleteExport = React.lazy(() => import('@/features/coach-shell/CoachAthleteExport'));
+const CoachCalendar = React.lazy(() => import('@/features/coach-shell/CoachCalendar'));
+const CoachPrograms = React.lazy(() => import('@/features/coach-shell/CoachPrograms'));
+const CoachSquadStrip = React.lazy(() => import('@/features/coach-shell/CoachSquadStrip'));
+const SessionOverview = React.lazy(() => import('@/features/coach-shell/SessionOverview'));
+
 type DeskScreen = 'calendar' | 'overview' | 'programs' | 'export' | 'garmin' | 'admin';
+
+const ScreenFallback = () => (
+  <p className="px-4 py-6 text-sm text-text-secondary">Loading…</p>
+);
 
 const CoachShell: React.FC = () => {
   const location = useLocation();
@@ -221,54 +226,56 @@ const CoachShell: React.FC = () => {
           </Button>
         </div>
       </aside>
-      <div className={screen === 'calendar' ? 'contents' : 'hidden'}>
-        <CoachCalendar
-          teamName={selectedTeam?.name ?? null}
-          members={athletes}
-          placements={teamPlacements}
-          programs={programs}
-          today={today}
-          loading={loading || membersLoading}
-          loadError={loadError}
-          readOnly={!canEdit}
-          onChanged={reloadPlacements}
-          onOpenOverview={openOverview}
-        />
-      </div>
-      {screen === 'export' && canEdit ? <CoachAthleteExport /> : null}
-      {screen === 'garmin' && (
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 md:px-8">
-          <CoachSquadStrip
+      <Suspense fallback={<ScreenFallback />}>
+        <div className={screen === 'calendar' ? 'contents' : 'hidden'}>
+          <CoachCalendar
+            teamName={selectedTeam?.name ?? null}
             members={athletes}
-            membersLoading={loading || membersLoading}
+            placements={teamPlacements}
+            programs={programs}
+            today={today}
+            loading={loading || membersLoading}
             loadError={loadError}
+            readOnly={!canEdit}
+            onChanged={reloadPlacements}
+            onOpenOverview={openOverview}
           />
         </div>
-      )}
-      {screen === 'programs' && canEdit ? <CoachPrograms /> : null}
-      {screen === 'admin' && canEdit ? (
-        <CoachAdmin
-          teams={teams}
-          selectedTeam={selectedTeam}
-          members={members}
-          membersLoading={loading || membersLoading}
-          loadError={loadError}
-          onSelectTeam={selectTeam}
-          onTeamsChanged={reloadTeamsAndPlacements}
-          onMembersChanged={reloadMembers}
-        />
-      ) : null}
-      {screen === 'overview' && (
-        <SessionOverview
-          teamName={selectedTeam?.name ?? null}
-          members={athletes}
-          placements={teamPlacements}
-          today={today}
-          linkedDate={linkedDate}
-          loading={loading || membersLoading}
-          loadError={loadError}
-        />
-      )}
+        {screen === 'export' && canEdit ? <CoachAthleteExport /> : null}
+        {screen === 'garmin' && (
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6 md:px-8">
+            <CoachSquadStrip
+              members={athletes}
+              membersLoading={loading || membersLoading}
+              loadError={loadError}
+            />
+          </div>
+        )}
+        {screen === 'programs' && canEdit ? <CoachPrograms /> : null}
+        {screen === 'admin' && canEdit ? (
+          <CoachAdmin
+            teams={teams}
+            selectedTeam={selectedTeam}
+            members={members}
+            membersLoading={loading || membersLoading}
+            loadError={loadError}
+            onSelectTeam={selectTeam}
+            onTeamsChanged={reloadTeamsAndPlacements}
+            onMembersChanged={reloadMembers}
+          />
+        ) : null}
+        {screen === 'overview' && (
+          <SessionOverview
+            teamName={selectedTeam?.name ?? null}
+            members={athletes}
+            placements={teamPlacements}
+            today={today}
+            linkedDate={linkedDate}
+            loading={loading || membersLoading}
+            loadError={loadError}
+          />
+        )}
+      </Suspense>
     </div>
   );
 };
